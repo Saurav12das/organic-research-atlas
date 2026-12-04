@@ -80,14 +80,16 @@
   // Offline-safe land outline sits beneath the tiles; tiles cover it when they load.
   map.createPane("land").style.zIndex = 150;
   map.getPane("land").classList.add("land-pane");
+  let land = null, tilesOk = false;
   fetch("data/land.geojson").then((r) => r.json()).then((g) => {
-    L.geoJSON(g, { pane: "land", interactive: false, style: { color: "#d9d4cc", weight: 0.6, fillColor: "#ffffff", fillOpacity: 1 } }).addTo(map);
+    if (tilesOk) return;
+    land = L.geoJSON(g, { pane: "land", interactive: false, style: { color: "#d9d4cc", weight: 0.6, fillColor: "#ffffff", fillOpacity: 1 } }).addTo(map);
   }).catch(() => {});
 
   // Esri Light Gray Canvas — no API key required. If tiles fail, the land outline above remains.
   const ESRI = "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/";
   const base = L.tileLayer(ESRI + "World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}", {
-    maxZoom: 16,
+    maxZoom: 16, detectRetina: true,
     attribution: 'Tiles &copy; <a href="https://www.esri.com">Esri</a> — Esri, HERE, Garmin, &copy; OpenStreetMap contributors'
   });
   const labels = L.tileLayer(ESRI + "World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}", { maxZoom: 16 });
@@ -95,6 +97,7 @@
   base.on("tileerror", () => {
     if (++tileErrors === 4) { map.removeLayer(base); map.removeLayer(labels); }
   });
+  base.once("load", () => { tilesOk = true; map.getContainer().style.background = "#dcdcdc"; if (land) { map.removeLayer(land); land = null; } });
   base.addTo(map); labels.addTo(map);
 
   function markerStyle(r, active) {
