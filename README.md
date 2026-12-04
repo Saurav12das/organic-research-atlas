@@ -52,4 +52,4 @@ Use institution-level or rounded coordinates, never exact field locations. Only 
 
 ## Credits
 
-Map: [Leaflet](https://leafletjs.com) · tiles © OpenStreetMap contributors © CARTO · land outline from Natural Earth via world-atlas.
+Map: [Leaflet](https://leafletjs.com) · basemap © Esri (World Light Gray Canvas) · land outline from Natural Earth via world-atlas.
