@@ -1,0 +1,58 @@
+name: Add a researcher
+description: Submit organic agriculture research to the atlas
+title: "Add researcher: "
+labels: ["new-entry"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for contributing. Entries are reviewed before they appear on the map.
+        Please give an approximate location (institution or nearest town) — never exact field coordinates.
+  - type: input
+    id: name
+    attributes: { label: Name, placeholder: "Dr. Jane Doe" }
+    validations: { required: true }
+  - type: input
+    id: role
+    attributes: { label: Role / title }
+  - type: input
+    id: institution
+    attributes: { label: Institution or organization }
+    validations: { required: true }
+  - type: input
+    id: location
+    attributes: { label: "Location (town, region, country)" }
+    validations: { required: true }
+  - type: input
+    id: climate
+    attributes: { label: Köppen climate zone (if known), placeholder: "e.g. Dfa, Csa, Aw" }
+  - type: input
+    id: soil
+    attributes: { label: USDA soil order (if known), placeholder: "e.g. Mollisols, Alfisols, Oxisols" }
+  - type: input
+    id: practices
+    attributes: { label: "Practices studied (separate with ;)", placeholder: "Cover crops; Reduced tillage; Compost" }
+    validations: { required: true }
+  - type: input
+    id: crops
+    attributes: { label: "Crops / systems (separate with ;)", placeholder: "Corn; Soybean; Wheat" }
+  - type: input
+    id: focus
+    attributes: { label: Research focus (one line) }
+    validations: { required: true }
+  - type: textarea
+    id: findings
+    attributes: { label: Key findings (plain language, 1–3 sentences) }
+  - type: textarea
+    id: publications
+    attributes: { label: "Publications (one per line: title | link)" }
+  - type: input
+    id: website
+    attributes: { label: Website or ORCID }
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: Consent
+      options:
+        - label: I agree that this information may be shown publicly on the atlas.
+          required: true

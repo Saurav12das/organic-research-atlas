@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Organic Research Atlas</title>
+  <meta name="description" content="A shared map of organic agriculture researchers — who is working where, on what, across soils and climates.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top">
+        <span class="brand-title">Organic Research Atlas</span>
+        <span class="brand-sub">Who is studying what, where — across soils and climates</span>
+      </a>
+      <nav class="site-nav">
+        <a href="#atlas">Map</a>
+        <a href="#coverage">Coverage</a>
+        <a href="#about">About</a>
+        <a class="btn" href="#join">Add your research</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <div class="notice wrap" id="sample-notice">
+      <strong>Prototype.</strong> All entries shown are sample data for demonstration. Replace <code>data/researchers.csv</code> with real, consented entries.
+    </div>
+
+    <section id="atlas" class="atlas">
+      <aside class="panel" aria-label="Researchers">
+        <div class="panel-controls">
+          <label class="search">
+            <span class="visually-hidden">Search</span>
+            <input id="search" type="search" placeholder="Search names, topics, findings…" autocomplete="off">
+          </label>
+          <div class="filters">
+            <label>Practice<select id="f-practice"><option value="">All</option></select></label>
+            <label>Crop<select id="f-crop"><option value="">All</option></select></label>
+            <label>Climate<select id="f-climate"><option value="">All</option></select></label>
+            <label>Soil order<select id="f-soil"><option value="">All</option></select></label>
+          </div>
+          <div class="panel-meta">
+            <span id="result-count">—</span>
+            <button id="reset" class="link-btn" type="button">Clear filters</button>
+          </div>
+        </div>
+
+        <ol id="results" class="results"></ol>
+
+        <article id="detail" class="detail" hidden></article>
+      </aside>
+
+      <div class="map-wrap">
+        <div id="map" role="region" aria-label="Map of researchers"></div>
+        <div class="legend" id="legend" aria-label="Climate legend"></div>
+      </div>
+    </section>
+
+    <section id="coverage" class="section wrap">
+      <div class="section-head">
+        <h2>Coverage</h2>
+        <p class="lede">Where research is concentrated — and where the gaps are. Each cell counts researchers working on a practice within a climate group or soil order. Empty cells are open questions.</p>
+        <div class="toggle" role="tablist">
+          <button type="button" class="active" data-axis="climate" role="tab">By climate</button>
+          <button type="button" data-axis="soil" role="tab">By soil order</button>
+        </div>
+      </div>
+      <div class="matrix-scroll"><table id="matrix" class="matrix"></table></div>
+      <p class="fine">Counts follow the filters on the map above.</p>
+    </section>
+
+    <section id="about" class="section wrap two-col">
+      <div>
+        <h2>About the atlas</h2>
+        <p>Organic agriculture research is spread across universities, institutes, extension services and on-farm trials worldwide. This atlas brings that work onto one map so researchers can find each other, compare results across environments, and see which soils and climates remain unstudied.</p>
+        <p>Each entry records a site, its Köppen climate zone and USDA soil order, the practices and crops studied, and a short plain-language summary of key findings.</p>
+      </div>
+      <div>
+        <h3>Reading the map</h3>
+        <ul class="plain">
+          <li>Markers are coloured by Köppen climate group.</li>
+          <li>Locations are approximate — institution or nearest town, never exact field coordinates.</li>
+          <li>Select a researcher to read their findings and publications.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="join" class="section wrap join">
+      <h2>Add your research</h2>
+      <p class="lede">Submissions are reviewed before they appear. It takes about five minutes.</p>
+      <div class="join-options">
+        <a class="card-link" id="form-link" href="#">
+          <span class="card-title">Submission form</span>
+          <span>Fill in a short form — no account needed.</span>
+        </a>
+        <a class="card-link" id="issue-link" href="#">
+          <span class="card-title">GitHub</span>
+          <span>Open a pre-filled issue, or edit the CSV directly with a pull request.</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <span>Organic Research Atlas</span>
+      <span>Map data © OpenStreetMap contributors © CARTO</span>
+    </div>
+  </footer>
+
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
