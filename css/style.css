@@ -1,12 +1,23 @@
-@font-face{font-family:"DM Sans";src:url(../assets/fonts/dm-sans.woff2) format("woff2");font-weight:400 700;font-display:swap}
-@font-face{font-family:"Instrument Serif";src:url(../assets/fonts/instrument.woff2) format("woff2");font-display:swap}
-@font-face{font-family:"Instrument Serif";src:url(../assets/fonts/instrument-italic.woff2) format("woff2");font-style:italic;font-display:swap}
+@font-face {
+  font-family:"EB Garamond"; font-style:normal; font-weight:400 700; font-display:swap;
+  src:url(../assets/fonts/eb-garamond.woff2) format("woff2");
+}
+@font-face {
+  font-family:"TeX Gyre Schola"; font-style:normal; font-weight:400; font-display:swap;
+  src:url(../assets/fonts/texgyreschola-regular.otf) format("opentype");
+}
+@font-face {
+  font-family:"TeX Gyre Schola"; font-style:normal; font-weight:700; font-display:swap;
+  src:url(../assets/fonts/texgyreschola-bold.otf) format("opentype");
+}
 :root {
   --pine:#193c30; --ink:#202f26; --muted:#59665d; --cream:#f9f8f1; --line:#d7dbce;
-  --green:#267453; --clay:#af542e; --plum:#775280; --display:"Instrument Serif",Georgia,serif;
-  --body:"DM Sans",Arial,sans-serif;
+  --green:#267453; --clay:#af542e; --plum:#775280; --display:Garamond,"EB Garamond",Georgia,serif;
+  --body:"Century Schoolbook","New Century Schoolbook","TeX Gyre Schola",Georgia,serif;
 }
 * { box-sizing:border-box; }
+html { font-synthesis:none; }
+em, i, cite, address, dfn { font-style:normal; }
 [hidden] { display:none !important; }
 html { scroll-behavior:smooth; }
 body { margin:0; color:var(--ink); background:var(--cream); font:15px/1.5 var(--body); }
@@ -20,11 +31,10 @@ button { background:transparent; border:0; }
 .wrap { width:min(1392px,92%); margin-inline:auto; }
 h1,h2,h3,p { margin:0; }
 h1,h2,h3 { font-family:var(--display); font-weight:400; line-height:1.04; }
-h2 { font-size:clamp(2.2rem,3.4vw,3.45rem); letter-spacing:-.025em; }
+h2 { font-size:clamp(2rem,3vw,3rem); letter-spacing:-.025em; }
 .site-header { background:#fcfcf6; border-bottom:1px solid var(--line); }
 .header-inner { min-height:68px; display:flex; align-items:center; gap:48px; }
 .brand { display:flex; align-items:center; gap:10px; text-decoration:none; font:clamp(1.38rem,2vw,1.8rem) var(--display); letter-spacing:-.03em; white-space:nowrap; }
-.brand-mark { width:34px; height:34px; border-radius:50% 50% 50% 5px; border:2px solid var(--pine); background:repeating-radial-gradient(ellipse at -45% 125%,var(--pine) 0 3px,#d8dfa9 4px 6px,var(--pine) 7px 9px); }
 nav { display:flex; gap:28px; align-items:center; margin-left:auto; }
 nav a, .contribute { font-weight:600; font-size:.85rem; text-decoration:none; }
 nav a:hover { text-decoration:underline; }
@@ -35,8 +45,8 @@ nav a:hover { text-decoration:underline; }
 .hero-photo { position:absolute; inset:0 0 0 31%; background-image:linear-gradient(90deg,#173a2e 1%,rgba(23,58,46,.9) 12%,rgba(23,58,46,.34) 39%,rgba(23,58,46,0) 68%),linear-gradient(0deg,rgba(8,28,18,.36),transparent 35%),url("../assets/iowa-contours.webp"); background-position:center,center,55% 55%; background-size:cover; }
 .hero-inner { position:relative; display:flex; align-items:end; justify-content:space-between; min-height:285px; padding-block:31px; }
 .hero-copy { width:min(49%,540px); }
-h1 { font-size:clamp(3.9rem,5.65vw,6rem); line-height:.88; letter-spacing:-.035em; }
-h1 em { color:#d7e3a1; font-weight:400; }
+h1 { font-size:clamp(3.4rem,5.2vw,5.5rem); line-height:.9; letter-spacing:-.035em; }
+h1 .atlas-name { color:#d7e3a1; font-weight:400; }
 .hero-copy p { color:#f0f2e7; margin-top:14px; max-width:410px; font-size:.98rem; line-height:1.5; }
 .stats { display:flex; gap:16px; align-items:baseline; margin-top:20px; font-size:.8rem; }
 .stats span+span { border-left:1px solid #809183; padding-left:16px; }
@@ -70,7 +80,7 @@ select { max-width:100%; padding:6px 26px 6px 11px; }
 .leaflet-bar a { color:var(--pine); background:#fffff8; }
 .leaflet-control-attribution { font-size:9px; }
 .map-label { white-space:nowrap; text-align:center; font:600 10px var(--body); letter-spacing:.16em; color:#79877a; text-transform:uppercase; pointer-events:none; text-shadow:0 1px 3px #fdfbf5; }
-.map-label.water { font:italic 15px var(--display); color:#708a83; letter-spacing:.05em; text-transform:none; text-shadow:none; }
+.map-label.water { font:400 15px var(--display); color:#708a83; letter-spacing:.05em; text-transform:none; text-shadow:none; }
 .atlas-pin { display:grid; place-items:center; border:0; background:none; }
 .atlas-pin:after { content:""; width:14px; height:14px; background:var(--dot); border-radius:50%; border:2px solid white; box-shadow:0 0 0 5px color-mix(in srgb,var(--dot) 22%,transparent),0 1px 4px #304c3a66; }
 .atlas-pin.group:after { width:19px; height:19px; }
@@ -130,11 +140,11 @@ footer strong { font:1.2rem var(--display); color:var(--pine); } footer a { marg
 }
 @media (max-width:650px) {
   .wrap { width:91%; } .header-inner { min-height:58px; gap:8px; justify-content:space-between; }
-  .brand-mark { width:27px; height:27px; } .brand { gap:6px; } nav { display:none; }
+  nav { display:none; }
   .contribute { font-size:.72rem; padding:6px 10px; }
   .hero-photo { left:0; opacity:.68; background-position:center,center,65% 55%; background-image:linear-gradient(90deg,#173a2e 5%,rgba(23,58,46,.85) 38%,rgba(23,58,46,.1)),url("../assets/iowa-contours.webp"); }
   .hero-inner { min-height:255px; padding-block:23px 33px; } .hero-copy { width:100%; }
-  h1 { font-size:3.8rem; } .hero-copy p { max-width:310px; font-size:.9rem; }
+  h1 { font-size:clamp(2.8rem,10.8vw,3.8rem); } .hero-copy p { max-width:310px; font-size:.9rem; }
   .stats { gap:10px; margin-top:13px; } .stats span+span { padding-left:10px; }
   .photo-caption { position:absolute; right:0; bottom:4px; font-size:.56rem; }
   .section { padding-block:26px; } .section-heading { flex-wrap:wrap; margin-bottom:12px; }
@@ -172,3 +182,6 @@ footer strong { font:1.2rem var(--display); color:var(--pine); } footer a { marg
   .map-wrap:has(.leaflet-popup) .map-fit,
   .map-wrap:has(.leaflet-popup) .leaflet-control-zoom { visibility:hidden; }
 }
+
+.leaflet-tooltip,.leaflet-control-attribution,.leaflet-control-zoom a,.leaflet-container a.leaflet-popup-close-button { font-family:var(--body); font-style:normal; }
+.town-label { white-space:nowrap; font:700 11px var(--body); color:#354a3a; text-shadow:0 1px 2px white,0 -1px 3px white; pointer-events:none; }

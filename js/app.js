@@ -12,11 +12,14 @@
   const filters = Object.keys(fieldFor);
   const map = L.map("map", { zoomControl:false, fadeAnimation:false, minZoom:0.5, maxZoom:16, zoomSnap:0.25,
     scrollWheelZoom:false }).setView([24,-12],2);
+  map.attributionControl.setPrefix('<a href="https://leafletjs.com/">Leaflet</a>');
   L.control.zoom({position:"topright"}).addTo(map);
   map.createPane("geography").style.zIndex = 180;
   map.createPane("stateBorders").style.zIndex = 185;
   map.createPane("geographyLabels").style.zIndex = 240;
   map.getPane("geographyLabels").style.pointerEvents = "none";
+  map.createPane("townNames").style.zIndex = 440;
+  map.getPane("townNames").style.pointerEvents = "none";
   const markers = L.layerGroup().addTo(map);
   const labels = L.layerGroup();
   const worldCredit = '<a href="https://www.naturalearthdata.com/">Natural Earth</a>';
@@ -64,12 +67,11 @@
   const tiles = L.tileLayer(tileURL+"World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}", {
     noWrap:true,maxZoom:16,attribution:'Tiles © <a href="https://www.esri.com/">Esri</a>, HERE, Garmin, OpenStreetMap contributors'
   });
-  const tileLabels = L.tileLayer(tileURL+"World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}", {noWrap:true,maxZoom:16});
   function setMapDetail() {
     if (map.getZoom() >= 2.75) states.addTo(map); else states.remove();
     if (map.getZoom() >= 3.25 && map.getZoom() < 5) stateLabels.addTo(map); else stateLabels.remove();
-    if (map.getZoom() >= 5) { labels.remove(); tiles.addTo(map); tileLabels.addTo(map); }
-    else { tiles.remove(); tileLabels.remove(); labels.addTo(map); }
+    if (map.getZoom() >= 5) { labels.remove(); tiles.addTo(map); }
+    else { tiles.remove(); labels.addTo(map); }
   }
   setMapDetail();
 
@@ -146,6 +148,7 @@
       if (!group) { group={point,projects:[]}; groups.push(group); }
       group.projects.push(p);
     }
+    const townPositions=[];
     for (const g of groups) {
       const first=g.projects[0], n=g.projects.length;
       const projectIds=new Set(g.projects.map((p)=>p.id));
@@ -156,6 +159,13 @@
         .bindTooltip(esc(title),{direction:"top",offset:[0,-9]})
         .on("click",()=>choose(visible.find((r)=>r.project.id===first.id),false)).addTo(markers);
       marker.getElement().setAttribute("aria-label",title);
+      if (map.getZoom() >= 5 && n===1 && townPositions.every((point)=>
+        Math.abs(g.point.x-point.x)>110 || Math.abs(g.point.y-point.y)>16)) {
+        L.marker(coord(first),{pane:"townNames",interactive:false,keyboard:false,
+          icon:L.divIcon({className:"town-label",html:esc(first.city.split(",")[0]),iconSize:[100,15],iconAnchor:[-12,7]})
+        }).addTo(markers);
+        townPositions.push(g.point);
+      }
       for (const id of projectIds) markerFor.set(id,{marker,projectIds});
     }
   }
