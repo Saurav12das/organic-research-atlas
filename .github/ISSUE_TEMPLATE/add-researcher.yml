@@ -1,58 +1,41 @@
-name: Add a researcher
-description: Submit organic agriculture research to the atlas
-title: "Add researcher: "
+name: Research record or correction
+description: Suggest published research, submit your own profile or correct an existing record
+title: "Atlas record — "
 labels: ["new-entry"]
 body:
-  - type: markdown
+  - type: dropdown
+    id: kind
     attributes:
-      value: |
-        Thank you for contributing. Entries are reviewed before they appear on the map.
-        Please give an approximate location (institution or nearest town) — never exact field coordinates.
-  - type: input
-    id: name
-    attributes: { label: Name, placeholder: "Dr. Jane Doe" }
+      label: Request
+      options:
+        - Index a published project or paper
+        - Submit my own network profile
+        - Correct or remove an existing record
     validations: { required: true }
   - type: input
-    id: role
-    attributes: { label: Role / title }
-  - type: input
-    id: institution
-    attributes: { label: Institution or organization }
+    id: person
+    attributes: { label: Researcher name and institutional affiliation for this work }
     validations: { required: true }
+  - type: input
+    id: project
+    attributes: { label: Project or trial and the person's role }
   - type: input
     id: location
-    attributes: { label: "Location (town, region, country)" }
-    validations: { required: true }
-  - type: input
-    id: climate
-    attributes: { label: Köppen climate zone (if known), placeholder: "e.g. Dfa, Csa, Aw" }
-  - type: input
-    id: soil
-    attributes: { label: USDA soil order (if known), placeholder: "e.g. Mollisols, Alfisols, Oxisols" }
-  - type: input
-    id: practices
-    attributes: { label: "Practices studied (separate with ;)", placeholder: "Cover crops; Reduced tillage; Compost" }
-    validations: { required: true }
-  - type: input
-    id: crops
-    attributes: { label: "Crops / systems (separate with ;)", placeholder: "Corn; Soybean; Wheat" }
-  - type: input
-    id: focus
-    attributes: { label: Research focus (one line) }
+    attributes: { label: "Approximate town, state or region, and country" }
+  - type: textarea
+    id: context
+    attributes: { label: Research topics and study design, description: Include the trial period and comparator when available. For corrections describe what should change. }
+  - type: textarea
+    id: source
+    attributes: { label: Public sources or existing atlas record, description: Link the project page or paper that documents the role and the research. }
     validations: { required: true }
   - type: textarea
-    id: findings
-    attributes: { label: Key findings (plain language, 1–3 sentences) }
-  - type: textarea
-    id: publications
-    attributes: { label: "Publications (one per line: title | link)" }
-  - type: input
-    id: website
-    attributes: { label: Website or ORCID }
+    id: finding
+    attributes: { label: Published finding, description: Include the outcome and limitations and link its source. }
   - type: checkboxes
-    id: consent
+    id: membership
     attributes:
-      label: Consent
+      label: Personal network profile
+      description: Complete this only if you are submitting your own profile. Bibliographic indexing alone does not enroll researchers.
       options:
-        - label: I agree that this information may be shown publicly on the atlas.
-          required: true
+        - label: I am the person named and agree to have my submitted professional profile listed publicly.

@@ -1,121 +1,79 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#183e33">
   <title>Organic Research Atlas</title>
-  <meta name="description" content="A shared map of organic agriculture researchers — who is working where, on what, across soils and climates.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <meta name="description" content="Explore researchers, long-term field trials and human health studies through an interactive map and a downloadable research database.">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
+<body id="top">
+  <a class="skip" href="#atlas">Skip to the map</a>
   <header class="site-header">
     <div class="wrap header-inner">
-      <a class="brand" href="#top">
-        <span class="brand-title">Organic Research Atlas</span>
-        <span class="brand-sub">Who is studying what, where — across soils and climates</span>
-      </a>
-      <nav class="site-nav">
-        <a href="#atlas">Map</a>
-        <a href="#coverage">Coverage</a>
-        <a href="#about">About</a>
-        <a class="btn" href="#join">Add your research</a>
-      </nav>
+      <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"></span>Organic Research Atlas</a>
+      <nav aria-label="Main navigation"><a href="#atlas">Research map</a><a href="#coverage">Evidence</a><a href="#data">Dataset</a></nav>
+      <a class="contribute" href="#join">Contribute <span aria-hidden="true">↗</span></a>
     </div>
   </header>
-
-  <main id="top">
-    <div class="notice wrap" id="sample-notice">
-      <strong>Prototype.</strong> All entries shown are sample data for demonstration. Replace <code>data/researchers.csv</code> with real, consented entries.
-    </div>
-
-    <section id="atlas" class="atlas">
-      <aside class="panel" aria-label="Researchers">
-        <div class="panel-controls">
-          <label class="search">
-            <span class="visually-hidden">Search</span>
-            <input id="search" type="search" placeholder="Search names, topics, findings…" autocomplete="off">
-          </label>
-          <div class="filters">
-            <label>Practice<select id="f-practice"><option value="">All</option></select></label>
-            <label>Crop<select id="f-crop"><option value="">All</option></select></label>
-            <label>Climate<select id="f-climate"><option value="">All</option></select></label>
-            <label>Soil order<select id="f-soil"><option value="">All</option></select></label>
-          </div>
-          <div class="panel-meta">
-            <span id="result-count">—</span>
-            <button id="reset" class="link-btn" type="button">Clear filters</button>
-          </div>
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-photo" aria-hidden="true"></div>
+      <div class="wrap hero-inner">
+        <div class="hero-copy">
+          <h1 id="hero-title">Organic research,<br><em>mapped.</em></h1>
+          <p>Find the people and projects studying how organic farming shapes soils, crops and human health.</p>
+          <div id="stats" class="stats" aria-label="Atlas totals"></div>
         </div>
-
-        <ol id="results" class="results"></ol>
-
-        <article id="detail" class="detail" hidden></article>
-      </aside>
-
-      <div class="map-wrap">
-        <div id="map" role="region" aria-label="Map of researchers"></div>
-        <div class="legend" id="legend" aria-label="Climate legend"></div>
+        <a class="photo-caption" href="https://commons.wikimedia.org/wiki/File:NRCSIA99089_-_Iowa_(2879)(NRCS_Photo_Gallery).jpg">Contour farming in Iowa <span>·</span> USDA NRCS / Tim McCabe</a>
       </div>
     </section>
 
-    <section id="coverage" class="section wrap">
-      <div class="section-head">
-        <h2>Coverage</h2>
-        <p class="lede">Where research is concentrated — and where the gaps are. Each cell counts researchers working on a practice within a climate group or soil order. Empty cells are open questions.</p>
-        <div class="toggle" role="tablist">
-          <button type="button" class="active" data-axis="climate" role="tab">By climate</button>
-          <button type="button" data-axis="soil" role="tab">By soil order</button>
+    <section class="wrap section atlas-section" id="atlas" aria-labelledby="atlas-title">
+      <div class="section-heading"><h2 id="atlas-title">Research map</h2><div class="legend" aria-label="Map legend"><span><i class="field"></i>Field trial</span><span><i class="diet"></i>Diet trial</span><span><i class="cohort"></i>Observational study</span></div></div>
+      <div class="explorer">
+        <div class="toolbar">
+          <label class="search"><span class="search-icon" aria-hidden="true"></span><span class="sr">Find researchers or projects</span><input type="search" id="search" placeholder="Find a researcher, project or topic"></label>
+          <label><span class="sr">Research topic</span><select id="topic"><option value="">All topics</option></select></label>
+          <label><span class="sr">Country</span><select id="country"><option value="">All countries</option></select></label>
+          <label id="state-filter" hidden><span class="sr">U.S. state</span><select id="region"><option value="">All states</option></select></label>
+          <button type="button" id="more" aria-expanded="false" aria-controls="more-filters">More filters <span aria-hidden="true">+</span></button>
+        </div>
+        <div id="more-filters" class="more-filters" hidden>
+          <label>Study design<select id="design"><option value="">All designs</option></select></label>
+          <label>Practice<select id="practice"><option value="">All practices</option></select></label>
+          <label>Crop<select id="crop"><option value="">All crops</option></select></label>
+          <label>Soil context<select id="soil"><option value="">All soils</option></select></label>
+          <label>Climate context<select id="climate"><option value="">All climates</option></select></label>
+        </div>
+        <div class="atlas-grid">
+          <div class="map-wrap"><div id="map" role="region" aria-label="Map of research projects"></div><button type="button" class="map-fit" id="fit" title="Fit matching projects in view"><span aria-hidden="true">⛶</span> Fit map</button></div>
+          <aside class="directory" aria-label="Researcher directory"><div class="directory-head"><span id="result-count" role="status">Loading researchers…</span><button id="reset" type="button">Reset filters</button></div><ul id="results" class="results"></ul></aside>
         </div>
       </div>
-      <div class="matrix-scroll"><table id="matrix" class="matrix"></table></div>
-      <p class="fine">Counts follow the filters on the map above.</p>
+      <p class="map-note">Points mark approximate research locations. Select a point or a researcher to see their work and sources. Numbered points group nearby projects.</p>
     </section>
 
-    <section id="about" class="section wrap two-col">
-      <div>
-        <h2>About the atlas</h2>
-        <p>Organic agriculture research is spread across universities, institutes, extension services and on-farm trials worldwide. This atlas brings that work onto one map so researchers can find each other, compare results across environments, and see which soils and climates remain unstudied.</p>
-        <p>Each entry records a site, its Köppen climate zone and USDA soil order, the practices and crops studied, and a short plain-language summary of key findings.</p>
-      </div>
-      <div>
-        <h3>Reading the map</h3>
-        <ul class="plain">
-          <li>Markers are coloured by Köppen climate group.</li>
-          <li>Locations are approximate — institution or nearest town, never exact field coordinates.</li>
-          <li>Select a researcher to read their findings and publications.</li>
-        </ul>
-      </div>
-    </section>
+    <section class="evidence-section" id="coverage" aria-labelledby="evidence-title"><div class="wrap section">
+      <div class="section-heading"><h2 id="evidence-title">Evidence explorer</h2><span id="evidence-count" class="meta"></span></div>
+      <p class="intro">Explore what each study compared, what it measured and how far its findings extend.</p>
+      <div class="evidence-grid"><div class="evidence-picker"><label for="study">Choose a project</label><select id="study"></select><div id="study-links"></div></div><article id="finding" class="finding" aria-live="polite"></article></div>
+      <details class="coverage"><summary>Research coverage by practice</summary>
+        <label>Group by <select id="axis"><option value="climate">Climate context</option><option value="soil">Soil context</option></select></label>
+        <p class="meta">Counts reflect matching researchers in projects with a documented context. Select a count to filter the map.</p>
+        <div class="matrix-scroll"><table id="matrix"></table></div>
+      </details>
+    </div></section>
 
-    <section id="join" class="section wrap join">
-      <h2>Add your research</h2>
-      <p class="lede">Submissions are reviewed before they appear. It takes about five minutes.</p>
-      <div class="join-options">
-        <a class="card-link" id="form-link" href="#">
-          <span class="card-title">Submission form</span>
-          <span>Fill in a short form — no account needed.</span>
-        </a>
-        <a class="card-link" id="issue-link" href="#">
-          <span class="card-title">GitHub</span>
-          <span>Open a pre-filled issue, or edit the CSV directly with a pull request.</span>
-        </a>
-      </div>
+    <section id="data" class="wrap section data-grid">
+      <div><h2>Explore the dataset</h2><p>The database connects researchers to projects, institutions and source-backed findings. Each evidence record preserves the study design, comparison, outcome and limits.</p>
+        <div class="downloads"><a class="solid-link" href="data/atlas.sqlite" download>Download SQLite <span aria-hidden="true">↓</span></a><a href="data/atlas.json" download>JSON ↓</a><a href="data/researchers.csv" download>Directory CSV ↓</a><a href="https://github.com/Saurav12das/organic-research-atlas#working-with-the-data">Data guide ↗</a></div><p id="version" class="meta"></p></div>
+      <div id="join"><h2>Contribute research</h2><p>Suggest a published project, submit your own profile, or request a correction. Include a project page or paper so the record can be reviewed.</p><a id="issue-link" href="https://github.com/Saurav12das/organic-research-atlas/issues/new?template=add-researcher.yml">Submit a record on GitHub ↗</a> <a id="form-link" hidden>Submission form ↗</a></div>
     </section>
   </main>
-
-  <footer class="site-footer">
-    <div class="wrap">
-      <span>Organic Research Atlas</span>
-      <span>Basemap © Esri · © OpenStreetMap contributors</span>
-    </div>
-  </footer>
-
-  <script src="vendor/leaflet/leaflet.js"></script>
-  <script src="js/config.js"></script>
-  <script src="js/app.js"></script>
+  <footer id="about"><div class="wrap"><strong>Organic Research Atlas</strong><span>Public research records. Affiliations refer to the cited work. Network participation is opt-in.</span><a href="#top">Back to top ↑</a></div></footer>
+  <script src="vendor/leaflet/leaflet.js"></script><script src="js/config.js"></script><script src="js/app.js"></script>
 </body>
 </html>
