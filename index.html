@@ -171,6 +171,7 @@
           <div class="dossier-head">
             <span id="dossier-kicker" class="dossier-kicker"></span>
             <div class="dossier-head-actions">
+              <button type="button" id="dossier-zoom-btn" class="dossier-pin-btn" title="Zoom map to this site">⌖ Zoom</button>
               <button type="button" id="dossier-compare-btn" class="dossier-pin-btn">+ Compare</button>
               <button type="button" id="dossier-close" class="icon-close" aria-label="Close dossier">×</button>
             </div>
@@ -191,6 +192,30 @@
           </div>
           <span id="evidence-count" class="count-chip"></span>
         </div>
+
+        <!-- Evidence & Publication Archive Full-Text Search (with agronomy synonym expansion) -->
+        <section class="ev-search-bar" aria-label="Search evidence and archived publications">
+          <div class="ev-search-row">
+            <label class="ev-search-input-wrap">
+              <span class="sr">Search findings and archived papers by keyword</span>
+              <input type="search" id="evidence-search" placeholder="Search findings &amp; archived papers — e.g. AMF, microbes, mycorrhizae, soil carbon, nitrate, tillage, drought, weeds…">
+            </label>
+            <button type="button" id="evidence-search-clear" class="text-btn" hidden>Clear</button>
+          </div>
+          <div class="ev-quick-chips" role="group" aria-label="Quick topic searches">
+            <span class="ev-chips-lbl">Quick search:</span>
+            <button type="button" class="ev-qchip" data-ev-query="AMF">AMF / mycorrhizae</button>
+            <button type="button" class="ev-qchip" data-ev-query="microbes">Microbes &amp; microbiome</button>
+            <button type="button" class="ev-qchip" data-ev-query="soil carbon">Soil carbon (SOC)</button>
+            <button type="button" class="ev-qchip" data-ev-query="nitrogen">Nitrogen &amp; nitrate</button>
+            <button type="button" class="ev-qchip" data-ev-query="tillage">Tillage &amp; no-till</button>
+            <button type="button" class="ev-qchip" data-ev-query="weeds">Weeds</button>
+            <button type="button" class="ev-qchip" data-ev-query="drought">Drought &amp; water</button>
+            <button type="button" class="ev-qchip" data-ev-query="profitability">Profitability</button>
+            <button type="button" class="ev-qchip" data-ev-query="pesticide">Pesticides &amp; health</button>
+          </div>
+          <div id="evidence-search-note" class="ev-search-note" hidden aria-live="polite"></div>
+        </section>
 
         <!-- Question-First Research Briefs -->
         <div class="briefs-grid" role="group" aria-label="Research briefs">
@@ -218,6 +243,18 @@
 
         <div id="brief-synthesis" class="brief-synthesis" hidden></div>
 
+        <!-- Matching Trial Archive Papers (surfaced prominently when searching topics like AMF or microbes) -->
+        <section id="evidence-archive-sec" class="panel-block ev-archive-sec" aria-labelledby="ev-archive-title" hidden>
+          <div class="block-head">
+            <div>
+              <h2 id="ev-archive-title">Matching trial archive papers</h2>
+              <p class="block-sub">Cataloged trial bibliography records matching your query (kept distinct from structured quantitative comparisons below; check each paper's verification badge).</p>
+            </div>
+            <button type="button" id="ev-archive-to-graph" class="pub-graph-cta">Explore matches in Knowledge Graph ↗</button>
+          </div>
+          <div id="evidence-archive-list" class="compare-list" aria-live="polite"></div>
+        </section>
+
         <!-- Visual Evidence Landscape Breakdown -->
         <div id="evidence-overview" class="overview-grid" aria-label="Evidence distribution summary"></div>
 
@@ -235,7 +272,7 @@
         <!-- Findings Filter + Comparison Cards -->
         <section class="panel-block" aria-labelledby="findings-list-title">
           <div class="block-head">
-            <h2 id="findings-list-title">Source-linked findings</h2>
+            <h2 id="findings-list-title">Source-linked structured findings</h2>
             <div class="evidence-filters">
               <label>Outcome domain <select id="outcome"><option value="">All outcomes</option></select></label>
               <label class="checkbox-label"><input type="checkbox" id="quant-only"> Quantitative only</label>
@@ -358,13 +395,29 @@
             </div>
           </div>
 
+          <div class="net-recipes-bar" role="group" aria-label="Guided starting views">
+            <span class="ev-chips-lbl">Start from:</span>
+            <button type="button" class="net-recipe-btn" data-net-recipe="full" aria-pressed="true">Full graph</button>
+            <button type="button" class="net-recipe-btn" data-net-recipe="core" aria-pressed="false">20-trial overview</button>
+            <button type="button" class="net-recipe-btn" data-net-recipe="bridges" aria-pressed="false">Cross-trial bridges</button>
+            <button type="button" class="net-recipe-btn" data-net-recipe="microbes" aria-pressed="false">Microbes &amp; AMF</button>
+            <button type="button" class="net-recipe-btn" data-net-recipe="carbon" aria-pressed="false">Soil carbon</button>
+            <button type="button" class="net-recipe-btn" data-net-recipe="rodale" aria-pressed="false">Rodale FST 45-yr</button>
+          </div>
+
           <div class="net-filter-grid">
             <label class="net-search-field">
               <span class="sr">Search nodes: trials, papers, researchers, institutions, or tags</span>
-              <input type="search" id="network-search" placeholder="Search trials, papers, researchers, institutions, or #tags…">
+              <input type="search" id="network-search" placeholder="Search AMF, microbes, Drinkwater, Wander, soil carbon, #tags…">
             </label>
             <label><span class="sr">Trial</span><select id="net-trial"><option value="">All trials</option></select></label>
             <label><span class="sr">Topic or tag</span><select id="net-topic"><option value="">All topics &amp; domains</option></select></label>
+            <label><span class="sr">Era</span><select id="net-era">
+              <option value="">All years</option>
+              <option value="1978-1999">1978–1999</option>
+              <option value="2000-2014">2000–2014</option>
+              <option value="2015-2026">2015–2026</option>
+            </select></label>
             <label><span class="sr">Country</span><select id="net-country"><option value="">All countries</option></select></label>
           </div>
         </section>
@@ -408,21 +461,22 @@
               </div>
               <div class="net-ctrl-sec">
                 <span class="layers-subhead">Display</span>
-                <label class="net-slider"><span>Text fade</span><input type="range" id="ns-fade" min="0" max="100" value="32"></label>
+                <label class="net-slider"><span>Text fade</span><input type="range" id="ns-fade" min="0" max="100" value="36"></label>
                 <label class="net-slider"><span>Node size</span><input type="range" id="ns-node" min="60" max="160" value="100"></label>
                 <label class="net-slider"><span>Link width</span><input type="range" id="ns-link" min="50" max="200" value="100"></label>
               </div>
               <div class="net-ctrl-sec">
                 <span class="layers-subhead">Forces (live)</span>
-                <label class="net-slider"><span>Center</span><input type="range" id="nf-center" min="5" max="100" value="32"></label>
-                <label class="net-slider"><span>Repel</span><input type="range" id="nf-repel" min="20" max="200" value="95"></label>
-                <label class="net-slider"><span>Link force</span><input type="range" id="nf-link" min="10" max="150" value="65"></label>
-                <label class="net-slider"><span>Link dist</span><input type="range" id="nf-dist" min="35" max="170" value="78"></label>
+                <label class="net-slider"><span>Center</span><input type="range" id="nf-center" min="5" max="100" value="30"></label>
+                <label class="net-slider"><span>Repel</span><input type="range" id="nf-repel" min="20" max="200" value="108"></label>
+                <label class="net-slider"><span>Link force</span><input type="range" id="nf-link" min="10" max="150" value="62"></label>
+                <label class="net-slider"><span>Link dist</span><input type="range" id="nf-dist" min="35" max="170" value="84"></label>
               </div>
             </div>
 
             <div id="network-graph-wrap" class="network-graph-wrap">
               <canvas id="network-canvas" class="net-canvas" aria-label="Interactive Obsidian-style knowledge graph"></canvas>
+              <div id="net-hover-card" class="net-hover-card" hidden aria-hidden="true"></div>
             </div>
 
             <div id="net-canvas-legend" class="net-canvas-legend" aria-label="Knowledge graph legend"></div>

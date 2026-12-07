@@ -88,18 +88,19 @@
   // =========================================================
   const map = L.map("map", {
     zoomControl: false, fadeAnimation: false, minZoom: 1, maxZoom: 16, zoomSnap: 0.25,
-    scrollWheelZoom: false,
+    scrollWheelZoom: true, doubleClickZoom: true,
   }).setView([24, -10], 2);
   map.attributionControl.setPrefix('<a href="https://leafletjs.com/">Leaflet</a>');
   L.control.zoom({ position: "topright" }).addTo(map);
 
   map.createPane("geography").style.zIndex = 180;
-  map.createPane("climateBands").style.zIndex = 183;
-  map.getPane("climateBands").style.pointerEvents = "none";
-  map.createPane("graticule").style.zIndex = 186;
-  map.getPane("graticule").style.pointerEvents = "none";
   map.createPane("stateBorders").style.zIndex = 205;
   map.getPane("stateBorders").style.pointerEvents = "none";
+  // Keep climateBands (215) & graticule (220) strictly ABOVE Leaflet tilePane (200) so they never vanish at zoom >= 5 or on Terrain/Satellite!
+  map.createPane("climateBands").style.zIndex = 215;
+  map.getPane("climateBands").style.pointerEvents = "none";
+  map.createPane("graticule").style.zIndex = 220;
+  map.getPane("graticule").style.pointerEvents = "none";
   map.createPane("networks").style.zIndex = 310;
   map.createPane("longevity").style.zIndex = 320;
   map.createPane("geographyLabels").style.zIndex = 350;
@@ -120,6 +121,7 @@
 
   let worldGeoJSON = null;
   let statesGeoJSON = null;
+  const climateBoundaryLines = [];
   let activeBasemap = "clean";
   const layerState = {
     graticule: true,
@@ -149,6 +151,13 @@
   function restyleVectors() {
     if (worldGeoJSON) worldGeoJSON.setStyle(vectorCountryStyle());
     if (statesGeoJSON) statesGeoJSON.setStyle(vectorStateStyle());
+    const sat = activeBasemap === "satellite";
+    for (const item of climateBoundaryLines) {
+      item.line.setStyle({
+        opacity: sat ? 0.82 : 0.62,
+        weight: sat ? 1.5 : 1.2,
+      });
+    }
   }
 
   async function drawWorld() {
@@ -199,38 +208,59 @@
         opacity: isEq ? 0.42 : 0.22, dashArray: isEq ? "5 5" : null,
       }).addTo(graticuleLayer);
     }
+    const labelLngs = [-160, -96, 14, 106];
     for (const [lat, label] of [[23.44, "Tropic of Cancer"], [0, "Equator"], [-23.44, "Tropic of Capricorn"]]) {
       if (lat !== 0) {
         L.polyline([[lat, -180], [lat, 180]], {
-          pane: "graticule", interactive: false, color: "#c2410c", weight: 0.8, opacity: 0.3, dashArray: "3 5",
+          pane: "graticule", interactive: false, color: "#c2410c", weight: 0.85, opacity: 0.34, dashArray: "3 5",
         }).addTo(graticuleLayer);
       }
-      L.marker([lat, -162], {
-        pane: "geographyLabels", interactive: false, keyboard: false,
-        icon: L.divIcon({ className: "grat-label", html: label, iconSize: [116, 14], iconAnchor: [0, 7] }),
-      }).addTo(graticuleLayer);
+      for (const lng of labelLngs) {
+        L.marker([lat, lng], {
+          pane: "geographyLabels", interactive: false, keyboard: false,
+          icon: L.divIcon({ className: "grat-label", html: label, iconSize: [116, 14], iconAnchor: [0, 7] }),
+        }).addTo(graticuleLayer);
+      }
     }
   }
   buildGraticule();
 
   function buildClimateBands() {
     const bands = [
-      { bounds: [[-23.44, -180], [23.44, 180]], color: "#ea580c", opacity: 0.08, label: "Tropical belt", lat: 5 },
-      { bounds: [[23.44, -180], [35, 180]], color: "#0284c7", opacity: 0.075, label: "Subtropical", lat: 29 },
-      { bounds: [[-35, -180], [-23.44, 180]], color: "#0284c7", opacity: 0.075, label: null, lat: -29 },
-      { bounds: [[35, -180], [55, 180]], color: "#4f46e5", opacity: 0.06, label: "Temperate", lat: 45 },
-      { bounds: [[-55, -180], [-35, 180]], color: "#4f46e5", opacity: 0.06, label: null, lat: -45 },
+      { bounds: [[-23.44, -180], [23.44, 180]], color: "#ea580c", opacity: 0.085, label: "Tropical belt", lat: 5 },
+      { bounds: [[23.44, -180], [35, 180]], color: "#0284c7", opacity: 0.08, label: "Subtropical", lat: 29 },
+      { bounds: [[-35, -180], [-23.44, 180]], color: "#0284c7", opacity: 0.08, label: "Subtropical", lat: -29 },
+      { bounds: [[35, -180], [55, 180]], color: "#4f46e5", opacity: 0.065, label: "Temperate", lat: 45 },
+      { bounds: [[-55, -180], [-35, 180]], color: "#4f46e5", opacity: 0.065, label: "Temperate", lat: -45 },
     ];
+    const boundaryLines = [
+      { lat: 55, color: "#4f46e5" },
+      { lat: 35, color: "#0284c7" },
+      { lat: 23.44, color: "#ea580c" },
+      { lat: -23.44, color: "#ea580c" },
+      { lat: -35, color: "#0284c7" },
+      { lat: -55, color: "#4f46e5" },
+    ];
+    const labelLngs = [-160, -98, 12, 105];
     for (const b of bands) {
       L.rectangle(b.bounds, {
         pane: "climateBands", interactive: false, stroke: false, fillColor: b.color, fillOpacity: b.opacity,
       }).addTo(climateBandLayer);
       if (b.label) {
-        L.marker([b.lat, -162], {
-          pane: "geographyLabels", interactive: false, keyboard: false,
-          icon: L.divIcon({ className: "band-label", html: b.label, iconSize: [100, 14], iconAnchor: [0, 7] }),
-        }).addTo(climateBandLayer);
+        for (const lng of labelLngs) {
+          L.marker([b.lat, lng], {
+            pane: "geographyLabels", interactive: false, keyboard: false,
+            icon: L.divIcon({ className: "band-label", html: b.label, iconSize: [104, 15], iconAnchor: [0, 7] }),
+          }).addTo(climateBandLayer);
+        }
       }
+    }
+    for (const bl of boundaryLines) {
+      const line = L.polyline([[bl.lat, -180], [bl.lat, 180]], {
+        pane: "climateBands", interactive: false, color: bl.color,
+        weight: 1.2, opacity: 0.62, dashArray: "6 5",
+      }).addTo(climateBandLayer);
+      climateBoundaryLines.push({ line, color: bl.color });
     }
   }
   buildClimateBands();
@@ -324,6 +354,103 @@
     "Cavigelli, M.A.": "michel-cavigelli",
   };
   const bridgeTopic = (t) => PUB_TOPIC_BRIDGE[t] || t;
+
+  // Shared domain-aware agronomy search expansion (helps researchers find VAM/AM fungi when typing "AMF", microbiomes when typing "microbes", etc.)
+  const AG_SYNONYM_GROUPS = [
+    {
+      triggers: ["amf", "vam", "mycorrhiza", "mycorrhizae", "mycorrhizal", "arbuscular"],
+      terms: ["amf", "vam", "mycorrhiz", "arbuscular", "am fungi"],
+      label: "AMF / arbuscular mycorrhizal & VAM fungi",
+    },
+    {
+      triggers: ["microbe", "microbes", "microbial", "microbiome", "microbiomes", "microbiota", "biota"],
+      terms: ["microb", "biota", "mycorrhiz", "fungi", "fungus", "fungal", "nematode", "earthworm", "rhizosphere", "bacteria", "soil biology"],
+      label: "microbial biomass, soil microbiomes, fungi & soil biota",
+    },
+    {
+      triggers: ["soc", "carbon"],
+      terms: ["soc", "soil organic carbon", "soil carbon", "carbon"],
+      label: "soil organic carbon (SOC) & carbon cycling",
+    },
+    {
+      triggers: ["som"],
+      terms: ["som", "soil organic matter", "organic matter"],
+      label: "soil organic matter (SOM)",
+    },
+    {
+      triggers: ["ghg", "emissions", "climate"],
+      terms: ["ghg", "greenhouse", "emission", "carbon footprint", "global warming", "climate"],
+      label: "greenhouse gas emissions & climate",
+    },
+    {
+      triggers: ["nitrate", "nitrogen"],
+      terms: ["nitrogen", "nitrate", "n-15", "leaching"],
+      label: "nitrogen & nitrate cycling",
+    },
+    {
+      triggers: ["tillage", "no-till", "notill", "plough", "plow"],
+      terms: ["tillage", "no-till", "tilled", "plough", "plow"],
+      label: "tillage & no-till systems",
+    },
+    {
+      triggers: ["drought", "water", "infiltration"],
+      terms: ["drought", "water", "infiltration", "hydraulic", "extreme climate"],
+      label: "water infiltration, hydraulics & drought resilience",
+    },
+    {
+      triggers: ["profit", "profitability", "economic", "economics"],
+      terms: ["profit", "economic", "cost", "income", "return", "premium"],
+      label: "profitability, costs & farm economics",
+    },
+    {
+      triggers: ["corn", "maize"],
+      terms: ["corn", "maize"],
+      label: "maize / corn",
+    },
+    {
+      triggers: ["weed", "weeds"],
+      terms: ["weed", "weeds"],
+      label: "weed ecology & competition",
+    },
+    {
+      triggers: ["pesticide", "pesticides", "pyrethroid"],
+      terms: ["pesticide", "pyrethroid", "biomarker", "herbicide"],
+      label: "pesticides & exposure biomarkers",
+    },
+  ];
+
+  function expandAgQuery(rawQuery) {
+    const words = fold(String(rawQuery || "").trim()).split(/\s+/).filter(Boolean);
+    if (!words.length) return { words: [], groups: [], expandedNotes: [], highlightTerms: [] };
+    const groups = [];
+    const expandedNotes = [];
+    const highlightTerms = new Set();
+    for (const w of words) {
+      const matched = AG_SYNONYM_GROUPS.find((g) => g.triggers.includes(w));
+      if (matched) {
+        groups.push(matched.terms);
+        if (!expandedNotes.includes(matched.label)) expandedNotes.push(matched.label);
+        matched.terms.forEach((t) => { if (t.length >= 3) highlightTerms.add(t); });
+      } else {
+        groups.push([w]);
+        if (w.length >= 2) highlightTerms.add(w);
+      }
+    }
+    return { words, groups, expandedNotes, highlightTerms: [...highlightTerms] };
+  }
+
+  function matchesAgQuery(haystackFolded, parsed) {
+    if (!parsed || !parsed.groups.length) return true;
+    return parsed.groups.every((alts) => alts.some((term) => haystackFolded.includes(term)));
+  }
+
+  function highlightAgHtml(text, parsed) {
+    const safe = esc(text);
+    if (!parsed || !parsed.highlightTerms.length || !safe) return safe;
+    const sorted = [...parsed.highlightTerms].sort((a, b) => b.length - a.length);
+    const re = new RegExp("(" + sorted.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")", "gi");
+    return safe.replace(re, '<mark class="search-hl">$1</mark>');
+  }
 
   function pubTypeBadgeClass(docType) {
     if (docType === "Report / synthesis") return "report";
@@ -573,6 +700,18 @@
     });
   }
 
+  function zoomToProject(p, targetZoom = 9, animate = true) {
+    if (!p) return;
+    const z = Math.min(14, Math.max(map.getZoom(), targetZoom));
+    const isDesktop = window.innerWidth > 860;
+    const leftPad = isDesktop && railOpen ? 410 : 24;
+    const rightPad = isDesktop && !$("dossier").hidden ? 456 : 24;
+    const pt = map.project(coord(p), z);
+    // Offset map center so the trial pin lands visually centered between the left rail & right dossier
+    const adjusted = map.unproject(L.point(pt.x + (rightPad - leftPad) / 2, pt.y), z);
+    map.setView(adjusted, z, { animate });
+  }
+
   function openClusterPopup(group) {
     const html = '<div class="cluster-popup"><h4>' + group.projects.length + ' nearby trials</h4><ul class="cluster-list">' +
       group.projects.map((p) =>
@@ -592,10 +731,12 @@
     el.querySelector("[data-zoom-cluster]")?.addEventListener("click", () => {
       map.closePopup();
       map.fitBounds(L.latLngBounds(group.projects.map(coord)), {
-        padding: [60, 60], maxZoom: Math.max(map.getZoom() + 2, 7), animate: false,
+        padding: [80, 80], maxZoom: Math.max(map.getZoom() + 3, 8), animate: true,
       });
     });
   }
+
+  let lastPinClick = { key: null, time: 0 };
 
   function drawMarkers() {
     markers.clearLayers();
@@ -612,13 +753,35 @@
     for (const g of groups) {
       const first = g.projects[0], n = g.projects.length;
       const projectIds = new Set(g.projects.map((p) => p.id));
+      const groupKey = [...projectIds].sort().join("|");
       const centroid = [
         g.projects.reduce((s, p) => s + p.lat, 0) / n,
         g.projects.reduce((s, p) => s + p.lng, 0) / n,
       ];
       const title = g.projects.map((p) => p.name).join(" · ");
+      const tipHtml = esc(title) + '<br><span style="opacity:.75;font-size:.69rem">' +
+        (n > 1 ? "Click to list · Double-click to zoom in" : "Click for dossier · Double-click to zoom in") + "</span>";
       const cats = new Set(g.projects.map(category));
       const isSelected = openProjectId && projectIds.has(openProjectId);
+
+      const handlePinZoom = () => {
+        map.closePopup();
+        if (n > 1) {
+          const isDesktop = window.innerWidth > 860;
+          const leftPad = isDesktop && railOpen ? 430 : 72;
+          const rightPad = isDesktop && !$("dossier").hidden ? 470 : 72;
+          map.fitBounds(L.latLngBounds(g.projects.map(coord)), {
+            paddingTopLeft: [leftPad, 80],
+            paddingBottomRight: [rightPad, 80],
+            maxZoom: Math.max(map.getZoom() + 3, 8),
+            animate: true,
+          });
+        } else {
+          openDossier(first.id, false);
+          zoomToProject(first, Math.max(map.getZoom() + 3, 9), true);
+        }
+      };
+
       const marker = L.marker(centroid, {
         title, alt: title,
         icon: L.divIcon({
@@ -626,10 +789,23 @@
           html: n > 1 ? "<b>" + n + "</b>" : "", iconSize: [28, 28], iconAnchor: [14, 14],
         }),
       })
-        .bindTooltip(esc(title), { direction: "top", offset: [0, -10] })
-        .on("click", () => {
+        .bindTooltip(tipHtml, { direction: "top", offset: [0, -10] })
+        .on("click", (ev) => {
+          L.DomEvent.stopPropagation(ev);
+          const now = Date.now();
+          if (lastPinClick.key === groupKey && (now - lastPinClick.time) < 420) {
+            lastPinClick = { key: null, time: 0 };
+            handlePinZoom();
+            return;
+          }
+          lastPinClick = { key: groupKey, time: now };
           if (n > 1) openClusterPopup(markerFor.get(first.id));
           else openDossier(first.id, false);
+        })
+        .on("dblclick", (ev) => {
+          L.DomEvent.stopPropagation(ev);
+          lastPinClick = { key: null, time: 0 };
+          handlePinZoom();
         })
         .addTo(markers);
       marker.getElement().setAttribute("aria-label", title);
@@ -655,19 +831,19 @@
     const container = $("dossier-pub-list");
     if (!container) return;
     const allPubs = publicationsByProject.get(projectId) || [];
-    const words = fold(query.trim()).split(/\s+/).filter(Boolean);
+    const parsed = expandAgQuery(query);
     const filtered = allPubs
       .filter((pub) => {
         if (filterType === "journal" && pub.doc_type !== "Journal article" && pub.doc_type !== "Preprint") return false;
         if (filterType === "report" && pub.doc_type !== "Report / synthesis") return false;
         if (filterType === "chapter" && pub.doc_type !== "Chapter / thesis") return false;
         if (filterType === "review" && pub.status === "verified") return false;
-        if (words.length) {
+        if (parsed.groups.length) {
           const hay = fold([
             pub.year, pub.title, (pub.authors || []).join(" "), pub.venue, pub.doi,
             (pub.topics || []).join(" "), (pub.crops || []).join(" "), pub.outcome, pub.finding,
           ].join(" "));
-          if (!words.every((w) => hay.includes(w))) return false;
+          if (!matchesAgQuery(hay, parsed)) return false;
         }
         return true;
       })
@@ -689,11 +865,11 @@
         '<span class="pub-year-badge">' + esc(pub.year || "—") + "</span>" +
         '<span class="pub-type-badge ' + pubTypeBadgeClass(pub.doc_type) + '">' + esc(pub.doc_type) + "</span>" +
         '<span class="pub-status-badge ' + st.cls + '">' + esc(st.label) + "</span></div>" +
-        '<div class="pub-title">' + esc(pub.title) + "</div>" +
+        '<div class="pub-title">' + highlightAgHtml(pub.title, parsed) + "</div>" +
         (pub.authors?.length ? '<div class="pub-authors">' + esc(pub.authors.join("; ")) + "</div>" : "") +
         (pub.venue ? '<div class="pub-venue">' + esc(pub.venue) + "</div>" : "") +
         (pub.finding
-          ? '<p class="pub-finding">' + esc(pub.finding) + "</p>"
+          ? '<p class="pub-finding">' + highlightAgHtml(pub.finding, parsed) + "</p>"
           : (pub.status === "pending"
             ? '<p class="pub-finding" style="font-style:italic">Forthcoming / in-progress record — citation details pending verification.</p>'
             : '<p class="pub-finding" style="font-style:italic">Catalog title indexed — full-text finding pending verification.</p>')) +
@@ -720,7 +896,8 @@
       setRailOpen(false);
     }
     if (panMap) {
-      map.setView(coord(p), Math.max(map.getZoom(), 5), { animate: false });
+      $("dossier").hidden = false;
+      zoomToProject(p, Math.max(map.getZoom(), 6), false);
     }
     const team = records.filter((r) => r.project.id === projectId);
     const findings = atlas.evidence
@@ -887,15 +1064,53 @@
   // =========================================================
   // VIEW 2: EVIDENCE WORKBENCH (BOX-SHAPED ANNOTATED SVG PLOTS)
   // =========================================================
-  function matchingEvidence() {
+  function matchingEvidence(parsedQuery) {
     const visiblePids = new Set(visible.map((r) => r.project.id));
     const domain = $("outcome").value;
     const quantOnly = $("quant-only").checked;
-    return atlas.evidence.filter((e) =>
-      visiblePids.has(e.project_id) &&
-      (!domain || e.outcome_domain === domain) &&
-      (!quantOnly || e.estimate != null)
-    );
+    const parsed = parsedQuery || expandAgQuery($("evidence-search")?.value || "");
+    return atlas.evidence.filter((e) => {
+      if (!visiblePids.has(e.project_id)) return false;
+      if (domain && e.outcome_domain !== domain) return false;
+      if (quantOnly && e.estimate == null) return false;
+      if (parsed.groups.length) {
+        const p = projects.get(e.project_id);
+        const s = sources.get(e.source_id);
+        const lp = pubByEvidenceId.get(e.id);
+        const hay = fold([
+          p?.name, p?.country, p?.design, p?.focus, p?.nutrient_source, p?.control_arm,
+          ...(p?.topics || []), ...(p?.practices || []), ...(p?.crops || []),
+          e.year, e.outcome_domain, e.exposure, e.comparator, e.outcome, e.finding, e.limitation,
+          e.measure, e.sampling_depth_cm, e.transition_status,
+          s?.title, s?.doi,
+          lp?.title, (lp?.authors || []).join(" "), lp?.venue, ...(lp?.topics || []), ...(lp?.crops || []),
+        ].join(" "));
+        if (!matchesAgQuery(hay, parsed)) return false;
+      }
+      return true;
+    });
+  }
+
+  function matchingArchivePublications(parsed) {
+    if (!parsed || !parsed.groups.length) return [];
+    const visiblePids = new Set(visible.map((r) => r.project.id));
+    const domain = $("outcome").value;
+    return (atlas.publications || [])
+      .filter((pub) => {
+        if (!visiblePids.has(pub.project_id)) return false;
+        if (domain) {
+          const bridged = (pub.topics || []).map(bridgeTopic);
+          if (!bridged.includes(domain)) return false;
+        }
+        const p = projects.get(pub.project_id);
+        const hay = fold([
+          p?.name, p?.country, pub.year, pub.doc_type, pub.title, (pub.authors || []).join(" "),
+          pub.venue, pub.doi, ...(pub.topics || []), ...(pub.topics || []).map(bridgeTopic),
+          ...(pub.crops || []), pub.outcome, pub.finding, pub.evidence_basis,
+        ].join(" "));
+        return matchesAgQuery(hay, parsed);
+      })
+      .sort((a, b) => (a.status === "pending") - (b.status === "pending") || (b.year || 0) - (a.year || 0));
   }
 
   function renderEvidenceOverview(items) {
@@ -1120,9 +1335,34 @@
   }
 
   function renderEvidenceView() {
-    const items = matchingEvidence();
-    const projIds = new Set(items.map((e) => e.project_id));
-    $("evidence-count").textContent = countLabel(items.length, "finding") + " · " + countLabel(projIds.size, "trial");
+    const rawQ = ($("evidence-search")?.value || "").trim();
+    const parsed = expandAgQuery(rawQ);
+    const items = matchingEvidence(parsed);
+    const archMatches = matchingArchivePublications(parsed);
+    const projIds = new Set([...items.map((e) => e.project_id), ...archMatches.map((pub) => pub.project_id)]);
+    $("evidence-count").textContent =
+      countLabel(items.length, "finding") +
+      (archMatches.length ? " · " + countLabel(archMatches.length, "archived paper") : "") +
+      " · " + countLabel(projIds.size, "trial");
+
+    const clearBtn = $("evidence-search-clear");
+    if (clearBtn) clearBtn.hidden = !rawQ;
+    document.querySelectorAll(".ev-qchip").forEach((btn) =>
+      btn.setAttribute("aria-pressed", String(fold(btn.dataset.evQuery) === fold(rawQ)))
+    );
+
+    const noteEl = $("evidence-search-note");
+    if (noteEl) {
+      if (rawQ) {
+        const expText = parsed.expandedNotes.length
+          ? " · Includes related terms: " + parsed.expandedNotes.join("; ")
+          : "";
+        noteEl.textContent = `Matched ${countLabel(items.length, "structured finding")} and ${countLabel(archMatches.length, "archived trial paper")} for "${rawQ}"${expText}.`;
+        noteEl.hidden = false;
+      } else {
+        noteEl.hidden = true;
+      }
+    }
 
     const synth = BRIEFS[activeBrief];
     if (synth) {
@@ -1130,6 +1370,46 @@
       $("brief-synthesis").hidden = false;
     } else {
       $("brief-synthesis").hidden = true;
+    }
+
+    // Matching Trial Archive Papers section (surfaces immediately when searching terms like AMF or microbes!)
+    const archSec = $("evidence-archive-sec");
+    if (archSec) {
+      if (archMatches.length) {
+        $("ev-archive-title").textContent = "Matching trial archive papers (" + archMatches.length + ")";
+        $("evidence-archive-list").innerHTML = archMatches.map((pub) => {
+          const p = projects.get(pub.project_id);
+          const st = pubStatusMeta(pub);
+          return '<article class="compare-card">' +
+            '<div class="compare-card-top"><div>' +
+            '<button type="button" class="compare-project-btn" data-jump-atlas="' + esc(p.id) + '">' + highlightAgHtml(pub.title, parsed) + "</button>" +
+            '<div class="meta">' + esc(p.name + " · " + (pub.year || "n.d.") + (pub.venue ? " · " + pub.venue : "")) + "</div></div>" +
+            '<span class="pub-type-badge ' + pubTypeBadgeClass(pub.doc_type) + '">' + esc(pub.doc_type) + "</span></div>" +
+            '<div class="method-strip">' +
+            '<span class="pub-status-badge ' + st.cls + '" style="margin-left:0">' + esc(st.label) + "</span>" +
+            (pub.topics || []).slice(0, 4).map((t) => '<span class="method-pill">' + highlightAgHtml(t, parsed) + "</span>").join("") +
+            (pub.crops?.length ? '<span class="method-pill">Crops: ' + highlightAgHtml(pub.crops.join(", "), parsed) + "</span>" : "") +
+            "</div>" +
+            (pub.authors?.length ? '<div class="meta"><strong>Authors:</strong> ' + highlightAgHtml(pub.authors.join("; "), parsed) + "</div>" : "") +
+            (pub.outcome ? '<div class="meta"><strong>Outcome measured:</strong> ' + highlightAgHtml(pub.outcome, parsed) + "</div>" : "") +
+            (pub.finding
+              ? '<p class="finding-prose">' + highlightAgHtml(pub.finding, parsed) + "</p>"
+              : '<p class="meta" style="font-style:italic">Catalog record indexed — full-text finding pending verification.</p>') +
+            '<div class="evidence-foot">' +
+            (pub.url ? '<a href="' + safeUrl(pub.url) + '" target="_blank" rel="noopener">' + (pub.doi ? "Open DOI" : "Source") + " ↗</a>" : '<span class="meta">No URL indexed yet</span>') +
+            (pub.doi ? '<span class="doi-tag">doi:' + esc(pub.doi) + "</span>" : "") +
+            '<div class="foot-right">' +
+            '<button type="button" class="pin-mini-btn" data-jump-atlas="' + esc(p.id) + '">Trial dossier</button>' +
+            (pub.status !== "pending"
+              ? '<button type="button" class="copy-btn" data-copy-pub-apa="' + esc(pub.id) + '">Copy APA</button>' +
+                '<button type="button" class="copy-btn" data-copy-pub-bib="' + esc(pub.id) + '">Copy BibTeX</button>'
+              : "") +
+            "</div></div></article>";
+        }).join("");
+        archSec.hidden = false;
+      } else {
+        archSec.hidden = true;
+      }
     }
 
     renderEvidenceOverview(items);
@@ -1144,16 +1424,16 @@
       const pinned = pinnedCompare.includes(p.id);
       return '<article class="compare-card">' +
         '<div class="compare-card-top"><div>' +
-        '<button type="button" class="compare-project-btn" data-jump-atlas="' + esc(p.id) + '">' + esc(p.name) + "</button>" +
+        '<button type="button" class="compare-project-btn" data-jump-atlas="' + esc(p.id) + '">' + highlightAgHtml(p.name, parsed) + "</button>" +
         '<div class="meta">' + esc(p.design + " · " + p.country + (e.year ? " · " + e.year : "")) + "</div></div>" +
         '<span class="domain-pill ' + domainTone(e.outcome_domain) + '">' + esc(e.outcome_domain) + "</span></div>" +
         methodPillsHtml(e) +
-        "<dl><dt>Exposure</dt><dd>" + esc(e.exposure) + "</dd>" +
-        "<dt>Comparator</dt><dd>" + esc(e.comparator) + "</dd>" +
-        "<dt>Outcome</dt><dd>" + esc(e.outcome) + "</dd>" +
+        "<dl><dt>Exposure</dt><dd>" + highlightAgHtml(e.exposure, parsed) + "</dd>" +
+        "<dt>Comparator</dt><dd>" + highlightAgHtml(e.comparator, parsed) + "</dd>" +
+        "<dt>Outcome</dt><dd>" + highlightAgHtml(e.outcome, parsed) + "</dd>" +
         (est ? '<dt>Estimate</dt><dd><span class="estimate-badge' + (neg ? " neg" : "") + '">' + esc(est) + "</span></dd>" : "") +
-        '</dl><p class="finding-prose">' + esc(e.finding) + "</p>" +
-        '<p class="limits"><strong>Limits.</strong> ' + esc(e.limitation) + "</p>" +
+        '</dl><p class="finding-prose">' + highlightAgHtml(e.finding, parsed) + "</p>" +
+        '<p class="limits"><strong>Limits.</strong> ' + highlightAgHtml(e.limitation, parsed) + "</p>" +
         '<div class="evidence-foot">' +
         sourceLink(e.source_id, "Study source" + (e.year ? " · " + e.year : "")) +
         (s?.doi ? '<span class="doi-tag">doi:' + esc(s.doi) + "</span>" : "") +
@@ -1162,7 +1442,9 @@
         '<button type="button" class="copy-btn" data-copy-apa="' + esc(e.id) + '">Copy APA</button>' +
         '<button type="button" class="copy-btn" data-copy-bib="' + esc(e.id) + '">Copy BibTeX</button>' +
         "</div></div></article>";
-    }).join("") || '<p class="empty">No findings match the current filters.</p>';
+    }).join("") || (archMatches.length
+      ? '<p class="empty">No structured quantitative evidence cards match "' + esc(rawQ) + '" yet — see the ' + countLabel(archMatches.length, "matching archived trial paper") + " above.</p>"
+      : '<p class="empty">No findings or archived publications match the current filters.</p>');
 
     renderMatrix();
   }
@@ -1327,15 +1609,20 @@
   // =========================================================
   const netState = {
     lens: "knowledge",   // "knowledge" | "institutions" | "teams" | "themes"
+    recipe: "full",      // "full" | "core" | "bridges" | "microbes" | "carbon" | "rodale" | "custom"
     dirMode: "people",   // "people" | "institutions"
     scope: "global",     // "global" | "1" | "2" (Obsidian Local Graph depth)
     darkCanvas: false,
     orcidOnly: false,
     groups: { trial: true, paper: true, archive: true, researcher: true, institution: true, tag: true, orphans: true },
-    display: { fade: 32, nodeScale: 1.0, linkWidth: 1.0 },
-    forces: { center: 32, repel: 95, link: 65, dist: 78 },
+    display: { fade: 36, nodeScale: 1.0, linkWidth: 1.0 },
+    forces: { center: 30, repel: 108, link: 62, dist: 84 },
     timelapse: { active: false, playing: false, year: 2026, lastTick: 0 },
     selectedId: null,
+    pathTargetId: null,
+    pathOrder: [],
+    pathNodes: null,
+    pathEdges: null,
     hoveredId: null,
     dragNode: null,
     tx: 440,
@@ -1395,29 +1682,58 @@
   }
 
   function getFilteredNetworkSlice() {
-    const qWords = fold($("network-search").value.trim()).split(/\s+/).filter(Boolean);
+    const rawSearch = ($("network-search").value || "").trim();
+    const parsed = expandAgQuery(rawSearch);
+    const hasQuery = parsed.groups.length > 0;
     const trialVal = $("net-trial").value;
     const topicVal = $("net-topic").value;
+    const eraVal = $("net-era")?.value || "";
     const countryVal = $("net-country").value;
+    const bridgesOnly = netState.recipe === "bridges";
+
+    let eraMin = 0, eraMax = 9999;
+    if (eraVal && eraVal.includes("-")) {
+      const [a, b] = eraVal.split("-").map(Number);
+      if (Number.isFinite(a) && Number.isFinite(b)) { eraMin = a; eraMax = b; }
+    }
+    const inEra = (yr) => !eraVal || (yr != null && yr >= eraMin && yr <= eraMax);
+
+    // Identify cross-trial bridged researchers & their trials dynamically from atlas data
+    const bridgedResIds = new Set();
+    const bridgedProjIds = new Set();
+    if (bridgesOnly) {
+      for (const pub of (atlas.publications || [])) {
+        for (const rid of (pub.researcher_ids || [])) {
+          const credits = atlas.contributions.filter((c) => c.researcher_id === rid);
+          if (credits.some((c) => c.project_id !== pub.project_id)) {
+            bridgedResIds.add(rid);
+            bridgedProjIds.add(pub.project_id);
+            credits.forEach((c) => bridgedProjIds.add(c.project_id));
+          }
+        }
+      }
+    }
 
     const allArchivePubs = (atlas.publications || []).filter((pub) => pub.status !== "pending");
     const pubMatches = (pub) => {
       const p = projects.get(pub.project_id);
       if (!p) return false;
+      if (bridgesOnly && !(pub.researcher_ids || []).some((rid) => bridgedResIds.has(rid))) return false;
       if (trialVal && p.id !== trialVal) return false;
       if (countryVal && p.country !== countryVal) return false;
+      if (!inEra(pub.year)) return false;
       if (netState.orcidOnly && !(pub.researcher_ids || []).some((rid) => people.get(rid)?.orcid)) return false;
       if (topicVal) {
         const themes = new Set([...(pub.topics || []), ...(pub.topics || []).map(bridgeTopic)]);
         if (!themes.has(topicVal)) return false;
       }
-      if (qWords.length) {
+      if (hasQuery) {
         const hay = fold([
           pub.year, pub.title, (pub.authors || []).join(" "), pub.venue, pub.doi,
           ...(pub.topics || []), ...(pub.topics || []).map(bridgeTopic), ...(pub.crops || []),
           pub.outcome, pub.finding, p.name, p.country,
         ].join(" "));
-        if (!qWords.every((w) => hay.includes(w))) return false;
+        if (!matchesAgQuery(hay, parsed)) return false;
       }
       return true;
     };
@@ -1426,45 +1742,74 @@
     const pubMatchedProjectIds = new Set(matchedPublications.map((pub) => pub.project_id));
     const pubMatchedResIds = new Set(matchedPublications.flatMap((pub) => pub.researcher_ids || []));
 
+    // Filter structured evidence precisely when searching or slicing by era/topic
+    const matchedEvidence = atlas.evidence.filter((e) => {
+      const p = projects.get(e.project_id);
+      if (!p) return false;
+      if (bridgesOnly && !bridgedProjIds.has(p.id)) return false;
+      if (trialVal && p.id !== trialVal) return false;
+      if (countryVal && p.country !== countryVal) return false;
+      if (!inEra(e.year || p.start_year)) return false;
+      if (topicVal && e.outcome_domain !== topicVal) {
+        const lp = pubByEvidenceId.get(e.id);
+        const themes = new Set([...p.topics, ...(lp?.topics || []).map(bridgeTopic)]);
+        if (!themes.has(topicVal)) return false;
+      }
+      if (hasQuery) {
+        const s = sources.get(e.source_id);
+        const lp = pubByEvidenceId.get(e.id);
+        const teamNames = atlas.contributions
+          .filter((c) => c.project_id === p.id)
+          .map((c) => [people.get(c.researcher_id)?.name, c.institution].join(" "))
+          .join(" ");
+        const hay = fold([
+          p.name, p.city, p.country, p.design, p.focus, ...p.topics, ...p.practices, ...p.crops,
+          e.year, e.outcome_domain, e.exposure, e.comparator, e.outcome, e.finding, e.limitation,
+          s?.title, s?.doi, teamNames,
+          lp?.title, (lp?.authors || []).join(" "), lp?.venue, ...(lp?.topics || []),
+        ].join(" "));
+        if (!matchesAgQuery(hay, parsed)) return false;
+      }
+      return true;
+    });
+    const evMatchedProjectIds = new Set(matchedEvidence.map((e) => e.project_id));
+
     const contribs = atlas.contributions.filter((c) => {
       const p = projects.get(c.project_id);
       const person = people.get(c.researcher_id);
       if (!p || !person) return false;
+      if (bridgesOnly && !bridgedProjIds.has(p.id)) return false;
       if (trialVal && p.id !== trialVal) return false;
       if (countryVal && p.country !== countryVal) return false;
       if (netState.orcidOnly && !person.orcid) return false;
-      const pEvs = atlas.evidence.filter((e) => e.project_id === p.id);
+      if (eraVal && !evMatchedProjectIds.has(p.id) && !pubMatchedProjectIds.has(p.id) && !inEra(p.start_year)) return false;
       if (topicVal) {
+        const pEvs = atlas.evidence.filter((e) => e.project_id === p.id);
         const pThemes = new Set([...p.topics, ...pEvs.map((e) => e.outcome_domain)]);
         if (!pThemes.has(topicVal) && !pubMatchedProjectIds.has(p.id)) return false;
       }
-      if (qWords.length) {
+      if (hasQuery) {
         const hay = fold([
           person.name, person.orcid || "", c.institution, c.role,
           p.name, p.city, p.country, p.design, ...p.topics, ...p.practices, ...p.crops,
-          ...pEvs.map((e) => [e.outcome_domain, e.outcome, e.finding, sources.get(e.source_id)?.title].join(" ")),
         ].join(" "));
-        const directMatch = qWords.every((w) => hay.includes(w));
-        if (!directMatch && !pubMatchedProjectIds.has(p.id) && !pubMatchedResIds.has(c.researcher_id)) return false;
+        const directMatch = matchesAgQuery(hay, parsed);
+        if (!directMatch && !evMatchedProjectIds.has(p.id) && !pubMatchedProjectIds.has(p.id) && !pubMatchedResIds.has(c.researcher_id)) return false;
       }
       return true;
     });
 
-    // Include cross-trial canonical researchers who authored matched publications even when filtering by a single trial!
     const researcherIds = unique([
       ...contribs.map((c) => c.researcher_id),
       ...matchedPublications.flatMap((pub) => (pub.researcher_ids || []).filter((rid) => !netState.orcidOnly || people.get(rid)?.orcid)),
     ]);
-    const projectIds = unique([...contribs.map((c) => c.project_id), ...matchedPublications.map((pub) => pub.project_id)]);
+    const projectIds = unique([
+      ...contribs.map((c) => c.project_id),
+      ...matchedEvidence.map((e) => e.project_id),
+      ...matchedPublications.map((pub) => pub.project_id),
+    ]);
     const projectSet = new Set(projectIds);
-    const evidenceList = atlas.evidence.filter((e) => {
-      if (!projectSet.has(e.project_id)) return false;
-      if (topicVal && e.outcome_domain !== topicVal && !pubByEvidenceId.has(e.id)) {
-        const p = projects.get(e.project_id);
-        if (!p?.topics.includes(topicVal)) return false;
-      }
-      return true;
-    });
+    const evidenceList = matchedEvidence.filter((e) => projectSet.has(e.project_id));
 
     const instMap = new Map();
     const projectInsts = new Map();
@@ -1499,7 +1844,7 @@
     }
 
     const { pairs, pairCount } = computeSharedProjectPairs(contribs);
-    return { contribs, researcherIds, projectIds, evidenceList, publications: matchedPublications, instMap, pairs, pairCount };
+    return { contribs, researcherIds, projectIds, evidenceList, publications: matchedPublications, instMap, pairs, pairCount, hasQuery };
   }
 
   function buildKnowledgeGraph(slice) {
@@ -1552,7 +1897,7 @@
     const activePubs = g.archive ? slice.publications : [];
     const standalonePubs = activePubs.filter((pub) => !pub.evidence_id || !slice.evidenceList.some((e) => e.id === pub.evidence_id));
     const singleTrialIsolated = Boolean($("net-trial").value);
-    const minCoauthorPapers = singleTrialIsolated ? 2 : 3;
+    const minCoauthorPapers = (slice.hasQuery && activePubs.length <= 14) ? 1 : (singleTrialIsolated || netState.recipe === "bridges" || activePubs.length <= 25) ? 2 : 3;
 
     // Tally recurring non-canonical archive co-authors across active publications
     const coauthorStats = new Map();
@@ -2077,9 +2422,11 @@
 
     const { visNodes, visEdges } = getActiveGraphSubset();
     const dark = netState.darkCanvas;
+    const pathNodes = netState.pathNodes && netState.pathNodes.size >= 2 ? netState.pathNodes : null;
+    const pathEdges = pathNodes ? netState.pathEdges : null;
     const focusId = netState.hoveredId || netState.selectedId;
     const focusNeighbors = focusId ? (netState.neighbors.get(focusId) || new Set()) : null;
-    const hasFocus = Boolean(focusId && netState.nodeById.has(focusId));
+    const hasFocus = Boolean(pathNodes || (focusId && netState.nodeById.has(focusId)));
     const nodeScale = netState.display.nodeScale;
     const linkScale = netState.display.linkWidth;
 
@@ -2094,12 +2441,16 @@
       return;
     }
 
-    // 1. Draw Edges (background dimmed edges first, lit Obsidian glow edges on top!)
+    const pairKey = (a, b) => (a < b ? a + "|" + b : b + "|" + a);
+
+    // 1. Draw Edges (background dimmed edges first, lit Obsidian glow & path edges on top!)
     const litEdges = [];
+    const pathHitEdges = [];
     ctx.lineCap = "round";
     for (let i = 0; i < visEdges.length; i++) {
       const e = visEdges[i];
-      const isLit = hasFocus && (e.from === focusId || e.to === focusId);
+      if (pathEdges && pathEdges.has(pairKey(e.from, e.to))) { pathHitEdges.push(e); continue; }
+      const isLit = !pathNodes && focusId && (e.from === focusId || e.to === focusId);
       if (isLit) { litEdges.push(e); continue; }
       const a = netState.nodeById.get(e.from), b = netState.nodeById.get(e.to);
       if (!a || !b) continue;
@@ -2128,9 +2479,21 @@
       ctx.strokeStyle = dark ? "rgba(96,165,250,0.92)" : "rgba(29,78,216,0.85)";
       ctx.stroke();
     }
+    for (let i = 0; i < pathHitEdges.length; i++) {
+      const e = pathHitEdges[i];
+      const a = netState.nodeById.get(e.from), b = netState.nodeById.get(e.to);
+      if (!a || !b) continue;
+      ctx.beginPath();
+      ctx.setLineDash([]);
+      ctx.moveTo(toScreenX(a.x), toScreenY(a.y));
+      ctx.lineTo(toScreenX(b.x), toScreenY(b.y));
+      ctx.lineWidth = 3.2 * linkScale;
+      ctx.strokeStyle = dark ? "#38bdf8" : "#1d4ed8";
+      ctx.stroke();
+    }
     ctx.setLineDash([]);
 
-    // 2. Draw Nodes (Obsidian luminous circles with crisp halo on focus/selection/timelapse arrival)
+    // 2. Draw Nodes (Obsidian luminous circles with crisp halo on focus/selection/path/timelapse)
     const tlActive = netState.timelapse.active;
     const tlYear = netState.timelapse.year;
     for (let i = 0; i < visNodes.length; i++) {
@@ -2139,7 +2502,8 @@
       const r = Math.max(3.0, n.baseR * nodeScale * Math.min(1.45, Math.max(0.65, netState.scale * 0.92)));
       const isFocus = n.id === focusId;
       const isSel = n.id === netState.selectedId;
-      const isLit = !hasFocus || isFocus || focusNeighbors?.has(n.id);
+      const isOnPath = Boolean(pathNodes && pathNodes.has(n.id));
+      const isLit = !hasFocus || isOnPath || (!pathNodes && (isFocus || focusNeighbors?.has(n.id))) || (pathNodes && isFocus);
 
       let fill = n.color;
       if (n.kind === "researcher" && !n.orcid) fill = n.archiveAuthor ? (dark ? "#cbd5e1" : "#64748b") : (dark ? "#94a3b8" : "#475569");
@@ -2148,13 +2512,14 @@
       if (n.kind === "tag" && dark) fill = "#2dd4bf";
 
       ctx.save();
-      ctx.globalAlpha = isLit ? 1 : (dark ? 0.14 : 0.16);
+      ctx.globalAlpha = isLit ? 1 : (dark ? 0.12 : 0.14);
 
-      // Soft Obsidian focus bloom or timelapse arrival pulse
-      if (isFocus || isSel) {
+      if (isOnPath || isFocus || isSel) {
         ctx.beginPath();
-        ctx.arc(sx, sy, r + 6, 0, Math.PI * 2);
-        ctx.fillStyle = dark ? "rgba(96,165,250,0.24)" : "rgba(29,78,216,0.16)";
+        ctx.arc(sx, sy, r + (isOnPath ? 7 : 6), 0, Math.PI * 2);
+        ctx.fillStyle = isOnPath
+          ? (dark ? "rgba(56,189,248,0.28)" : "rgba(29,78,216,0.20)")
+          : (dark ? "rgba(96,165,250,0.24)" : "rgba(29,78,216,0.16)");
         ctx.fill();
       } else if (tlActive && n.year === tlYear) {
         ctx.beginPath();
@@ -2170,15 +2535,15 @@
         ctx.fillStyle = dark ? "#1e293b" : "#fffbeb";
         ctx.fill();
         ctx.setLineDash([2.5, 2]);
-        ctx.lineWidth = (isFocus || isSel) ? 2.2 : 1.7;
+        ctx.lineWidth = (isFocus || isSel || isOnPath) ? 2.3 : 1.7;
         ctx.strokeStyle = fill;
         ctx.stroke();
         ctx.setLineDash([]);
       } else {
         ctx.fillStyle = fill;
         ctx.fill();
-        ctx.lineWidth = (isFocus || isSel) ? 2.2 : (n.orcid ? 1.8 : 1.25);
-        ctx.strokeStyle = (isFocus || isSel)
+        ctx.lineWidth = (isFocus || isSel || isOnPath) ? 2.3 : (n.orcid ? 1.8 : 1.25);
+        ctx.strokeStyle = (isFocus || isSel || isOnPath)
           ? (dark ? "#f8fafc" : "#0f172a")
           : (dark ? "#0b1120" : "#ffffff");
         ctx.stroke();
@@ -2186,12 +2551,13 @@
       ctx.restore();
     }
 
-    // 3. Draw Labels with Obsidian smooth zoom fade + greedy screen-space de-collision
+    // 3. Draw Labels with Obsidian smooth zoom fade + airy screen-space de-collision
     const fadeSlider = netState.display.fade;
     const zoomThreshold = 0.25 + (fadeSlider / 100) * 1.15;
     const baseLabelAlpha = Math.max(0, Math.min(1, (netState.scale - zoomThreshold + 0.35) / 0.45));
 
     const priority = (n) => {
+      if (pathNodes?.has(n.id)) return 3500;
       if (n.id === focusId) return 3000;
       if (focusNeighbors?.has(n.id)) return 2000 + n.degree;
       if (n.kind === "trial") return 800 + n.degree * 10;
@@ -2209,10 +2575,11 @@
 
     for (let i = 0; i < sortedNodes.length; i++) {
       const n = sortedNodes[i];
+      const isOnPath = Boolean(pathNodes?.has(n.id));
       const isFocus = n.id === focusId;
-      const isNeighbor = hasFocus && focusNeighbors?.has(n.id);
+      const isNeighbor = !pathNodes && hasFocus && focusNeighbors?.has(n.id);
       const isHub = n.kind === "trial" || n.kind === "tag" || (n.kind === "institution" && n.degree >= 2);
-      const alpha = (isFocus || isNeighbor)
+      const alpha = (isOnPath || isFocus || isNeighbor)
         ? 1
         : hasFocus
           ? 0
@@ -2222,25 +2589,27 @@
 
       const sx = toScreenX(n.x);
       const r = Math.max(3.2, n.baseR * nodeScale * Math.min(1.45, Math.max(0.65, netState.scale * 0.92)));
-      const sy = toScreenY(n.y) + r + 4;
-      const fontSize = isFocus ? 12 : (n.kind === "trial" || n.kind === "tag" ? 11.2 : 10.2);
-      ctx.font = `${(isFocus || n.kind === "trial" || n.kind === "tag") ? 600 : 500} ${fontSize}px system-ui, -apple-system, sans-serif`;
+      const sy = toScreenY(n.y) + r + 5;
+      const fontSize = (isFocus || isOnPath) ? 12 : (n.kind === "trial" || n.kind === "tag" ? 11.2 : 10.2);
+      ctx.font = `${(isFocus || isOnPath || n.kind === "trial" || n.kind === "tag") ? 600 : 500} ${fontSize}px system-ui, -apple-system, sans-serif`;
       const tw = ctx.measureText(n.shortLabel).width;
-      const rect = { l: sx - tw / 2 - 4, r: sx + tw / 2 + 4, t: sy - 1, b: sy + fontSize + 3 };
+      const padX = visNodes.length > 140 ? 8 : 5;
+      const padY = visNodes.length > 140 ? 4 : 2;
+      const rect = { l: sx - tw / 2 - padX, r: sx + tw / 2 + padX, t: sy - padY, b: sy + fontSize + padY + 2 };
 
       if (rect.r < 6 || rect.l > W - 6 || rect.b < 42 || rect.t > H - 44) continue;
 
-      const collidesLabel = !isFocus && placed.some((p) => !(rect.r < p.l || rect.l > p.r || rect.b < p.t || rect.t > p.b));
+      const collidesLabel = !isFocus && !isOnPath && placed.some((p) => !(rect.r < p.l || rect.l > p.r || rect.b < p.t || rect.t > p.b));
       if (collidesLabel) continue;
 
       placed.push(rect);
       ctx.save();
       ctx.globalAlpha = alpha;
-      ctx.lineWidth = 3.6;
+      ctx.lineWidth = 3.8;
       ctx.lineJoin = "round";
-      ctx.strokeStyle = dark ? "rgba(11,17,32,0.9)" : "rgba(255,255,255,0.95)";
+      ctx.strokeStyle = dark ? "rgba(11,17,32,0.92)" : "rgba(255,255,255,0.96)";
       ctx.strokeText(n.shortLabel, sx, sy);
-      ctx.fillStyle = isFocus
+      ctx.fillStyle = (isFocus || isOnPath)
         ? (dark ? "#ffffff" : "#0f172a")
         : n.kind === "tag"
           ? (dark ? "#5eead4" : "#0f766e")
@@ -2376,6 +2745,163 @@
     return best;
   }
 
+  function updateNetHoverCard(node, x, y) {
+    const card = $("net-hover-card");
+    if (!card) return;
+    if (!node || netState.dragNode) {
+      card.hidden = true;
+      return;
+    }
+    let kicker = "", title = node.label, sub = "";
+    if (node.kind === "trial") {
+      kicker = node.meta.design + (node.meta.start_year ? " · " + node.meta.start_year : "");
+      sub = node.meta.city + ", " + node.meta.country + " · " + node.degree + " links";
+    } else if (node.kind === "paper" && node.isArchive) {
+      kicker = node.meta.doc_type + (node.meta.year ? " · " + node.meta.year : "");
+      title = node.meta.title;
+      sub = [node.meta.authors?.slice(0, 3).join("; ") + (node.meta.authors?.length > 3 ? " et al." : ""), node.meta.venue].filter(Boolean).join(" · ");
+    } else if (node.kind === "paper") {
+      kicker = "Primary finding" + (node.meta.year ? " · " + node.meta.year : "");
+      title = node.linkedPub?.title || sources.get(node.meta.source_id)?.title || node.meta.outcome;
+      sub = projects.get(node.meta.project_id)?.name + " · " + node.meta.outcome_domain;
+    } else if (node.kind === "researcher" && node.archiveAuthor) {
+      kicker = "Archive co-author";
+      sub = countLabel(node.meta.papers.length, "FST paper") + " · " + node.degree + " links";
+    } else if (node.kind === "researcher") {
+      kicker = node.orcid ? "Researcher · ORCID verified" : "Researcher";
+      const credits = atlas.contributions.filter((c) => c.researcher_id === node.meta.id);
+      sub = unique(credits.map((c) => c.institution)).join(" · ") + " · " + node.degree + " links";
+    } else if (node.kind === "institution") {
+      kicker = "Institution hub";
+      sub = countLabel(node.meta.researchers.size, "researcher") + " · " + countLabel(node.meta.projects.size, "trial");
+    } else if (node.kind === "tag") {
+      kicker = "Concept #tag";
+      sub = countLabel(node.degree, "linked trial or paper");
+    }
+    card.innerHTML =
+      '<div class="net-hover-kicker">' + esc(kicker) + "</div>" +
+      '<div class="net-hover-title">' + esc(trimText(title, 96)) + "</div>" +
+      (sub ? '<div class="net-hover-sub">' + esc(trimText(sub, 92)) + "</div>" : "") +
+      '<div class="net-hover-hint">Click to inspect · Double-click for 1-hop Local Graph</div>';
+    card.hidden = false;
+    const W = netState.canvasW || 880, H = netState.canvasH || 640;
+    const cw = card.offsetWidth || 260, ch = card.offsetHeight || 96;
+    const left = x + 16 + cw > W - 12 ? Math.max(12, x - cw - 14) : x + 16;
+    const top = y + 14 + ch > H - 52 ? Math.max(54, y - ch - 12) : Math.max(54, y + 14);
+    card.style.left = Math.round(left) + "px";
+    card.style.top = Math.round(top) + "px";
+  }
+
+  function computeShortestPath(startId, targetId) {
+    if (!startId || !targetId || startId === targetId) return [];
+    const { visSet } = getActiveGraphSubset();
+    if (!visSet.has(startId) || !visSet.has(targetId)) return [];
+    const queue = [startId];
+    const prev = new Map([[startId, null]]);
+    while (queue.length) {
+      const cur = queue.shift();
+      if (cur === targetId) break;
+      for (const nb of (netState.neighbors.get(cur) || [])) {
+        if (!visSet.has(nb) || prev.has(nb)) continue;
+        prev.set(nb, cur);
+        queue.push(nb);
+      }
+    }
+    if (!prev.has(targetId)) return [];
+    const path = [];
+    for (let cur = targetId; cur != null; cur = prev.get(cur)) path.push(cur);
+    return path.reverse();
+  }
+
+  function clearNetPath(rerender = false) {
+    netState.pathTargetId = null;
+    netState.pathOrder = [];
+    netState.pathNodes = null;
+    netState.pathEdges = null;
+    if (rerender) {
+      updateCanvasMetaReadout();
+      renderNetInspector();
+      kickNetLoop();
+    }
+  }
+
+  function setNetPathTarget(targetId) {
+    if (!targetId || !netState.selectedId || targetId === netState.selectedId) {
+      clearNetPath(true);
+      return;
+    }
+    if (netState.scope !== "global") setNetScope("global");
+    const order = computeShortestPath(netState.selectedId, targetId);
+    netState.pathTargetId = targetId;
+    netState.pathOrder = order;
+    if (order.length >= 2) {
+      netState.pathNodes = new Set(order);
+      const edgeSet = new Set();
+      for (let i = 0; i < order.length - 1; i++) {
+        const a = order[i], b = order[i + 1];
+        edgeSet.add(a < b ? a + "|" + b : b + "|" + a);
+      }
+      netState.pathEdges = edgeSet;
+    } else {
+      netState.pathNodes = null;
+      netState.pathEdges = null;
+    }
+    updateCanvasMetaReadout();
+    renderNetInspector();
+    kickNetLoop();
+  }
+
+  function setActiveRecipeUI(name) {
+    netState.recipe = name;
+    document.querySelectorAll("[data-net-recipe]").forEach((btn) =>
+      btn.setAttribute("aria-pressed", String(btn.dataset.netRecipe === name))
+    );
+  }
+
+  function applyNetRecipe(name) {
+    $("network-search").value = "";
+    $("net-trial").value = "";
+    $("net-topic").value = "";
+    if ($("net-era")) $("net-era").value = "";
+    $("net-country").value = "";
+    netState.orcidOnly = false;
+    $("net-orcid-only").setAttribute("aria-pressed", "false");
+    netState.selectedId = null;
+    netState.scope = "global";
+    clearNetPath(false);
+    toggleNetTimelapse(false);
+    setActiveRecipeUI(name);
+
+    if (name === "full") {
+      setNetLens("knowledge", false);
+      renderNetworkView();
+    } else if (name === "core") {
+      setNetLens("knowledge", false);
+      netState.groups.archive = false;
+      syncGroupCheckboxes();
+      renderNetworkView();
+    } else if (name === "bridges") {
+      setNetLens("knowledge", false);
+      renderNetworkView();
+      if (netState.nodeById.has("r:laurie-drinkwater")) selectNetNode("r:laurie-drinkwater", false);
+      fitNetworkGraph(false);
+    } else if (name === "microbes") {
+      $("network-search").value = "microbes";
+      setNetLens("knowledge", false);
+      renderNetworkView();
+    } else if (name === "carbon") {
+      $("net-topic").value = "Soil carbon & quality";
+      setNetLens("knowledge", false);
+      renderNetworkView();
+    } else if (name === "rodale") {
+      $("net-trial").value = "rodale-fst";
+      setNetLens("knowledge", false);
+      renderNetworkView();
+      if (netState.nodeById.has("p:rodale-fst")) selectNetNode("p:rodale-fst", false);
+      fitNetworkGraph(false);
+    }
+  }
+
   function bindNetworkCanvasEvents() {
     if (netState.canvasBound) return;
     const canvas = $("network-canvas");
@@ -2396,6 +2922,7 @@
       startX = pt.x; startY = pt.y;
       moved = false;
       netState.camTarget = null;
+      updateNetHoverCard(null, 0, 0);
       const hit = hitTestNetNode(pt.x, pt.y);
       if (hit) {
         netState.dragNode = hit;
@@ -2419,7 +2946,7 @@
           netState.dragNode.y = (pt.y - netState.ty) / netState.scale;
           netState.dragNode.vx = 0;
           netState.dragNode.vy = 0;
-          kickNetLoop(0.38); // Elastic live neighbor spring-follow!
+          kickNetLoop(0.38);
         }
         return;
       }
@@ -2432,6 +2959,7 @@
       }
       const hit = hitTestNetNode(pt.x, pt.y);
       const nextHover = hit ? hit.id : null;
+      updateNetHoverCard(hit, pt.x, pt.y);
       if (nextHover !== netState.hoveredId) {
         netState.hoveredId = nextHover;
         canvas.classList.toggle("hovering", Boolean(nextHover));
@@ -2460,6 +2988,7 @@
     canvas.addEventListener("pointerup", endPointer);
     canvas.addEventListener("pointercancel", endPointer);
     canvas.addEventListener("pointerleave", () => {
+      updateNetHoverCard(null, 0, 0);
       if (!netState.dragNode && netState.hoveredId) {
         netState.hoveredId = null;
         canvas.classList.remove("hovering");
@@ -2470,6 +2999,7 @@
     // Obsidian-native cursor-centered zoom on wheel
     canvas.addEventListener("wheel", (e) => {
       e.preventDefault();
+      updateNetHoverCard(null, 0, 0);
       const pt = canvasCoords(e);
       zoomNetworkBy(e.deltaY < 0 ? 1.14 : 0.88, pt.x, pt.y);
     }, { passive: false });
@@ -2490,8 +3020,9 @@
     const { visNodes, visEdges } = getActiveGraphSubset();
     const scopeTag = netState.scope === "global" ? "" : ` · Local ${netState.scope}-hop`;
     const yrTag = netState.timelapse.active ? ` · ≤${netState.timelapse.year}` : "";
+    const pathTag = netState.pathOrder.length >= 2 ? ` · Path: ${netState.pathOrder.length - 1} hops` : "";
     $("net-canvas-meta").textContent =
-      `${visNodes.length} nodes · ${visEdges.length} links${scopeTag}${yrTag} · Drag nodes, scroll to zoom`;
+      `${visNodes.length} nodes · ${visEdges.length} links${scopeTag}${yrTag}${pathTag} · Hover to preview, drag or scroll`;
     if (!netState.selectedId) {
       const kN = $("net-kpi-nodes"), kL = $("net-kpi-links"), kP = $("net-kpi-papers");
       if (kN) kN.textContent = String(visNodes.length);
@@ -2502,6 +3033,7 @@
 
   function setNetScope(scopeVal) {
     netState.scope = scopeVal;
+    if (scopeVal !== "global") clearNetPath(false);
     document.querySelectorAll("[data-net-scope]").forEach((btn) =>
       btn.setAttribute("aria-pressed", String(btn.dataset.netScope === scopeVal))
     );
@@ -2517,6 +3049,7 @@
 
   function selectNetNode(nodeId, fly = true) {
     netState.selectedId = nodeId;
+    clearNetPath(false);
     if (!nodeId && netState.scope !== "global") {
       netState.scope = "global";
       document.querySelectorAll("[data-net-scope]").forEach((btn) =>
@@ -2654,6 +3187,54 @@
     const backlinksSec = (title, items) => items.length
       ? '<div class="net-ins-sec"><h4>' + esc(title) + " (" + items.length + ')</h4><div class="net-chip-list' + (items.length > 10 ? " scroll-chips" : "") + '">' + items.map(chipFor).join("") + "</div></div>"
       : "";
+
+    const renderPathBoxHtml = (node) => {
+      const candidates = netState.nodes.filter((n) => n.id !== node.id);
+      if (!candidates.length) return "";
+      const optGroups = [
+        ["Trials & studies", candidates.filter((n) => n.kind === "trial")],
+        ["Researchers", candidates.filter((n) => n.kind === "researcher" && !n.archiveAuthor)],
+        ["Institutions", candidates.filter((n) => n.kind === "institution")],
+        ["Concepts & #tags", candidates.filter((n) => n.kind === "tag")],
+      ].map(([label, list]) => {
+        if (!list.length) return "";
+        const sorted = [...list].sort((a, b) => a.label.localeCompare(b.label));
+        return '<optgroup label="' + esc(label) + '">' +
+          sorted.map((n) =>
+            '<option value="' + esc(n.id) + '"' + (netState.pathTargetId === n.id ? " selected" : "") + ">" +
+            esc(trimText(n.label, 42)) + "</option>"
+          ).join("") + "</optgroup>";
+      }).join("");
+      if (!optGroups) return "";
+
+      let resultHtml = "";
+      if (netState.pathOrder.length >= 2) {
+        const hops = netState.pathOrder.length - 1;
+        const steps = netState.pathOrder.map((id, idx) => {
+          const stepNode = netState.nodeById.get(id);
+          if (!stepNode) return "";
+          const cls = stepNode.kind === "tag" ? "net-node-chip tag-chip-btn"
+            : stepNode.kind === "paper" ? "net-node-chip paper-chip-btn" : "net-node-chip";
+          return (idx > 0 ? '<span class="net-path-arrow" aria-hidden="true">→</span>' : "") +
+            '<button type="button" class="' + cls + '" data-net-select="' + esc(stepNode.id) + '">' +
+            esc(trimText(stepNode.shortLabel, 26)) + "</button>";
+        }).join("");
+        resultHtml =
+          '<div class="meta"><strong>' + hops + (hops === 1 ? " hop" : " hops") + "</strong> — highlighted on canvas:</div>" +
+          '<div class="net-path-chain">' + steps + "</div>";
+      } else if (netState.pathTargetId) {
+        const tgt = netState.nodeById.get(netState.pathTargetId);
+        resultHtml = '<p class="meta">No connection path to <strong>' + esc(tgt ? tgt.shortLabel : "target") + "</strong> under the current filters.</p>";
+      }
+
+      return '<div class="net-path-box">' +
+        '<div class="net-path-head"><span>Trace shortest path</span>' +
+        (netState.pathTargetId ? '<button type="button" id="net-path-clear" class="text-btn">Clear</button>' : "") +
+        "</div>" +
+        '<select id="net-path-target" class="net-path-select" aria-label="Trace shortest connection path to another node">' +
+        '<option value="">Connect to another trial, researcher, or #tag…</option>' + optGroups + "</select>" +
+        resultHtml + "</div>";
+    };
 
     if (sel.kind === "trial") {
       const p = sel.meta;
@@ -2812,6 +3393,13 @@
         backlinksSec("Linked papers & findings", byKind("paper")) +
         backlinksSec("Linked trials", byKind("trial"));
     }
+
+    const pathBox = renderPathBoxHtml(sel);
+    if (pathBox) {
+      body.insertAdjacentHTML("beforeend", pathBox);
+      $("net-path-target")?.addEventListener("change", (e) => setNetPathTarget(e.target.value));
+      $("net-path-clear")?.addEventListener("click", () => clearNetPath(true));
+    }
   }
 
   function renderNetLegend() {
@@ -2841,6 +3429,9 @@
     if (netState.selectedId && !nodeMap.has(netState.selectedId)) {
       netState.selectedId = null;
       netState.scope = "global";
+      clearNetPath(false);
+    } else if (netState.pathTargetId && (!netState.selectedId || !nodeMap.has(netState.pathTargetId))) {
+      clearNetPath(false);
     }
 
     // Pre-warm physics synchronously so graph opens in a balanced Obsidian constellation, then continues gently alive
@@ -3435,10 +4026,10 @@
     map.closePopup();
     updateRegionFilter(true);
     updateMoreBadge();
-    const words = fold($("search").value.trim()).split(/\s+/).filter(Boolean);
+    const parsedSearch = expandAgQuery($("search").value);
     const minAge = Number($("min_age").value) || 0;
     visible = records.filter((r) => {
-      if (!words.every((w) => r.haystack.includes(w))) return false;
+      if (parsedSearch.groups.length && !matchesAgQuery(r.haystack, parsedSearch)) return false;
       if (minAge > 0) {
         const age = r.project.start_year != null ? reviewedYear - r.project.start_year : -1;
         if (age < minAge) return false;
@@ -3461,6 +4052,7 @@
 
   function clearFilters() {
     for (const key of ["search", ...projectFilters, "min_age", "outcome"]) $(key).value = "";
+    if ($("evidence-search")) $("evidence-search").value = "";
     $("quant-only").checked = false;
     activeBrief = "all";
     document.querySelectorAll(".brief-card").forEach((btn) =>
@@ -3485,6 +4077,9 @@
       if ($(key).value) url.searchParams.set(key, $(key).value);
       else url.searchParams.delete(key);
     }
+    const evq = ($("evidence-search")?.value || "").trim();
+    if (evq) url.searchParams.set("evq", evq);
+    else url.searchParams.delete("evq");
     if ($("quant-only").checked) url.searchParams.set("quant", "1");
     else url.searchParams.delete("quant");
     history.replaceState(null, "", url.pathname + url.search + url.hash);
@@ -3551,22 +4146,69 @@
     const onSearch = debounce(() => { setActiveGuide(""); applyFilters(true); syncURL(); }, 200);
     $("search").addEventListener("input", onSearch);
 
-    const onNetSearch = debounce(renderNetworkView, 150);
+    // Evidence & archive full-text search (agronomy synonym-aware)
+    const onEvidenceSearch = debounce(() => { renderEvidenceView(); syncURL(); }, 160);
+    $("evidence-search")?.addEventListener("input", onEvidenceSearch);
+    $("evidence-search-clear")?.addEventListener("click", () => {
+      $("evidence-search").value = "";
+      $("evidence-search").focus();
+      renderEvidenceView();
+      syncURL();
+    });
+    document.querySelectorAll(".ev-qchip").forEach((btn) =>
+      btn.addEventListener("click", () => {
+        const cur = fold($("evidence-search").value.trim());
+        const target = btn.dataset.evQuery || "";
+        $("evidence-search").value = cur === fold(target) ? "" : target;
+        renderEvidenceView();
+        syncURL();
+      })
+    );
+    $("ev-archive-to-graph")?.addEventListener("click", () => {
+      const q = ($("evidence-search")?.value || "").trim();
+      $("network-search").value = q;
+      $("net-trial").value = "";
+      $("net-topic").value = "";
+      if ($("net-era")) $("net-era").value = "";
+      $("net-country").value = "";
+      netState.orcidOnly = false;
+      $("net-orcid-only").setAttribute("aria-pressed", "false");
+      netState.selectedId = null;
+      netState.scope = "global";
+      clearNetPath(false);
+      toggleNetTimelapse(false);
+      setActiveRecipeUI(fold(q) === "microbes" ? "microbes" : "custom");
+      setNetLens("knowledge", false);
+      switchView("network", true);
+      renderNetworkView();
+    });
+
+    const onNetSearch = debounce(() => {
+      setActiveRecipeUI("custom");
+      renderNetworkView();
+    }, 150);
     $("network-search").addEventListener("input", onNetSearch);
 
-    // Obsidian Knowledge Graph controls (presets, groups, display, live forces, timelapse, theme, local scope)
+    // Obsidian Knowledge Graph controls (guided recipes, presets, groups, display, live forces, timelapse, theme, local scope)
+    document.querySelectorAll("[data-net-recipe]").forEach((btn) =>
+      btn.addEventListener("click", () => applyNetRecipe(btn.dataset.netRecipe))
+    );
     document.querySelectorAll("[data-net-lens]").forEach((btn) =>
       btn.addEventListener("click", () => setNetLens(btn.dataset.netLens, true))
     );
     document.querySelectorAll("[data-net-scope]").forEach((btn) =>
       btn.addEventListener("click", () => setNetScope(btn.dataset.netScope))
     );
-    for (const id of ["net-trial", "net-topic", "net-country"]) {
-      $(id).addEventListener("change", renderNetworkView);
+    for (const id of ["net-trial", "net-topic", "net-era", "net-country"]) {
+      $(id)?.addEventListener("change", () => {
+        setActiveRecipeUI("custom");
+        renderNetworkView();
+      });
     }
     $("net-orcid-only").addEventListener("click", () => {
       netState.orcidOnly = !netState.orcidOnly;
       $("net-orcid-only").setAttribute("aria-pressed", String(netState.orcidOnly));
+      setActiveRecipeUI("custom");
       renderNetworkView();
     });
     $("net-timelapse-btn").addEventListener("click", () => toggleNetTimelapse());
@@ -3639,16 +4281,19 @@
       $("network-search").value = "";
       $("net-trial").value = "";
       $("net-topic").value = "";
+      if ($("net-era")) $("net-era").value = "";
       $("net-country").value = "";
       netState.orcidOnly = false;
       netState.selectedId = null;
       netState.scope = "global";
+      clearNetPath(false);
       toggleNetTimelapse(false);
       $("net-orcid-only").setAttribute("aria-pressed", "false");
-      Object.assign(netState.display, { fade: 32, nodeScale: 1.0, linkWidth: 1.0 });
-      Object.assign(netState.forces, { center: 32, repel: 95, link: 65, dist: 78 });
-      $("ns-fade").value = "32"; $("ns-node").value = "100"; $("ns-link").value = "100";
-      $("nf-center").value = "32"; $("nf-repel").value = "95"; $("nf-link").value = "65"; $("nf-dist").value = "78";
+      Object.assign(netState.display, { fade: 36, nodeScale: 1.0, linkWidth: 1.0 });
+      Object.assign(netState.forces, { center: 30, repel: 108, link: 62, dist: 84 });
+      $("ns-fade").value = "36"; $("ns-node").value = "100"; $("ns-link").value = "100";
+      $("nf-center").value = "30"; $("nf-repel").value = "108"; $("nf-link").value = "62"; $("nf-dist").value = "84";
+      setActiveRecipeUI("full");
       setNetLens("knowledge", false);
       renderNetworkView();
     });
@@ -3763,6 +4408,9 @@
     }
 
     $("dossier-close").addEventListener("click", closeDossier);
+    $("dossier-zoom-btn")?.addEventListener("click", () => {
+      if (openProjectId) zoomToProject(projects.get(openProjectId), Math.max(map.getZoom() + 3, 9), true);
+    });
     $("dossier-compare-btn").addEventListener("click", () => {
       if (openProjectId) togglePinCompare(openProjectId);
     });
@@ -3799,11 +4447,15 @@
       if (openNetTrial) {
         $("network-search").value = "";
         $("net-topic").value = "";
+        if ($("net-era")) $("net-era").value = "";
         $("net-country").value = "";
         $("net-trial").value = openNetTrial;
         netState.orcidOnly = false;
         $("net-orcid-only").setAttribute("aria-pressed", "false");
         netState.scope = "global";
+        clearNetPath(false);
+        toggleNetTimelapse(false);
+        setActiveRecipeUI(openNetTrial === "rodale-fst" ? "rodale" : "custom");
         setNetLens("knowledge", false);
         switchView("network", true);
         renderNetworkView();
@@ -3976,6 +4628,7 @@
     if (params.get("quant") === "1") $("quant-only").checked = true;
     if (["10", "20", "30"].includes(params.get("min_age"))) $("min_age").value = params.get("min_age");
     $("search").value = params.get("search") || "";
+    if ($("evidence-search")) $("evidence-search").value = params.get("evq") || "";
 
     const totalPapers = atlas.evidence.length +
       (atlas.publications || []).filter((pub) => pub.status !== "pending" && !pub.evidence_id).length;

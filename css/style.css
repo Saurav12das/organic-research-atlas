@@ -365,10 +365,10 @@ h1,h2,h3 { font-family:var(--display); font-weight:400; color:var(--ink); letter
 .map-label.water { font:400 14px var(--display); color:#5a7594; letter-spacing:.06em; text-transform:none; text-shadow:none; }
 .state-label { font:600 9.5px var(--ui); text-align:center; letter-spacing:.06em; color:#64748b; text-shadow:0 1px 2px #ffffff; pointer-events:none; }
 .town-label { white-space:nowrap; font:600 11px var(--ui); color:#0f172a; text-shadow:0 1px 3px #ffffff, 0 -1px 3px #ffffff, 1px 0 3px #ffffff; pointer-events:none; }
-.grat-label { white-space:nowrap; font:500 9.5px var(--ui); color:#52657c; pointer-events:none; background:rgba(255,255,255,.8); padding:0 5px; border-radius:4px; }
-.band-label { white-space:nowrap; font:600 9.5px var(--ui); letter-spacing:.08em; text-transform:uppercase; color:#475569; pointer-events:none; opacity:.9; }
+.grat-label { white-space:nowrap; font:500 9.5px var(--ui); color:#52657c; pointer-events:none; background:rgba(255,255,255,.84); padding:1px 6px; border-radius:4px; }
+.band-label { white-space:nowrap; font:600 9.5px var(--ui); letter-spacing:.08em; text-transform:uppercase; color:#334155; pointer-events:none; background:rgba(255,255,255,.78); padding:1px 6px; border-radius:4px; }
 .map-dark-labels .map-label, .map-dark-labels .state-label, .map-dark-labels .town-label { color:#f8fafc; text-shadow:0 1px 3px rgba(0,0,0,.85); }
-.map-dark-labels .grat-label { color:#e2e8f0; background:rgba(15,23,42,.55); }
+.map-dark-labels .grat-label, .map-dark-labels .band-label { color:#f1f5f9; background:rgba(15,23,42,.68); }
 
 .atlas-pin { display:grid; place-items:center; border:0; background:none; }
 .atlas-pin:after {
@@ -539,6 +539,36 @@ h1,h2,h3 { font-family:var(--display); font-weight:400; color:var(--ink); letter
 .block-head { display:flex; align-items:flex-end; justify-content:space-between; gap:16px 24px; flex-wrap:wrap; margin-bottom:18px; }
 .block-head h2 { font-size:clamp(1.6rem,2.3vw,2.05rem); line-height:1.12; }
 .block-sub { font-size:.88rem; color:var(--muted); margin-top:4px; max-width:68ch; }
+
+/* Evidence & Archive Full-Text Search Bar */
+.ev-search-bar {
+  background:#ffffff; border:1px solid var(--line); border-radius:var(--radius-md);
+  padding:16px 18px; margin-bottom:20px; box-shadow:var(--shadow-sm); display:grid; gap:11px;
+}
+.ev-search-row { display:flex; align-items:center; gap:10px; }
+.ev-search-input-wrap { flex:1; min-width:0; }
+.ev-search-input-wrap input {
+  width:100%; min-height:42px; padding:8px 14px;
+  border:1px solid var(--line-strong); border-radius:8px;
+  background:var(--subtle); font-size:.9rem; color:var(--ink); font-family:var(--ui);
+}
+.ev-search-input-wrap input:focus {
+  background:#ffffff; border-color:var(--primary); outline:none; box-shadow:0 0 0 3px rgba(29,78,216,.11);
+}
+.ev-quick-chips { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+.ev-chips-lbl { font-size:.71rem; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin-right:3px; }
+.ev-qchip {
+  font-size:.75rem; font-weight:600; color:var(--ink-soft);
+  background:var(--subtle); border:1px solid var(--line); border-radius:6px;
+  padding:4px 10px; transition:all .14s;
+}
+.ev-qchip:hover { border-color:var(--primary-border); color:var(--primary); background:var(--primary-soft); }
+.ev-qchip[aria-pressed="true"] { background:var(--primary); color:#ffffff; border-color:var(--primary); }
+.ev-search-note { font-size:.78rem; color:var(--primary); font-weight:500; }
+.ev-search-note[hidden] { display:none; }
+.ev-archive-sec { margin-top:26px; }
+.ev-archive-sec[hidden] { display:none; }
+mark.search-hl { background:#fef08a; color:var(--ink); padding:0 2px; border-radius:2px; }
 
 /* Question-First Research Briefs */
 .briefs-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; }
@@ -807,7 +837,18 @@ h1,h2,h3 { font-family:var(--display); font-weight:400; color:var(--ink); letter
   background:#ffffff; color:var(--primary); box-shadow:0 1px 4px rgba(15,23,42,.08);
 }
 .net-toolbar-toggles { display:inline-flex; align-items:center; gap:8px; flex-wrap:wrap; }
-.net-filter-grid { display:grid; grid-template-columns:1.6fr repeat(3,minmax(0,1fr)); gap:10px; }
+.net-recipes-bar {
+  display:flex; flex-wrap:wrap; align-items:center; gap:6px;
+  padding-top:2px;
+}
+.net-recipe-btn {
+  font-size:.74rem; font-weight:600; color:var(--ink-soft);
+  background:var(--subtle); border:1px solid var(--line); border-radius:6px;
+  padding:4px 10px; transition:all .14s;
+}
+.net-recipe-btn:hover { border-color:var(--primary-border); color:var(--primary); background:var(--primary-soft); }
+.net-recipe-btn[aria-pressed="true"] { background:var(--primary); color:#ffffff; border-color:var(--primary); }
+.net-filter-grid { display:grid; grid-template-columns:1.55fr repeat(4,minmax(0,1fr)); gap:9px; }
 .net-filter-grid input, .net-filter-grid select {
   width:100%; min-height:38px; padding:7px 11px;
   border:1px solid var(--line); border-radius:7px; background:var(--subtle);
@@ -872,6 +913,40 @@ h1,h2,h3 { font-family:var(--display); font-weight:400; color:var(--ink); letter
 }
 .net-canvas.panning, .net-canvas.dragging { cursor:grabbing; }
 .net-canvas.hovering { cursor:pointer; }
+
+/* Floating Canvas Hover Preview Card */
+.net-hover-card {
+  position:absolute; z-index:7; pointer-events:none;
+  max-width:295px; padding:10px 12px; border-radius:8px;
+  background:rgba(255,255,255,.97); border:1px solid var(--line-strong);
+  box-shadow:var(--shadow-lg); display:grid; gap:4px;
+}
+.net-hover-card[hidden] { display:none; }
+.net-canvas-wrap.theme-dark .net-hover-card {
+  background:rgba(15,23,42,.96); border-color:#334155; color:#f1f5f9;
+}
+.net-hover-kicker { font-size:.66rem; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--primary); }
+.net-canvas-wrap.theme-dark .net-hover-kicker { color:#60a5fa; }
+.net-hover-title { font-size:.82rem; font-weight:600; color:var(--ink); line-height:1.3; }
+.net-canvas-wrap.theme-dark .net-hover-title { color:#f8fafc; }
+.net-hover-sub { font-size:.73rem; color:var(--muted); line-height:1.35; }
+.net-canvas-wrap.theme-dark .net-hover-sub { color:#94a3b8; }
+.net-hover-hint { font-size:.67rem; color:var(--muted); padding-top:3px; border-top:1px solid var(--line); margin-top:2px; }
+.net-canvas-wrap.theme-dark .net-hover-hint { border-top-color:#1e293b; color:#64748b; }
+
+/* Shortest Connection Path Tracer in Inspector */
+.net-path-box {
+  background:var(--subtle); border:1px solid var(--line); border-radius:8px;
+  padding:10px 12px; display:grid; gap:7px;
+}
+.net-path-head { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.net-path-head span { font-size:.69rem; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); }
+.net-path-select {
+  width:100%; padding:6px 9px; border:1px solid var(--line); border-radius:6px;
+  background:#ffffff; font-size:.77rem; color:var(--ink); font-family:var(--ui);
+}
+.net-path-chain { display:flex; flex-wrap:wrap; align-items:center; gap:5px; }
+.net-path-arrow { font-size:.74rem; color:var(--primary); font-weight:700; }
 
 /* Obsidian-Style Floating Graph Settings Panel */
 .net-controls-panel {
@@ -1118,6 +1193,7 @@ h1,h2,h3 { font-family:var(--display); font-weight:400; color:var(--ink); letter
   .overview-grid { grid-template-columns:1fr; }
   .effect-strip { grid-template-columns:1fr; }
   .net-stage { grid-template-columns:1fr; }
+  .net-filter-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
   .net-canvas-wrap { border-right:0; border-bottom:1px solid var(--line); min-height:500px; }
   .network-graph-wrap { height:500px; }
   .net-inspector { max-height:none; }
