@@ -1,0 +1,77 @@
+{
+  "id": "nafferton",
+  "name": "Nafferton Factorial Systems Comparison (NFSC)",
+  "design": "Long-term field trial",
+  "period": "Established 2001",
+  "start_year": 2001,
+  "city": "Stocksfield, Northumberland",
+  "region": "North East England",
+  "country": "United Kingdom",
+  "lat": 54.99,
+  "lng": -1.73,
+  "location_type": "Trial town",
+  "focus": "Newcastle University's factorial field experiment separates crop rotation, organic vs. mineral fertility, and crop protection across four replicated arable blocks.",
+  "topics": [
+    "Organic agriculture",
+    "Soil carbon",
+    "Soil health",
+    "Crop productivity"
+  ],
+  "practices": [
+    "Crop rotation",
+    "Composting",
+    "Cover cropping"
+  ],
+  "crops": [
+    "Wheat",
+    "Potato",
+    "Barley",
+    "Beans",
+    "Clover-grass"
+  ],
+  "soil": "Stagnic Cambisol (sandy clay loam)",
+  "soil_group": "Cambisol",
+  "climate": "Cool maritime temperate",
+  "climate_zone": "Temperate oceanic",
+  "nutrient_source": "Composted manure & 3-year grass-clover ley (factorial)",
+  "control_arm": "Conventional arable rotation with mineral fertilizer & synthetic pesticides",
+  "sources": [
+    "uk-nfsc-carbon-2023",
+    "uk-nfsc-ghg-2011"
+  ],
+  "contributions": [
+    {
+      "researcher_id": "julia-cooper",
+      "institution": "Newcastle University",
+      "role": "NFSC soil researcher and co-author",
+      "source_id": "uk-nfsc-carbon-2023"
+    },
+    {
+      "researcher_id": "caio-zani",
+      "institution": "Newcastle University",
+      "role": "First author, 2023 soil carbon stabilisation study",
+      "source_id": "uk-nfsc-carbon-2023"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "nafferton-e1",
+      "source_id": "uk-nfsc-carbon-2023",
+      "year": 2023,
+      "outcome_domain": "Soil carbon & quality",
+      "exposure": "Diversified organic rotation (3-year grass-clover ley) + compost fertilization",
+      "comparator": "Conventional arable rotation and mineral fertilization",
+      "outcome": "Soil organic carbon stocks & stabilization (topsoil & subsoil)",
+      "finding": "The diversified organic rotation with a 3-year grass-clover ley increased total soil carbon stocks at both topsoil (0–30 cm) and subsoil depths; compost drove stable topsoil gains while the ley-based organic rotation delivered stable subsoil carbon.",
+      "limitation": "Stabilization fractions differed between topsoil and subsoil, underscoring that compost inputs and rotational leys act through distinct mechanisms.",
+      "measure": null,
+      "estimate": null,
+      "unit": null,
+      "ci95_low": null,
+      "ci95_high": null,
+      "sampling_depth_cm": "0–60 cm",
+      "esm_standardized": true,
+      "transition_status": "Mature (>=5 yrs)"
+    }
+  ]
+}

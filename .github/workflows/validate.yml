@@ -1,0 +1,21 @@
+name: Validate atlas data and scripts
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify data exports are valid and up to date
+        run: python3 scripts/build_data.py --check
+      - name: Run schema and validation tests
+        run: python3 -m unittest discover -s scripts -p "test_*.py" -v
+      - name: Check JavaScript syntax
+        run: node --check js/config.js js/app.js

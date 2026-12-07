@@ -1,0 +1,71 @@
+{
+  "id": "syscom-india",
+  "name": "SysCom India",
+  "design": "Long-term field trial",
+  "period": "Established 2006",
+  "start_year": 2006,
+  "city": "Kasrawad",
+  "region": "Madhya Pradesh",
+  "country": "India",
+  "lat": 22.1,
+  "lng": 75.6,
+  "location_type": "Trial town",
+  "focus": "Researchers compare cotton, soybean and wheat rotations across organic, biodynamic and conventional systems. Measurements began in 2007.",
+  "topics": [
+    "Organic agriculture",
+    "Crop productivity",
+    "Farm economics",
+    "Soil health"
+  ],
+  "practices": [
+    "Biodynamic farming",
+    "Crop rotation",
+    "Organic transition"
+  ],
+  "crops": [
+    "Cotton",
+    "Soybean",
+    "Wheat"
+  ],
+  "soil": "Vertisol",
+  "soil_group": "Vertisol",
+  "climate": null,
+  "climate_zone": "Tropical semi-arid",
+  "sources": [
+    "in-program",
+    "in-trial",
+    "in-yields",
+    "syscom-team"
+  ],
+  "contributions": [
+    {
+      "researcher_id": "ishwar-patidar",
+      "institution": "bioRe Association India",
+      "role": "Research coordinator",
+      "source_id": "syscom-team"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "syscom-india-e1",
+      "source_id": "in-yields",
+      "year": 2013,
+      "outcome_domain": "Crop yield",
+      "exposure": "Organic cotton during the first rotation cycle",
+      "comparator": "Conventional cotton during the same cycle",
+      "outcome": "Seed cotton yield",
+      "finding": "During 2007–08, organic cotton yields were 29% lower. The systems had similar yields in the next cycle as conventional yields fell.",
+      "limitation": "These observations cover conversion years. They cannot establish the yield gap in a mature organic system.",
+      "measure": "Percent difference",
+      "estimate": -29,
+      "unit": "%",
+      "ci95_low": null,
+      "ci95_high": null,
+      "sampling_depth_cm": null,
+      "esm_standardized": null,
+      "transition_status": "Conversion (<5 yrs)"
+    }
+  ],
+  "nutrient_source": "Compost, farmyard manure & biodynamic preparations",
+  "control_arm": "Conventional synthetic inputs (with/without Bt cotton)"
+}

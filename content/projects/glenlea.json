@@ -1,0 +1,77 @@
+{
+  "id": "glenlea",
+  "name": "Glenlea Long-Term Crop Rotation Study",
+  "design": "Long-term field trial",
+  "period": "Established 1992",
+  "start_year": 1992,
+  "city": "Glenlea, Manitoba",
+  "region": "Manitoba",
+  "country": "Canada",
+  "lat": 49.64,
+  "lng": -97.12,
+  "location_type": "Trial town",
+  "focus": "Canada's oldest organic–conventional comparison contrasts annual grain and forage–grain rotations alongside restored native prairie benchmarks in the Red River Valley.",
+  "topics": [
+    "Organic agriculture",
+    "Soil health",
+    "Nutrient cycling",
+    "Crop productivity"
+  ],
+  "practices": [
+    "Crop rotation",
+    "Cover cropping",
+    "Manure management",
+    "Integrated livestock"
+  ],
+  "crops": [
+    "Wheat",
+    "Alfalfa",
+    "Flax",
+    "Oats"
+  ],
+  "soil": "Rego Black Chernozem (>40% clay)",
+  "soil_group": "Chernozem",
+  "climate": "Cold sub-humid continental",
+  "climate_zone": "Humid continental",
+  "nutrient_source": "Legume forage N fixation & circular recycled P/manure subplots",
+  "control_arm": "Conventional chemical-intensive rotations & restored perennial prairie benchmark",
+  "sources": [
+    "ca-mb-glenlea",
+    "ca-mb-cjss-2022"
+  ],
+  "contributions": [
+    {
+      "researcher_id": "martin-entz",
+      "institution": "University of Manitoba",
+      "role": "Founder and long-term study lead",
+      "source_id": "ca-mb-glenlea"
+    },
+    {
+      "researcher_id": "michelle-carkner",
+      "institution": "University of Manitoba",
+      "role": "Long-term study steward, Natural Systems Agriculture Lab",
+      "source_id": "ca-mb-glenlea"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "glenlea-e1",
+      "source_id": "ca-mb-cjss-2022",
+      "year": 2022,
+      "outcome_domain": "Soil carbon & quality",
+      "exposure": "Long-term organic grain and forage–grain rotations",
+      "comparator": "Conventional arable rotations and restored native grassland",
+      "outcome": "Soil organic carbon and available phosphorus (0–15 cm)",
+      "finding": "Across three decades on heavy clay Chernozem, perennial forage phases and circular nutrient recycling helped sustain soil health, whereas grain-only organic plots without nutrient return experienced phosphorus depletion relative to conventional and prairie benchmarks.",
+      "limitation": "Cross-site NAPESHM synthesis sampled topsoil (0–15 cm); clay-rich Manitoba prairie soils have high baseline organic matter that responds slowly.",
+      "measure": null,
+      "estimate": null,
+      "unit": null,
+      "ci95_low": null,
+      "ci95_high": null,
+      "sampling_depth_cm": "0–15 cm",
+      "esm_standardized": false,
+      "transition_status": "Mature (>=5 yrs)"
+    }
+  ]
+}

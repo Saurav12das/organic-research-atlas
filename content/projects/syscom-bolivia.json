@@ -1,0 +1,67 @@
+{
+  "id": "syscom-bolivia",
+  "name": "SysCom Bolivia cacao trial",
+  "design": "Long-term field trial",
+  "period": "Established 2008–09",
+  "start_year": 2008,
+  "city": "Alto Beni",
+  "region": "La Paz",
+  "country": "Bolivia",
+  "lat": -15.5,
+  "lng": -67.5,
+  "location_type": "Trial region",
+  "focus": "The Sara Ana experiment follows cacao and companion crops in shaded and full-sun systems under organic and conventional management.",
+  "topics": [
+    "Organic agriculture",
+    "Agroforestry",
+    "Farm economics"
+  ],
+  "practices": [
+    "Agroforestry",
+    "Monoculture"
+  ],
+  "crops": [
+    "Cacao",
+    "Banana"
+  ],
+  "soil": "Lixisols and Luvisols",
+  "soil_group": "Lixisol / Luvisol",
+  "climate": null,
+  "climate_zone": "Tropical humid",
+  "sources": [
+    "bo-trial",
+    "bo-site",
+    "syscom-team"
+  ],
+  "contributions": [
+    {
+      "researcher_id": "joachim-milz",
+      "institution": "Ecotop Consult",
+      "role": "Project partner and cacao study co-author",
+      "source_id": "syscom-team"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "syscom-bolivia-e1",
+      "source_id": "bo-labour",
+      "year": 2016,
+      "outcome_domain": "Farm economics",
+      "exposure": "Cacao agroforestry",
+      "comparator": "Full-sun cacao monoculture",
+      "outcome": "Return per day of labour",
+      "finding": "Income from companion crops helped agroforestry plots generate roughly twice the return per working day over the early trial years.",
+      "limitation": "This contrast varies shade and crop diversity. It does not isolate organic certification.",
+      "measure": null,
+      "estimate": null,
+      "unit": null,
+      "ci95_low": null,
+      "ci95_high": null,
+      "sampling_depth_cm": null,
+      "esm_standardized": null,
+      "transition_status": "Conversion (<5 yrs)"
+    }
+  ],
+  "nutrient_source": "Compost & legume shade litter",
+  "control_arm": "Conventional full-sun monoculture & shaded agroforestry"
+}

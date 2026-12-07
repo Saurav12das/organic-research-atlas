@@ -1,0 +1,97 @@
+{
+  "id": "dok",
+  "name": "DOK trial",
+  "design": "Long-term field trial",
+  "period": "Established 1978",
+  "start_year": 1978,
+  "city": "Therwil",
+  "region": "Basel-Landschaft",
+  "country": "Switzerland",
+  "lat": 47.5,
+  "lng": 7.6,
+  "location_type": "Trial town",
+  "focus": "A comparison of biodynamic, organic and conventional rotations tracks how soils change over decades.",
+  "topics": [
+    "Organic agriculture",
+    "Soil health",
+    "Biodiversity"
+  ],
+  "practices": [
+    "Biodynamic farming",
+    "Crop rotation",
+    "Manure management"
+  ],
+  "crops": [
+    "Wheat",
+    "Potato",
+    "Maize",
+    "Soybean",
+    "Clover-grass"
+  ],
+  "soil": "Loess-derived soil",
+  "soil_group": "Luvisol / Loess",
+  "climate": null,
+  "climate_zone": "Temperate oceanic",
+  "sources": [
+    "dok-register",
+    "dok-history",
+    "dok-handover",
+    "dok-science-2002"
+  ],
+  "contributions": [
+    {
+      "researcher_id": "hans-martin-krause",
+      "institution": "Research Institute of Organic Agriculture (FiBL)",
+      "role": "FiBL project leader",
+      "source_id": "dok-register"
+    },
+    {
+      "researcher_id": "paul-maeder",
+      "institution": "Research Institute of Organic Agriculture (FiBL)",
+      "role": "Former FiBL trial leader",
+      "source_id": "dok-handover"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "dok-e1",
+      "source_id": "dok-carbon",
+      "year": 2022,
+      "outcome_domain": "Soil carbon & quality",
+      "exposure": "Biodynamic cropping system",
+      "comparator": "Conventional and other organic systems",
+      "outcome": "Soil organic carbon",
+      "finding": "The biodynamic treatment accumulated soil organic carbon over 42 years and had the highest biological soil quality in the trial.",
+      "limitation": "Fertilizer source and other practices varied together. The comparison applies to whole systems at this site.",
+      "measure": null,
+      "estimate": null,
+      "unit": null,
+      "ci95_low": null,
+      "ci95_high": null,
+      "sampling_depth_cm": "0–20 cm",
+      "esm_standardized": false,
+      "transition_status": "Mature (>=5 yrs)"
+    },
+    {
+      "id": "dok-e2",
+      "source_id": "dok-science-2002",
+      "year": 2002,
+      "outcome_domain": "Crop yield",
+      "exposure": "Organic & biodynamic cropping systems (21-year mean)",
+      "comparator": "Conventional cropping systems with mineral fertilizers & pesticides",
+      "outcome": "Mean arable crop yield across rotation",
+      "finding": "Over 21 years, organic crop yields averaged 20% lower than conventional systems while fertilizer and energy inputs dropped by 34–53% and pesticide inputs by 97%, alongside richer soil biodiversity.",
+      "limitation": "Yield gaps varied strongly by crop (smaller for winter wheat, larger for potatoes) and reflect Swiss temperate conditions with livestock manure integration.",
+      "measure": "Percent difference",
+      "estimate": -20,
+      "unit": "%",
+      "ci95_low": null,
+      "ci95_high": null,
+      "sampling_depth_cm": "0–20 cm",
+      "esm_standardized": false,
+      "transition_status": "Mature (>=5 yrs)"
+    }
+  ],
+  "nutrient_source": "Composted & rotted farmyard manure + slurry",
+  "control_arm": "Conventional mixed (manure + mineral) & mineral-only"
+}

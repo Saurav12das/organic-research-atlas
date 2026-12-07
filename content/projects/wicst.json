@@ -1,0 +1,76 @@
+{
+  "id": "wicst",
+  "name": "Wisconsin Integrated Cropping Systems Trial (WICST)",
+  "design": "Long-term field trial",
+  "period": "First production season 1990",
+  "start_year": 1990,
+  "city": "Arlington, Wisconsin",
+  "region": "Wisconsin",
+  "country": "United States",
+  "lat": 43.3,
+  "lng": -89.4,
+  "location_type": "Trial town",
+  "focus": "Grain, forage and pasture systems at Arlington make it possible to compare organic rotations with other approaches to farming in the Upper Midwest.",
+  "topics": [
+    "Organic agriculture",
+    "Soil health",
+    "Soil carbon"
+  ],
+  "practices": [
+    "Crop rotation",
+    "Rotational grazing",
+    "Reduced tillage"
+  ],
+  "crops": [
+    "Maize",
+    "Soybean",
+    "Alfalfa"
+  ],
+  "soil": "Mollisols",
+  "soil_group": "Mollisol",
+  "climate": null,
+  "climate_zone": "Humid continental",
+  "sources": [
+    "wi-trial",
+    "wi-jackson",
+    "wi-sanford",
+    "wi-carbon"
+  ],
+  "contributions": [
+    {
+      "researcher_id": "randall-jackson",
+      "institution": "University of Wisconsin–Madison",
+      "role": "Professor of agronomy and WICST researcher",
+      "source_id": "wi-jackson"
+    },
+    {
+      "researcher_id": "gregg-sanford",
+      "institution": "University of Wisconsin–Madison",
+      "role": "Faculty researcher in soil and environmental sciences",
+      "source_id": "wi-sanford"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "wicst-e1",
+      "source_id": "wi-carbon",
+      "year": 2012,
+      "outcome_domain": "Soil carbon & quality",
+      "exposure": "Six grain, forage and pasture systems",
+      "comparator": "Archived baseline soils from the same systems",
+      "outcome": "Change in soil organic carbon",
+      "finding": "Over 20 years, carbon gains near the surface of rotational pasture were offset by losses deeper in the profile.",
+      "limitation": "A shallow sample would give a different picture. The pasture comparison alone does not estimate an organic management effect.",
+      "measure": null,
+      "estimate": null,
+      "unit": null,
+      "ci95_low": null,
+      "ci95_high": null,
+      "sampling_depth_cm": "0–90 cm",
+      "esm_standardized": true,
+      "transition_status": "Mature (>=5 yrs)"
+    }
+  ],
+  "nutrient_source": "Dairy manure & rotational legume/pasture N",
+  "control_arm": "Continuous maize & conventional no-till grain rotations"
+}

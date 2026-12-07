@@ -1,0 +1,78 @@
+{
+  "schema_version": 3,
+  "reviewed_on": "2026-12-07",
+  "vocabularies": {
+    "design_categories": {
+      "Long-term field trial": "field",
+      "Field experiment": "field",
+      "On-farm strip trial": "field",
+      "Randomized diet trial": "diet",
+      "Prospective cohort": "cohort",
+      "Paired farm study": "cohort",
+      "Case-control study": "cohort",
+      "Cross-sectional study": "cohort",
+      "Meta-analysis": "cohort"
+    },
+    "location_types": [
+      "Trial town",
+      "One of two trial towns",
+      "Trial region",
+      "Research institution",
+      "Study city",
+      "Study region"
+    ],
+    "climate_zones": [
+      "Temperate oceanic",
+      "Humid continental",
+      "Humid subtropical",
+      "Mediterranean",
+      "Sub-humid highlands",
+      "Tropical semi-arid",
+      "Tropical humid",
+      "Semi-arid"
+    ],
+    "soil_groups": [
+      "Alfisol",
+      "Cambisol",
+      "Chernozem",
+      "Entisol",
+      "Fluvisol",
+      "Inceptisol",
+      "Lixisol / Luvisol",
+      "Luvisol / Loess",
+      "Mollisol",
+      "Nitisol",
+      "Ultisol",
+      "Vertisol"
+    ],
+    "outcome_domains": [
+      "Soil carbon & quality",
+      "Crop yield",
+      "Farm economics",
+      "Nutrient cycling",
+      "Pest & weed ecology",
+      "Food composition",
+      "Human health & biomarkers",
+      "Biodiversity"
+    ],
+    "transition_statuses": [
+      "Conversion (<5 yrs)",
+      "Transition + established",
+      "Mature (>=5 yrs)",
+      "Not applicable"
+    ],
+    "publication_types": [
+      "Journal article",
+      "Preprint",
+      "Chapter / thesis",
+      "Report / synthesis",
+      "Pending record"
+    ],
+    "publication_statuses": [
+      "verified",
+      "measures_only",
+      "catalog_only",
+      "pending"
+    ]
+  }
+}

@@ -3,77 +3,662 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#183e33">
+  <meta name="theme-color" content="#ffffff">
   <title>Organic Research Atlas</title>
-  <meta name="description" content="Explore researchers, long-term field trials and human health studies through an interactive map and a downloadable research database.">
+  <meta name="description" content="A map-first scientific atlas, longitudinal trial timeline, collaboration network, and comparative evidence workbench for organic agriculture and human health research.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Organic Research Atlas">
+  <meta property="og:description" content="Explore global organic research trials, compare multi-decade protocols side by side, and inspect source-linked findings and limitations.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body id="top">
-  <a class="skip" href="#atlas">Skip to the map</a>
-  <header class="site-header">
-    <div class="wrap header-inner">
-      <a class="brand" href="#top">Organic Research Atlas</a>
-      <nav aria-label="Main navigation"><a href="#atlas">Research map</a><a href="#coverage">Evidence</a><a href="#data">Dataset</a></nav>
-      <a class="contribute" href="#join">Contribute <span aria-hidden="true">↗</span></a>
+  <a class="skip" href="#workspace">Skip to workspace</a>
+
+  <header class="app-header">
+    <div class="header-left">
+      <a class="brand" href="#atlas" data-view-link="atlas">
+        <svg class="brand-mark" viewBox="0 0 28 28" aria-hidden="true">
+          <rect width="28" height="28" rx="7" fill="#1d4ed8"/>
+          <circle cx="14" cy="14" r="8.5" fill="none" stroke="#ffffff" stroke-width="1.5" opacity="0.9"/>
+          <ellipse cx="14" cy="14" rx="4.2" ry="8.5" fill="none" stroke="#ffffff" stroke-width="1.25" opacity="0.72"/>
+          <line x1="5.5" y1="14" x2="22.5" y2="14" stroke="#ffffff" stroke-width="1.25" opacity="0.72"/>
+          <circle cx="14" cy="14" r="2.1" fill="#fb923c"/>
+        </svg>
+        <span>Organic Research Atlas</span>
+      </a>
+      <span id="header-counts" class="header-counts" aria-live="polite"></span>
+    </div>
+
+    <nav class="view-nav" role="tablist" aria-label="Workspace views">
+      <button type="button" role="tab" id="nav-atlas" data-view="atlas" aria-selected="true" aria-controls="view-atlas">Atlas</button>
+      <button type="button" role="tab" id="nav-evidence" data-view="evidence" aria-selected="false" aria-controls="view-evidence">Evidence</button>
+      <button type="button" role="tab" id="nav-trials" data-view="trials" aria-selected="false" aria-controls="view-trials">Trials &amp; Timeline</button>
+      <button type="button" role="tab" id="nav-network" data-view="network" aria-selected="false" aria-controls="view-network">Network</button>
+      <button type="button" role="tab" id="nav-data" data-view="data" aria-selected="false" aria-controls="view-data">Data &amp; Submit</button>
+    </nav>
+
+    <div class="header-right">
+      <button type="button" id="compare-tray-btn" class="compare-tray-btn" title="Open side-by-side trial comparator">
+        Compare <span id="compare-count" class="count-pill">0</span>
+      </button>
+      <a id="header-contribute" class="contribute-btn" href="#data" data-view-link="data">+ Add Study</a>
     </div>
   </header>
-  <main>
-    <section class="hero" aria-labelledby="hero-title">
-      <div class="hero-photo" aria-hidden="true"></div>
-      <div class="wrap hero-inner">
-        <div class="hero-copy">
-          <h1 id="hero-title">Organic Research<br><span class="atlas-name">Atlas</span></h1>
-          <p>Find the people and projects studying how organic farming shapes soils, crops and human health.</p>
-          <div id="stats" class="stats" aria-label="Atlas totals"></div>
+
+  <main id="workspace">
+    <!-- VIEW 1: FULL-BLEED MAP WORKSPACE WITH SLIDING LEFT DRAWER -->
+    <section id="view-atlas" class="workspace-view atlas-workspace" role="tabpanel" aria-labelledby="nav-atlas">
+      <div class="atlas-canvas">
+        <div id="map" role="region" aria-label="Interactive research map"></div>
+
+        <!-- Collapsible Floating Left Explorer Drawer -->
+        <aside id="atlas-rail" class="atlas-rail" aria-label="Search, filters and index">
+          <div class="rail-top-bar">
+            <div class="rail-mode-switch" role="group" aria-label="Browse by">
+              <button type="button" id="mode-trials" class="mode-btn" aria-pressed="true">Trials</button>
+              <button type="button" id="mode-people" class="mode-btn" aria-pressed="false">Researchers</button>
+            </div>
+            <div class="rail-top-right">
+              <span id="result-count" class="rail-count" role="status">Loading…</span>
+              <button type="button" id="rail-close" class="rail-icon-btn" title="Hide explorer drawer ([)" aria-label="Hide explorer drawer">
+                <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M10.5 3.5 6 8l4.5 4.5M5 3.5v9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="rail-controls">
+            <label class="search">
+              <svg class="search-svg" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m10.5 10.5 3.3 3.3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+              <span class="sr">Search trials, researchers, crops or outcomes</span>
+              <input type="search" id="search" placeholder="Search trials, people, crops…">
+            </label>
+
+            <div class="rail-filter-row">
+              <label><span class="sr">Topic</span><select id="topic"><option value="">All topics</option></select></label>
+              <label><span class="sr">Country</span><select id="country"><option value="">All countries</option></select></label>
+              <button type="button" id="more" aria-expanded="false" aria-controls="more-filters">
+                Filters <span id="more-badge" class="count-pill accent" hidden></span>
+              </button>
+            </div>
+
+            <label id="region-filter" class="region-row" hidden>
+              <span id="region-label" class="sr">Region</span>
+              <select id="region"><option value="">All regions</option></select>
+            </label>
+
+            <div id="more-filters" class="more-filters" hidden>
+              <label>Study design<select id="design"><option value="">All designs</option></select></label>
+              <label>Practice<select id="practice"><option value="">All practices</option></select></label>
+              <label>Crop<select id="crop"><option value="">All crops</option></select></label>
+              <label>Climate zone<select id="climate"><option value="">All climates</option></select></label>
+              <label>Soil group<select id="soil"><option value="">All soils</option></select></label>
+              <label>Trial age<select id="min_age">
+                <option value="">Any duration</option>
+                <option value="10">10+ years</option>
+                <option value="20">20+ years</option>
+                <option value="30">30+ years</option>
+              </select></label>
+            </div>
+
+            <div class="guided-row">
+              <div class="guided-strip" role="group" aria-label="Guided lenses">
+                <button type="button" class="guide-pill" data-guide="all" aria-pressed="true">Global</button>
+                <button type="button" class="guide-pill" data-guide="long-term" aria-pressed="false">20+ yr trials</button>
+                <button type="button" class="guide-pill" data-guide="europe" aria-pressed="false">Europe</button>
+                <button type="button" class="guide-pill" data-guide="tropics" aria-pressed="false">Global South</button>
+                <button type="button" class="guide-pill" data-guide="health" aria-pressed="false">Human health</button>
+                <button type="button" class="guide-pill" data-guide="us" aria-pressed="false">North America</button>
+              </div>
+              <button type="button" id="reset" class="text-btn">Reset</button>
+            </div>
+          </div>
+
+          <ul id="results" class="rail-list"></ul>
+        </aside>
+
+        <!-- Floating Map Controls -->
+        <div class="map-floating-left">
+          <button type="button" class="map-ctrl-btn open-rail-btn" id="rail-open" title="Open explorer drawer ([)" aria-label="Open explorer drawer">
+            <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 3.5h11M2.5 8h11M2.5 12.5h11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            <span id="rail-open-label">Explore</span>
+          </button>
+          <button type="button" class="map-ctrl-btn" id="fit" title="Fit matching sites in view">
+            <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Fit
+          </button>
+          <button type="button" class="map-ctrl-btn" id="layers-toggle" aria-expanded="false" aria-controls="layers-panel">
+            <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5 2 5.7 8 9l6-3.3L8 2.5ZM2 8.5 8 11.8l6-3.3M2 11.2 8 14.5l6-3.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Layers <span id="layers-badge" class="layer-dot-count">2</span>
+          </button>
         </div>
-        <a class="photo-caption" href="https://commons.wikimedia.org/wiki/File:NRCSIA99089_-_Iowa_(2879)(NRCS_Photo_Gallery).jpg">Contour farming in Iowa <span>·</span> USDA NRCS / Tim McCabe</a>
+
+        <div id="layers-panel" class="layers-panel" hidden role="region" aria-label="Guided map layers">
+          <div class="layers-head">
+            <strong>Guided layers</strong>
+            <button type="button" id="layers-close" aria-label="Close layers panel">×</button>
+          </div>
+          <div class="layers-group">
+            <span class="layers-subhead">Basemap</span>
+            <div class="basemap-switch" role="radiogroup" aria-label="Basemap style">
+              <button type="button" class="bm-btn" data-basemap="clean" aria-checked="true" role="radio">Clean</button>
+              <button type="button" class="bm-btn" data-basemap="terrain" aria-checked="false" role="radio">Terrain</button>
+              <button type="button" class="bm-btn" data-basemap="satellite" aria-checked="false" role="radio">Satellite</button>
+            </div>
+          </div>
+          <div class="layers-group">
+            <span class="layers-subhead">Overlays</span>
+            <label class="layer-check"><input type="checkbox" id="layer-graticule" checked><span><strong>Graticule &amp; tropics</strong><small>Latitude/longitude grid &amp; Equator</small></span></label>
+            <label class="layer-check"><input type="checkbox" id="layer-climate"><span><strong>Climate bands</strong><small>Tropical, subtropical &amp; temperate belts</small></span></label>
+            <label class="layer-check"><input type="checkbox" id="layer-longevity"><span><strong>Trial longevity rings</strong><small>Outer halos scaled to years running</small></span></label>
+            <label class="layer-check"><input type="checkbox" id="layer-networks"><span><strong>Research networks</strong><small>Multi-site trial &amp; carbon-study arcs</small></span></label>
+            <label class="layer-check"><input type="checkbox" id="layer-labels" checked><span><strong>Geography labels</strong><small>Continents, U.S. states &amp; trial towns</small></span></label>
+          </div>
+        </div>
+
+        <div class="map-bottom-legend">
+          <div class="legend" aria-label="Study categories">
+            <span><i class="field"></i>Field trial</span>
+            <span><i class="diet"></i>Diet trial</span>
+            <span><i class="cohort"></i>Observational</span>
+          </div>
+          <div id="map-overlay-legend" class="map-overlay-legend" hidden aria-live="polite"></div>
+        </div>
+
+        <!-- Slide-over Canonical Trial & Researcher Dossier Drawer -->
+        <aside id="dossier" class="dossier-drawer" hidden aria-live="polite" aria-label="Trial dossier">
+          <div class="dossier-head">
+            <span id="dossier-kicker" class="dossier-kicker"></span>
+            <div class="dossier-head-actions">
+              <button type="button" id="dossier-compare-btn" class="dossier-pin-btn">+ Compare</button>
+              <button type="button" id="dossier-close" class="icon-close" aria-label="Close dossier">×</button>
+            </div>
+          </div>
+          <div id="dossier-body" class="dossier-body"></div>
+        </aside>
       </div>
     </section>
 
-    <section class="wrap section atlas-section" id="atlas" aria-labelledby="atlas-title">
-      <div class="section-heading"><h2 id="atlas-title">Research map</h2><div class="legend" aria-label="Map legend"><span><i class="field"></i>Field trial</span><span><i class="diet"></i>Diet trial</span><span><i class="cohort"></i>Observational study</span></div></div>
-      <div class="explorer">
-        <div class="toolbar">
-          <label class="search"><span class="search-icon" aria-hidden="true"></span><span class="sr">Find researchers or projects</span><input type="search" id="search" placeholder="Find a researcher, project or topic"></label>
-          <label><span class="sr">Research topic</span><select id="topic"><option value="">All topics</option></select></label>
-          <label><span class="sr">Country</span><select id="country"><option value="">All countries</option></select></label>
-          <label id="state-filter" hidden><span class="sr">U.S. state</span><select id="region"><option value="">All states</option></select></label>
-          <button type="button" id="more" aria-expanded="false" aria-controls="more-filters">More filters <span aria-hidden="true">+</span></button>
+    <!-- VIEW 2: QUESTION-FIRST EVIDENCE WORKBENCH -->
+    <section id="view-evidence" class="workspace-view page-view" role="tabpanel" aria-labelledby="nav-evidence" hidden>
+      <div class="page-wrap">
+        <div class="page-intro">
+          <div>
+            <p class="eyebrow">Living Evidence Synthesis</p>
+            <h1>Research Questions &amp; Evidence</h1>
+            <p class="lead">Start from a core scientific question in organic agriculture and health, inspect clearly annotated box-bar and forest plots by outcome type, and spot research gaps across climates and practices.</p>
+          </div>
+          <span id="evidence-count" class="count-chip"></span>
         </div>
-        <div id="more-filters" class="more-filters" hidden>
-          <label>Study design<select id="design"><option value="">All designs</option></select></label>
-          <label>Practice<select id="practice"><option value="">All practices</option></select></label>
-          <label>Crop<select id="crop"><option value="">All crops</option></select></label>
-          <label>Soil context<select id="soil"><option value="">All soils</option></select></label>
-          <label>Climate context<select id="climate"><option value="">All climates</option></select></label>
+
+        <!-- Question-First Research Briefs -->
+        <div class="briefs-grid" role="group" aria-label="Research briefs">
+          <button type="button" class="brief-card" data-brief="all" aria-pressed="true">
+            <span class="brief-tag">All domains</span>
+            <strong>Complete evidence index</strong>
+            <p>Browse all source-linked findings across soils, crops, economics, and human health.</p>
+          </button>
+          <button type="button" class="brief-card accent-blue" data-brief="soil-carbon" aria-pressed="false">
+            <span class="brief-tag">Soil carbon &amp; quality</span>
+            <strong>Does organic build carbon at depth?</strong>
+            <p>Compare 20- to 42-year trials and see how sampling depth and equivalent soil mass shape conclusions.</p>
+          </button>
+          <button type="button" class="brief-card accent-amber" data-brief="yields" aria-pressed="false">
+            <span class="brief-tag">Crop yield</span>
+            <strong>Transition vs. mature yields</strong>
+            <p>Inspect yield contrasts across climates, rotations, and conversion vs. established systems.</p>
+          </button>
+          <button type="button" class="brief-card accent-coral" data-brief="health" aria-pressed="false">
+            <span class="brief-tag">Human health</span>
+            <strong>Organic diets &amp; health evidence</strong>
+            <p>Contrast randomized meal crossover biomarkers against prospective adult cohort studies.</p>
+          </button>
         </div>
-        <div class="atlas-grid">
-          <div class="map-wrap"><div id="map" role="region" aria-label="Map of research projects"></div><button type="button" class="map-fit" id="fit" title="Fit matching projects in view"><span aria-hidden="true">⛶</span> Fit map</button></div>
-          <aside class="directory" aria-label="Researcher directory"><div class="directory-head"><span id="result-count" role="status">Loading researchers…</span><button id="reset" type="button">Reset filters</button></div><ul id="results" class="results"></ul></aside>
-        </div>
+
+        <div id="brief-synthesis" class="brief-synthesis" hidden></div>
+
+        <!-- Visual Evidence Landscape Breakdown -->
+        <div id="evidence-overview" class="overview-grid" aria-label="Evidence distribution summary"></div>
+
+        <!-- Box-Shaped Annotated Quantitative Effect Plots -->
+        <section class="panel-block" aria-labelledby="effect-strip-title">
+          <div class="block-head">
+            <div>
+              <h2 id="effect-strip-title">Quantitative estimates by outcome &amp; scale</h2>
+              <p class="block-sub">Each bar is tagged with its outcome domain (Crop yield, Soil carbon, Food composition, Health biomarker, or Disease risk) and plotted strictly on its native scale—never pooled across scales.</p>
+            </div>
+          </div>
+          <div id="effect-strip" class="effect-strip"></div>
+        </section>
+
+        <!-- Findings Filter + Comparison Cards -->
+        <section class="panel-block" aria-labelledby="findings-list-title">
+          <div class="block-head">
+            <h2 id="findings-list-title">Source-linked findings</h2>
+            <div class="evidence-filters">
+              <label>Outcome domain <select id="outcome"><option value="">All outcomes</option></select></label>
+              <label class="checkbox-label"><input type="checkbox" id="quant-only"> Quantitative only</label>
+            </div>
+          </div>
+          <div id="compare-list" class="compare-list" aria-live="polite"></div>
+        </section>
+
+        <!-- Interactive Evidence & Gap Map -->
+        <section class="panel-block" aria-labelledby="gap-map-title">
+          <div class="block-head">
+            <div>
+              <h2 id="gap-map-title">Evidence &amp; gap map</h2>
+              <p class="block-sub">Proportional bubbles show credited researchers per practice and context; muted dots mark unindexed gaps. Select any cell to filter the Atlas.</p>
+            </div>
+            <div class="gap-controls">
+              <div class="gap-legend" aria-hidden="true">
+                <span><i class="gap-empty-dot"></i>Gap</span>
+                <span><i class="gap-sample s1"></i>1</span>
+                <span><i class="gap-sample s2"></i>2</span>
+                <span><i class="gap-sample s3"></i>3+ researchers</span>
+              </div>
+              <label class="inline-select">Group by
+                <select id="axis">
+                  <option value="climate_zone">Climate zone</option>
+                  <option value="soil_group">Soil group</option>
+                  <option value="design">Study design</option>
+                  <option value="country">Country</option>
+                </select>
+              </label>
+            </div>
+          </div>
+          <div class="matrix-scroll"><table id="matrix"></table></div>
+        </section>
       </div>
-      <p class="map-note">Points mark approximate research locations. Select a point or a researcher to see their work and sources. Numbered points group nearby projects.</p>
     </section>
 
-    <section class="evidence-section" id="coverage" aria-labelledby="evidence-title"><div class="wrap section">
-      <div class="section-heading"><h2 id="evidence-title">Evidence explorer</h2><span id="evidence-count" class="meta"></span></div>
-      <p class="intro">Explore what each study compared, what it measured and how far its findings extend.</p>
-      <div class="evidence-grid"><div class="evidence-picker"><label for="study">Choose a project</label><select id="study"></select><div id="study-links"></div></div><article id="finding" class="finding" aria-live="polite"></article></div>
-      <details class="coverage"><summary>Research coverage by practice</summary>
-        <label>Group by <select id="axis"><option value="climate">Climate context</option><option value="soil">Soil context</option></select></label>
-        <p class="meta">Counts reflect matching researchers in projects with a documented context. Select a count to filter the map.</p>
-        <div class="matrix-scroll"><table id="matrix"></table></div>
-      </details>
-    </div></section>
+    <!-- VIEW 3: TRIALS TIMELINE & PROTOCOL-LEVEL COMPARATOR -->
+    <section id="view-trials" class="workspace-view page-view" role="tabpanel" aria-labelledby="nav-trials" hidden>
+      <div class="page-wrap">
+        <div class="page-intro">
+          <div>
+            <p class="eyebrow">Longitudinal Perspective</p>
+            <h1>Trials Timeline &amp; Protocol Comparator</h1>
+            <p class="lead">Track when landmark trials began, inspect multi-decade publication arcs, and compare up to 4 trials across nutrient sources, control arms, sampling depth, ESM standardization, and outcomes.</p>
+          </div>
+        </div>
 
-    <section id="data" class="wrap section data-grid">
-      <div><h2>Explore the dataset</h2><p>The database connects researchers to projects, institutions and source-backed findings. Each evidence record preserves the study design, comparison, outcome and limits.</p>
-        <div class="downloads"><a class="solid-link" href="data/atlas.sqlite" download>Download SQLite <span aria-hidden="true">↓</span></a><a href="data/atlas.json" download>JSON ↓</a><a href="data/researchers.csv" download>Directory CSV ↓</a><a href="https://github.com/Saurav12das/organic-research-atlas#working-with-the-data">Data guide ↗</a></div><p id="version" class="meta"></p></div>
-      <div id="join"><h2>Contribute research</h2><p>Suggest a published project, submit your own profile, or request a correction. Include a project page or paper so the record can be reviewed.</p><a id="issue-link" href="https://github.com/Saurav12das/organic-research-atlas/issues/new?template=add-researcher.yml">Submit a record on GitHub ↗</a> <a id="form-link" hidden>Submission form ↗</a></div>
+        <!-- Side-by-Side Trial Comparator -->
+        <section class="panel-block first-block" id="comparator-section" aria-labelledby="comparator-title">
+          <div class="block-head">
+            <div>
+              <h2 id="comparator-title">Side-by-side protocol &amp; outcome comparator</h2>
+              <p class="block-sub">Pin up to 4 trials from the Atlas or Timeline below, load a preset, or share this comparison link directly.</p>
+            </div>
+            <div class="preset-actions">
+              <button type="button" class="preset-btn" data-preset="carbon">Soil carbon landmarks</button>
+              <button type="button" class="preset-btn" data-preset="europe">European long-term</button>
+              <button type="button" class="preset-btn" data-preset="syscom">FiBL SysCom global</button>
+              <button type="button" class="preset-btn" data-preset="health">Diet &amp; cohort</button>
+              <button type="button" id="share-compare" class="copy-btn">Copy share link</button>
+              <button type="button" id="clear-compare" class="text-btn">Clear</button>
+            </div>
+          </div>
+          <div id="comparator-body" class="comparator-body"></div>
+        </section>
+
+        <!-- Box-Shaped Longitudinal Trial Lifespan Timeline (1978 -> 2026) -->
+        <section class="panel-block" aria-labelledby="timeline-title">
+          <div class="block-head">
+            <div>
+              <h2 id="timeline-title">Trial lifespan timeline (1978–2026)</h2>
+              <p class="block-sub">Solid rectangular bars mark ongoing long-term trials; outlined bars mark fixed study windows. Square markers show indexed publication years along each trial's arc.</p>
+            </div>
+            <div class="tl-filter-pills" role="group" aria-label="Filter timeline by category">
+              <button type="button" class="tl-pill" data-tl-cat="all" aria-pressed="true">All</button>
+              <button type="button" class="tl-pill" data-tl-cat="field" aria-pressed="false">Field trials</button>
+              <button type="button" class="tl-pill" data-tl-cat="diet" aria-pressed="false">Diet trials</button>
+              <button type="button" class="tl-pill" data-tl-cat="cohort" aria-pressed="false">Observational</button>
+            </div>
+          </div>
+          <div id="timeline-chart" class="timeline-chart"></div>
+        </section>
+      </div>
+    </section>
+
+    <!-- VIEW 4: OBSIDIAN-STYLE KNOWLEDGE GRAPH & COLLABORATION NETWORK -->
+    <section id="view-network" class="workspace-view page-view" role="tabpanel" aria-labelledby="nav-network" hidden>
+      <div class="page-wrap">
+        <div class="page-intro">
+          <div>
+            <p class="eyebrow">Interactive Knowledge Graph</p>
+            <h1>Research Knowledge Graph &amp; Network</h1>
+            <p class="lead">An Obsidian-style live force graph linking trials, published papers, researchers, institutions, and <code>#concept</code> tags. Drag any node to feel elastic links, scroll to zoom into clusters, run the 1978–2026 growth timelapse, or click any node to inspect its backlinks and local 1-hop / 2-hop neighborhood.</p>
+          </div>
+          <div class="net-intro-actions">
+            <span id="network-stats" class="count-chip"></span>
+            <div class="net-export-group">
+              <button type="button" id="net-export-csv" class="copy-btn" title="Download Gephi/SNA-ready edge list CSV">Edges CSV ↓</button>
+              <button type="button" id="net-export-json" class="copy-btn" title="Download active knowledge graph JSON">Graph JSON ↓</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Unified Obsidian Preset Bar & Live Synchronized Filters -->
+        <section class="net-toolbar" aria-label="Knowledge graph presets and filters">
+          <div class="net-toolbar-top">
+            <div class="net-lens-switch" role="group" aria-label="Graph preset">
+              <button type="button" class="net-lens-btn" data-net-lens="knowledge" aria-pressed="true">Knowledge graph</button>
+              <button type="button" class="net-lens-btn" data-net-lens="institutions" aria-pressed="false">Institution hubs</button>
+              <button type="button" class="net-lens-btn" data-net-lens="teams" aria-pressed="false">Co-investigators</button>
+              <button type="button" class="net-lens-btn" data-net-lens="themes" aria-pressed="false">Concepts &amp; papers</button>
+            </div>
+            <div class="net-toolbar-toggles">
+              <button type="button" id="net-orcid-only" class="tl-pill" aria-pressed="false">ORCID verified</button>
+              <button type="button" id="net-timelapse-btn" class="preset-btn" aria-pressed="false" title="Animate chronological knowledge graph growth from 1978 to 2026">▶ Timelapse</button>
+              <button type="button" id="net-theme-toggle" class="preset-btn" aria-pressed="false" title="Toggle Obsidian dark graph canvas">Dark canvas</button>
+              <button type="button" id="net-controls-toggle" class="preset-btn" aria-expanded="false" aria-controls="net-controls-panel" title="Adjust node groups, display, and physics forces">⚙ Forces &amp; groups</button>
+              <button type="button" id="net-reset" class="text-btn">Reset</button>
+            </div>
+          </div>
+
+          <div class="net-filter-grid">
+            <label class="net-search-field">
+              <span class="sr">Search nodes: trials, papers, researchers, institutions, or tags</span>
+              <input type="search" id="network-search" placeholder="Search trials, papers, researchers, institutions, or #tags…">
+            </label>
+            <label><span class="sr">Trial</span><select id="net-trial"><option value="">All trials</option></select></label>
+            <label><span class="sr">Topic or tag</span><select id="net-topic"><option value="">All topics &amp; domains</option></select></label>
+            <label><span class="sr">Country</span><select id="net-country"><option value="">All countries</option></select></label>
+          </div>
+        </section>
+
+        <!-- Interactive 60fps Obsidian Force Canvas + Floating Controls + Docked Backlinks Inspector -->
+        <section class="net-stage" id="net-stage" aria-label="Interactive knowledge graph canvas and backlinks inspector">
+          <div class="net-canvas-wrap" id="net-canvas-wrap">
+            <div class="net-canvas-controls">
+              <div class="net-zoom-group">
+                <button type="button" id="net-zoom-in" class="map-ctrl-btn net-ctrl-sq" title="Zoom in" aria-label="Zoom in">+</button>
+                <button type="button" id="net-zoom-out" class="map-ctrl-btn net-ctrl-sq" title="Zoom out" aria-label="Zoom out">−</button>
+                <button type="button" id="net-fit" class="map-ctrl-btn" title="Fit graph to view">Fit</button>
+                <button type="button" id="net-reheat" class="map-ctrl-btn" title="Re-energize physics simulation">Re-heat</button>
+              </div>
+              <span id="net-canvas-meta" class="net-canvas-meta" aria-live="polite"></span>
+            </div>
+
+            <!-- Chronological Timelapse Scrubber (1978 -> 2026) -->
+            <div id="net-timelapse-bar" class="net-timelapse-bar" hidden>
+              <button type="button" id="net-tl-play" class="net-tl-play" aria-label="Pause or resume timelapse">❚❚</button>
+              <strong id="net-timelapse-year" class="net-tl-year">2026</strong>
+              <input type="range" id="net-timelapse-slider" min="1978" max="2026" value="2026" aria-label="Timelapse year">
+              <button type="button" id="net-tl-close" class="icon-close" aria-label="Close timelapse">×</button>
+            </div>
+
+            <!-- Obsidian-Style Floating Graph Settings Panel (Groups · Display · Forces) -->
+            <div id="net-controls-panel" class="net-controls-panel" hidden role="region" aria-label="Graph groups, display and physics controls">
+              <div class="layers-head">
+                <strong>Graph settings</strong>
+                <button type="button" id="net-controls-close" aria-label="Close graph settings">×</button>
+              </div>
+              <div class="net-ctrl-sec">
+                <span class="layers-subhead">Node groups</span>
+                <label class="net-check"><input type="checkbox" id="ng-trial" checked><i style="background:#2563eb"></i><span>Trials &amp; studies</span></label>
+                <label class="net-check"><input type="checkbox" id="ng-paper" checked><i style="background:#d97706"></i><span>Primary findings</span></label>
+                <label class="net-check"><input type="checkbox" id="ng-archive" checked><i style="background:#f59e0b"></i><span>Trial archive papers</span></label>
+                <label class="net-check"><input type="checkbox" id="ng-researcher" checked><i style="background:#0f172a"></i><span>Researchers &amp; co-authors</span></label>
+                <label class="net-check"><input type="checkbox" id="ng-institution" checked><i style="background:#7c3aed"></i><span>Institutions</span></label>
+                <label class="net-check"><input type="checkbox" id="ng-tag" checked><i style="background:#0f766e"></i><span>Concepts &amp; <code>#tags</code></span></label>
+                <label class="net-check"><input type="checkbox" id="ng-orphans" checked><i style="background:#94a3b8"></i><span>Show isolated nodes</span></label>
+              </div>
+              <div class="net-ctrl-sec">
+                <span class="layers-subhead">Display</span>
+                <label class="net-slider"><span>Text fade</span><input type="range" id="ns-fade" min="0" max="100" value="32"></label>
+                <label class="net-slider"><span>Node size</span><input type="range" id="ns-node" min="60" max="160" value="100"></label>
+                <label class="net-slider"><span>Link width</span><input type="range" id="ns-link" min="50" max="200" value="100"></label>
+              </div>
+              <div class="net-ctrl-sec">
+                <span class="layers-subhead">Forces (live)</span>
+                <label class="net-slider"><span>Center</span><input type="range" id="nf-center" min="5" max="100" value="32"></label>
+                <label class="net-slider"><span>Repel</span><input type="range" id="nf-repel" min="20" max="200" value="95"></label>
+                <label class="net-slider"><span>Link force</span><input type="range" id="nf-link" min="10" max="150" value="65"></label>
+                <label class="net-slider"><span>Link dist</span><input type="range" id="nf-dist" min="35" max="170" value="78"></label>
+              </div>
+            </div>
+
+            <div id="network-graph-wrap" class="network-graph-wrap">
+              <canvas id="network-canvas" class="net-canvas" aria-label="Interactive Obsidian-style knowledge graph"></canvas>
+            </div>
+
+            <div id="net-canvas-legend" class="net-canvas-legend" aria-label="Knowledge graph legend"></div>
+          </div>
+
+          <!-- Docked Obsidian Note Preview & Backlinks Pane -->
+          <aside id="net-inspector" class="net-inspector" aria-live="polite" aria-label="Node note and backlinks inspector">
+            <div class="net-inspector-head">
+              <span id="net-inspector-kicker" class="dossier-kicker">Knowledge graph</span>
+              <div class="net-scope-switch" id="net-scope-switch" role="group" aria-label="Local graph depth" hidden>
+                <button type="button" data-net-scope="global" aria-pressed="true" title="Show full graph with highlight">Global</button>
+                <button type="button" data-net-scope="1" aria-pressed="false" title="Obsidian Local Graph: 1 hop">1-hop</button>
+                <button type="button" data-net-scope="2" aria-pressed="false" title="Obsidian Local Graph: 2 hops">2-hop</button>
+              </div>
+              <button type="button" id="net-inspector-clear" class="icon-close" title="Clear selection" aria-label="Clear selection" hidden>×</button>
+            </div>
+            <div id="net-inspector-body" class="net-inspector-body"></div>
+          </aside>
+        </section>
+
+        <!-- Synchronized Researchers & Institution Hubs Directory -->
+        <section class="panel-block" aria-labelledby="people-dir-title">
+          <div class="block-head">
+            <div>
+              <h2 id="people-dir-title">Network directory</h2>
+              <p class="block-sub">Synchronized with the filters above. Switch between individual researchers and institutional hubs, or click <strong>Focus in graph</strong> to fly the camera straight to that node above. Collaboration signals are strictly opt-in.</p>
+            </div>
+            <div class="net-dir-controls">
+              <div class="rail-mode-switch" role="group" aria-label="Directory view">
+                <button type="button" id="net-dir-people" class="mode-btn" aria-pressed="true">Researchers</button>
+                <button type="button" id="net-dir-insts" class="mode-btn" aria-pressed="false">Institutions</button>
+              </div>
+              <span id="net-dir-count" class="meta"></span>
+            </div>
+          </div>
+          <div id="network-directory" class="network-directory"></div>
+        </section>
+      </div>
+    </section>
+
+    <!-- VIEW 5: OPEN DATA & IN-BROWSER DOI STUDY BUILDER -->
+    <section id="view-data" class="workspace-view page-view" role="tabpanel" aria-labelledby="nav-data" hidden>
+      <div class="page-wrap">
+        <div class="page-intro">
+          <div>
+            <p class="eyebrow">Open Research Infrastructure</p>
+            <h1>Dataset, Literature Watch &amp; DOI Study Builder</h1>
+            <p class="lead">Download validated SQLite, JSON, and CSV releases—or paste a paper's DOI below to auto-populate bibliographic metadata and open abstracts before filling in verified evidence and protocol fields.</p>
+          </div>
+          <span id="version" class="count-chip"></span>
+        </div>
+
+        <!-- In-Browser DOI-Powered Study & Evidence Builder -->
+        <section class="panel-block first-block" id="join" aria-labelledby="builder-title">
+          <div class="builder-card">
+            <div class="builder-head">
+              <div>
+                <h2 id="builder-title">Add a trial or published finding (DOI-assisted)</h2>
+                <p class="block-sub">Crossref &amp; OpenAlex automatically pull citation metadata, authors, ORCIDs, and open abstracts. Because DOIs do not encode structured experimental outcomes, you verify the exposure, comparator, protocol depth, and finding below before submitting.</p>
+              </div>
+              <button type="button" id="doi-sample-btn" class="preset-btn">Try sample DOI</button>
+            </div>
+
+            <div class="doi-fetch-bar">
+              <label class="doi-input-wrap">
+                <span class="sr">Paper DOI</span>
+                <input type="text" id="doi-input" placeholder="Paste DOI (e.g., 10.1126/science.1071148 or https://doi.org/...)">
+              </label>
+              <button type="button" id="doi-fetch-btn" class="solid-link">Fetch DOI metadata</button>
+            </div>
+            <div id="doi-status" class="doi-status" aria-live="polite"></div>
+
+            <div id="doi-abstract-box" class="doi-abstract-box" hidden>
+              <div class="doi-abstract-head">
+                <strong>Open abstract &amp; detected clues (for verification only)</strong>
+                <span id="doi-clues" class="meta"></span>
+              </div>
+              <p id="doi-abstract-text"></p>
+            </div>
+
+            <div class="builder-grid">
+              <div class="builder-form">
+                <fieldset class="form-group">
+                  <legend>1. Bibliographic &amp; Trial Metadata (auto-filled from DOI where available)</legend>
+                  <div class="field-2">
+                    <label>Paper / Source title<input type="text" id="b-source-title" placeholder="Author et al. · Study title"></label>
+                    <label>Publication year<input type="number" id="b-year" min="1950" max="2030" placeholder="2024"></label>
+                  </div>
+                  <div class="field-2">
+                    <label>Trial / Project name<input type="text" id="b-project-name" placeholder="e.g., DOK trial or Regional Organic Trial"></label>
+                    <label>Study design<select id="b-design">
+                      <option>Long-term field trial</option>
+                      <option>Field experiment</option>
+                      <option>On-farm strip trial</option>
+                      <option>Randomized diet trial</option>
+                      <option>Prospective cohort</option>
+                      <option>Paired farm study</option>
+                    </select></label>
+                  </div>
+                  <div class="field-3">
+                    <label>Lead researcher(s)<input type="text" id="b-authors" placeholder="Jane Doe; John Smith"></label>
+                    <label>Institution<input type="text" id="b-institution" placeholder="University / Institute"></label>
+                    <label>ORCID (optional)<input type="text" id="b-orcid" placeholder="0000-0000-0000-0000"></label>
+                  </div>
+                  <div class="field-4">
+                    <label>City / Town<input type="text" id="b-city" placeholder="Town"></label>
+                    <label>Country<input type="text" id="b-country" placeholder="Country"></label>
+                    <label>Latitude<input type="number" step="0.01" id="b-lat" placeholder="47.50"></label>
+                    <label>Longitude<input type="number" step="0.01" id="b-lng" placeholder="7.60"></label>
+                  </div>
+                </fieldset>
+
+                <fieldset class="form-group">
+                  <legend>2. Human-Verified Evidence &amp; Protocol Layer</legend>
+                  <div class="field-2">
+                    <label>Outcome domain<select id="b-domain">
+                      <option>Soil carbon &amp; quality</option>
+                      <option>Crop yield</option>
+                      <option>Farm economics</option>
+                      <option>Nutrient cycling</option>
+                      <option>Pest &amp; weed ecology</option>
+                      <option>Food composition</option>
+                      <option>Human health &amp; biomarkers</option>
+                      <option>Biodiversity</option>
+                    </select></label>
+                    <label>Specific measured outcome<input type="text" id="b-outcome" placeholder="e.g., Soil organic carbon stock (0–30 cm)"></label>
+                  </div>
+                  <div class="field-2">
+                    <label>Exposure (organic system)<input type="text" id="b-exposure" placeholder="e.g., Composted manure organic rotation"></label>
+                    <label>Comparator (control arm)<input type="text" id="b-comparator" placeholder="e.g., Conventional chisel-till synthetic N"></label>
+                  </div>
+                  <div class="field-4">
+                    <label>Measure (optional)<input type="text" id="b-measure" placeholder="Percent difference / HR"></label>
+                    <label>Estimate<input type="number" step="any" id="b-estimate" placeholder="e.g. 12.6"></label>
+                    <label>Unit<input type="text" id="b-unit" placeholder="% / HR / ratio"></label>
+                    <label>95% CI (low, high)<input type="text" id="b-ci" placeholder="e.g. 0.43, 0.97"></label>
+                  </div>
+                  <div class="field-3">
+                    <label>Sampling depth (cm)<input type="text" id="b-depth" placeholder="e.g., 0–30 cm"></label>
+                    <label>ESM standardized?<select id="b-esm">
+                      <option value="">Not applicable / unknown</option>
+                      <option value="true">Yes (Equivalent Soil Mass)</option>
+                      <option value="false">No (Fixed depth)</option>
+                    </select></label>
+                    <label>Transition status<select id="b-transition">
+                      <option>Mature (&gt;=5 yrs)</option>
+                      <option>Transition + established</option>
+                      <option>Conversion (&lt;5 yrs)</option>
+                      <option>Not applicable</option>
+                    </select></label>
+                  </div>
+                  <div class="field-2">
+                    <label>Primary nutrient source<input type="text" id="b-nutrient" placeholder="e.g., Composted cattle manure + legumes"></label>
+                    <label>Opt-in collaboration note (personal submissions only)<input type="text" id="b-collab-signal" placeholder="Leave blank unless submitting own profile"></label>
+                  </div>
+                  <label>Concise published finding<textarea id="b-finding" rows="2" placeholder="Summarize what the paper actually found without extrapolating beyond its scope."></textarea></label>
+                  <label>Key study limitation<textarea id="b-limitation" rows="2" placeholder="Sampling depth, conversion years, observational confounding, site specificity…"></textarea></label>
+                </fieldset>
+              </div>
+
+              <div class="builder-preview">
+                <div class="card-head-inline">
+                  <h3>Live Schema v3 JSON preview</h3>
+                  <button type="button" id="builder-copy-json" class="copy-btn">Copy JSON</button>
+                </div>
+                <pre id="builder-json" class="code-block builder-code"></pre>
+                <div class="builder-submit-actions">
+                  <a id="builder-gh-link" class="solid-link" href="https://github.com/Saurav12das/organic-research-atlas/issues/new?template=add-researcher.yml" target="_blank" rel="noopener">Open pre-filled GitHub submission ↗</a>
+                  <a id="form-link" class="ghost-link" hidden>External form ↗</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Downloads & Automated Maintenance -->
+        <div class="data-grid sql-grid">
+          <article class="data-card">
+            <h2>Download the dataset</h2>
+            <p>Schema v3 compiles modular JSON files into validated SQLite, JSON, and CSV exports—including protocol-level fields (<code>nutrient_source</code>, <code>control_arm</code>, <code>sampling_depth_cm</code>, <code>esm_standardized</code>, <code>transition_status</code>), trial publication archives (<code>publications</code>, <code>publication_researchers</code>), and the <code>shared_projects</code> collaboration view.</p>
+            <div class="downloads">
+              <a class="solid-link" href="data/atlas.sqlite" download>Download SQLite ↓</a>
+              <a class="ghost-link" href="data/atlas.json" download>JSON ↓</a>
+              <a class="ghost-link" href="data/researchers.csv" download>Researchers CSV ↓</a>
+              <a class="ghost-link" href="data/publications.csv" download>Publications CSV ↓</a>
+              <button type="button" id="export-csv" class="ghost-link">Filtered CSV ↓</button>
+              <a class="ghost-link" href="https://github.com/Saurav12das/organic-research-atlas#working-with-the-data">Data guide ↗</a>
+            </div>
+          </article>
+
+          <article class="data-card">
+            <h2>Automated literature watch &amp; QA</h2>
+            <p>GitHub Actions validates every pull request with <code>build_data.py --check</code>, checks source URLs monthly for link rot via <code>check_links.py</code>, and queries OpenAlex monthly via <code>watch_literature.py</code> to surface new papers citing indexed trial DOIs.</p>
+            <pre id="cli-watch" class="code-block">python3 scripts/watch_literature.py --since-year 2024
+python3 scripts/check_links.py
+python3 scripts/build_data.py --check</pre>
+          </article>
+        </div>
+
+        <div class="data-grid sql-grid">
+          <article class="data-card">
+            <div class="card-head-inline">
+              <h3>Query protocol-standardized soil carbon findings (SQL)</h3>
+              <button type="button" class="copy-btn" data-copy-text="sql-collab">Copy SQL</button>
+            </div>
+            <pre id="sql-collab" class="code-block">SELECT p.name, e.sampling_depth_cm, e.esm_standardized,
+       e.transition_status, p.nutrient_source, e.finding, s.doi
+FROM evidence e
+JOIN projects p ON p.id = e.project_id
+JOIN sources s ON s.id = e.source_id
+WHERE e.outcome_domain = 'Soil carbon &amp; quality'
+ORDER BY p.start_year, e.year;</pre>
+          </article>
+
+          <article class="data-card">
+            <div class="card-head-inline">
+              <h3>Scaffold a new trial from a DOI (CLI)</h3>
+              <button type="button" class="copy-btn" data-copy-text="cli-scaffold">Copy CLI</button>
+            </div>
+            <pre id="cli-scaffold" class="code-block">python3 scripts/add_record.py \
+  --id my-trial --name "Long-Term Organic Trial" \
+  --country "Germany" --doi 10.xxxx/xxxxx
+python3 scripts/build_data.py</pre>
+          </article>
+        </div>
+
+        <footer class="data-footer">
+          <strong>Organic Research Atlas</strong>
+          <span>Public research records · Affiliations refer to cited work · Network participation is opt-in · Cartography via Natural Earth &amp; Esri.</span>
+        </footer>
+      </div>
     </section>
   </main>
-  <footer id="about"><div class="wrap"><strong>Organic Research Atlas</strong><span>Public research records. Affiliations refer to the cited work. Network participation is opt-in.</span><a href="#top">Back to top ↑</a></div></footer>
-  <script src="vendor/leaflet/leaflet.js"></script><script src="js/config.js"></script><script src="js/app.js"></script>
+
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
 </body>
 </html>

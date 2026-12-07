@@ -1,0 +1,75 @@
+{
+  "id": "cefs",
+  "name": "CEFS Farming Systems Research Unit",
+  "design": "Long-term field trial",
+  "period": "Systems compared since 1999",
+  "start_year": 1999,
+  "city": "Goldsboro, North Carolina",
+  "region": "North Carolina",
+  "country": "United States",
+  "lat": 35.4,
+  "lng": -78.0,
+  "location_type": "Trial town",
+  "focus": "At Cherry Research Farm, organic cash crops are part of a replicated comparison spanning conventional grain production, crop–livestock systems and perennial land uses.",
+  "topics": [
+    "Organic agriculture",
+    "Soil health",
+    "Nutrient cycling"
+  ],
+  "practices": [
+    "Crop rotation",
+    "Integrated livestock",
+    "Cover cropping"
+  ],
+  "crops": [
+    "Maize",
+    "Soybean",
+    "Wheat"
+  ],
+  "soil": null,
+  "soil_group": null,
+  "climate": null,
+  "climate_zone": "Humid subtropical",
+  "sources": [
+    "nc-unit",
+    "nc-faculty",
+    "nc-nitrogen"
+  ],
+  "contributions": [
+    {
+      "researcher_id": "alex-woodley",
+      "institution": "North Carolina State University",
+      "role": "Faculty researcher and unit coordinator listed by CEFS",
+      "source_id": "nc-unit"
+    },
+    {
+      "researcher_id": "chris-reberg-horton",
+      "institution": "North Carolina State University",
+      "role": "Co-author, soil nitrogen study",
+      "source_id": "nc-nitrogen"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "cefs-e1",
+      "source_id": "nc-nitrogen",
+      "year": 2018,
+      "outcome_domain": "Nutrient cycling",
+      "exposure": "Deeper soil layers across farming systems",
+      "comparator": "Surface layers in the same study",
+      "outcome": "Potential net nitrogen mineralization",
+      "finding": "Laboratory assays showed declining nitrogen mineralization with depth in several systems.",
+      "limitation": "Sample drying affected the assay. These laboratory measurements do not establish nitrogen supply to crops in the field.",
+      "measure": null,
+      "estimate": null,
+      "unit": null,
+      "ci95_low": null,
+      "ci95_high": null,
+      "sampling_depth_cm": "0–30 cm",
+      "esm_standardized": false,
+      "transition_status": "Mature (>=5 yrs)"
+    }
+  ],
+  "nutrient_source": "Legume cover crops, animal manure & integrated pasture",
+  "control_arm": "Conventional cash-grain & perennial/forestry systems"
+}

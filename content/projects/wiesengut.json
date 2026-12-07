@@ -1,0 +1,76 @@
+{
+  "id": "wiesengut",
+  "name": "Wiesengut Long-Term Compost & Biodynamic Trial",
+  "design": "Long-term field trial",
+  "period": "Established 1993",
+  "start_year": 1993,
+  "city": "Hennef (near Bonn)",
+  "region": "North Rhine-Westphalia",
+  "country": "Germany",
+  "lat": 50.79,
+  "lng": 7.28,
+  "location_type": "Trial town",
+  "focus": "University of Bonn's 27-year field trial isolates composted farmyard manure and biodynamic compost preparations within a 6-course organic arable rotation.",
+  "topics": [
+    "Organic agriculture",
+    "Crop productivity",
+    "Soil health"
+  ],
+  "practices": [
+    "Biodynamic farming",
+    "Composting",
+    "Crop rotation",
+    "Manure management"
+  ],
+  "crops": [
+    "Wheat",
+    "Potato",
+    "Oats",
+    "Beans",
+    "Clover-grass"
+  ],
+  "soil": "Loamy Fluvisol (Sieg river valley)",
+  "soil_group": "Fluvisol",
+  "climate": "Temperate oceanic (10.3 °C, 840 mm)",
+  "climate_zone": "Temperate oceanic",
+  "nutrient_source": "Composted cattle farmyard manure (with & without biodynamic preparations)",
+  "control_arm": "Plain composted farmyard manure & unfertilized organic control",
+  "sources": [
+    "de-wiesengut-2024"
+  ],
+  "contributions": [
+    {
+      "researcher_id": "lars-dietrich",
+      "institution": "University of Bonn",
+      "role": "First author, 27-year yield analysis",
+      "source_id": "de-wiesengut-2024"
+    },
+    {
+      "researcher_id": "thomas-doering",
+      "institution": "University of Bonn",
+      "role": "Senior author, Wiesengut organic trial",
+      "source_id": "de-wiesengut-2024"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "wiesengut-e1",
+      "source_id": "de-wiesengut-2024",
+      "year": 2024,
+      "outcome_domain": "Crop yield",
+      "exposure": "Composted farmyard manure with biodynamic compost preparations",
+      "comparator": "Identical composted farmyard manure without preparations & unfertilized control",
+      "outcome": "Arable crop yields and temporal yield stability (27 years)",
+      "finding": "Over 27 years across eight arable crops, composted farmyard manure significantly increased yield and yield stability over unfertilized plots, whereas adding biodynamic compost preparations produced no yield or stability advantage over plain compost.",
+      "limitation": "Tested compost preparations alone (without biodynamic field sprays) on a single fertile alluvial site managed organically since 1986.",
+      "measure": null,
+      "estimate": null,
+      "unit": null,
+      "ci95_low": null,
+      "ci95_high": null,
+      "sampling_depth_cm": null,
+      "esm_standardized": null,
+      "transition_status": "Mature (>=5 yrs)"
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "id": "foulum",
+  "name": "Danish Organic Crop Rotation Experiment (Foulum)",
+  "design": "Long-term field trial",
+  "period": "Established 1997",
+  "start_year": 1997,
+  "city": "Foulum",
+  "region": "Central Jutland",
+  "country": "Denmark",
+  "lat": 56.5,
+  "lng": 9.57,
+  "location_type": "Trial town",
+  "focus": "Aarhus University's multi-site Danish trial tests how catch crops, grass-clover green manures, and animal slurry govern crop productivity and nitrate leaching across soil textures.",
+  "topics": [
+    "Organic agriculture",
+    "Nutrient cycling",
+    "Soil health",
+    "Crop productivity"
+  ],
+  "practices": [
+    "Crop rotation",
+    "Cover cropping",
+    "Manure management"
+  ],
+  "crops": [
+    "Wheat",
+    "Barley",
+    "Oats",
+    "Clover-grass"
+  ],
+  "soil": "Sandy loam (0–25 cm topsoil, 8.8% clay)",
+  "soil_group": "Luvisol / Loess",
+  "climate": "Cool temperate oceanic",
+  "climate_zone": "Temperate oceanic",
+  "nutrient_source": "Pig slurry & undersown legume/grass catch crops",
+  "control_arm": "Factorial catch-crop, manure, green-manure & conventional reference plots",
+  "sources": [
+    "dk-foulum-leaching-2011",
+    "dk-foulum-orgprints"
+  ],
+  "contributions": [
+    {
+      "researcher_id": "jorgen-olesen",
+      "institution": "Aarhus University",
+      "role": "Trial designer and agroecology lead",
+      "source_id": "dk-foulum-leaching-2011"
+    },
+    {
+      "researcher_id": "margrethe-askegaard",
+      "institution": "SEGES / Aarhus University",
+      "role": "First author, 12-year nitrate leaching study",
+      "source_id": "dk-foulum-leaching-2011"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "foulum-e1",
+      "source_id": "dk-foulum-leaching-2011",
+      "year": 2011,
+      "outcome_domain": "Nutrient cycling",
+      "exposure": "Autumn catch-crop soil cover in organic arable rotations",
+      "comparator": "Autumn stubble cultivation without catch crops",
+      "outcome": "Annual nitrate leaching (ceramic suction cells, 12-year mean)",
+      "finding": "Across 12 years at three Danish sites, autumn field management dominated nitrate losses: catch-crop cover averaged 20 kg N/ha/yr compared with 55 kg N/ha/yr after autumn stubble cultivation, with coarse sands losing far more N than sandy loams.",
+      "limitation": "Leaching depends strongly on winter drainage volume and soil texture; adding grass-clover green manure did not raise leaching when autumn catch crops were maintained.",
+      "measure": null,
+      "estimate": null,
+      "unit": null,
+      "ci95_low": null,
+      "ci95_high": null,
+      "sampling_depth_cm": "0–100 cm (suction cells)",
+      "esm_standardized": null,
+      "transition_status": "Mature (>=5 yrs)"
+    }
+  ]
+}

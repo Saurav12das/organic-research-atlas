@@ -1,0 +1,74 @@
+{
+  "id": "cal-core",
+  "name": "CAL-CORE strawberry and vegetable rotations",
+  "design": "Field experiment",
+  "period": "Mother trial began 2011",
+  "start_year": 2011,
+  "city": "Santa Cruz, California",
+  "region": "California",
+  "country": "United States",
+  "lat": 37.0,
+  "lng": -122.0,
+  "location_type": "Research institution",
+  "focus": "CAL-CORE links replicated experiments with grower trials to test organic strawberry rotations and approaches to soil-borne disease management.",
+  "topics": [
+    "Organic agriculture",
+    "Soil health",
+    "Crop productivity"
+  ],
+  "practices": [
+    "Crop rotation",
+    "Soil disinfestation"
+  ],
+  "crops": [
+    "Strawberry",
+    "Lettuce",
+    "Broccoli"
+  ],
+  "soil": null,
+  "soil_group": null,
+  "climate": null,
+  "climate_zone": "Mediterranean",
+  "sources": [
+    "ca-network",
+    "ca-lab",
+    "ca-rotation"
+  ],
+  "contributions": [
+    {
+      "researcher_id": "carol-shennan",
+      "institution": "University of California, Santa Cruz",
+      "role": "CAL-CORE principal investigator",
+      "source_id": "ca-network"
+    },
+    {
+      "researcher_id": "joji-muramoto",
+      "institution": "University of California, Santa Cruz",
+      "role": "CAL-CORE co-director and organic production specialist",
+      "source_id": "ca-network"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "cal-core-e1",
+      "source_id": "ca-rotation",
+      "year": 2021,
+      "outcome_domain": "Crop yield",
+      "exposure": "Anaerobic soil disinfestation in a four-year rotation",
+      "comparator": "Other rotation lengths and soil treatments in the same experiment",
+      "outcome": "Strawberry yield",
+      "finding": "In year eight, strawberries yielded most in the four-year rotations that included anaerobic soil disinfestation.",
+      "limitation": "Disease pressure and prior crops varied across treatments. The study concerns yield in this rotation.",
+      "measure": null,
+      "estimate": null,
+      "unit": null,
+      "ci95_low": null,
+      "ci95_high": null,
+      "sampling_depth_cm": null,
+      "esm_standardized": null,
+      "transition_status": "Mature (>=5 yrs)"
+    }
+  ],
+  "nutrient_source": "Organic fertilizers + anaerobic soil disinfestation (rice bran)",
+  "control_arm": "Alternative rotation lengths & organic soil treatments"
+}

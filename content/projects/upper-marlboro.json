@@ -1,0 +1,66 @@
+{
+  "id": "upper-marlboro",
+  "name": "Maryland organic squash cover crop study",
+  "design": "Field experiment",
+  "period": "Study period 2013–14",
+  "start_year": 2013,
+  "city": "Upper Marlboro, Maryland",
+  "region": "Maryland",
+  "country": "United States",
+  "lat": 38.8,
+  "lng": -76.7,
+  "location_type": "Trial town",
+  "focus": "The University of Maryland field team studied how winter cover crop mulches shape pest and predator communities in reduced-tillage squash.",
+  "topics": [
+    "Organic agriculture",
+    "Ecological pest management"
+  ],
+  "practices": [
+    "Cover cropping",
+    "Reduced tillage"
+  ],
+  "crops": [
+    "Squash",
+    "Barley",
+    "Crimson clover"
+  ],
+  "soil": null,
+  "soil_group": null,
+  "climate": null,
+  "climate_zone": "Humid subtropical",
+  "sources": [
+    "md-hooks",
+    "md-mulch"
+  ],
+  "contributions": [
+    {
+      "researcher_id": "cerruti-hooks",
+      "institution": "University of Maryland",
+      "role": "Professor of entomology and study co-author",
+      "source_id": "md-mulch"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "upper-marlboro-e1",
+      "source_id": "md-mulch",
+      "year": 2018,
+      "outcome_domain": "Pest & weed ecology",
+      "exposure": "Winter cover crop mulches",
+      "comparator": "No-cover-crop control",
+      "outcome": "Herbivore abundance on squash",
+      "finding": "Cover crop plots had fewer herbivores than the control in 2014. The first season showed a different pattern.",
+      "limitation": "Effects varied by year and cover crop species. The counts describe insects on plants at this site.",
+      "measure": null,
+      "estimate": null,
+      "unit": null,
+      "ci95_low": null,
+      "ci95_high": null,
+      "sampling_depth_cm": null,
+      "esm_standardized": null,
+      "transition_status": "Conversion (<5 yrs)"
+    }
+  ],
+  "nutrient_source": "Winter cover crop mulches (barley / crimson clover)",
+  "control_arm": "No-cover-crop bare-ground reduced-tillage control"
+}

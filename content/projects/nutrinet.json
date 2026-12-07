@@ -1,0 +1,85 @@
+{
+  "id": "nutrinet",
+  "name": "NutriNet-Santé organic diet study",
+  "design": "Prospective cohort",
+  "period": "Analysis window 2014–19",
+  "start_year": 2014,
+  "city": "Bobigny",
+  "region": "Île-de-France",
+  "country": "France",
+  "lat": 48.9,
+  "lng": 2.4,
+  "location_type": "Research institution",
+  "focus": "A French adult cohort linked reported organic food consumption with subsequent type 2 diabetes diagnoses.",
+  "topics": [
+    "Human health",
+    "Nutritional epidemiology",
+    "Organic diets"
+  ],
+  "practices": [],
+  "crops": [],
+  "soil": null,
+  "soil_group": null,
+  "climate": null,
+  "climate_zone": null,
+  "sources": [
+    "fr-intake",
+    "fr-cancer-2018"
+  ],
+  "contributions": [
+    {
+      "researcher_id": "emmanuelle-kesse-guyot",
+      "institution": "Nutritional Epidemiology Research Team (EREN), Université Sorbonne Paris Nord",
+      "role": "First author, 2020 cohort analysis",
+      "source_id": "fr-intake"
+    },
+    {
+      "researcher_id": "julia-baudry",
+      "institution": "Nutritional Epidemiology Research Team (EREN), Université Sorbonne Paris Nord",
+      "role": "Co-author, 2020 cohort analysis",
+      "source_id": "fr-intake"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "nutrinet-e1",
+      "source_id": "fr-intake",
+      "year": 2020,
+      "outcome_domain": "Human health & biomarkers",
+      "exposure": "Highest fifth of organic food intake",
+      "comparator": "Lowest fifth of organic food intake",
+      "outcome": "Incident type 2 diabetes",
+      "finding": "Among 33,256 adults, higher reported organic intake was associated with a lower adjusted rate of type 2 diabetes.",
+      "limitation": "Self-reported diets and residual differences between participants limit causal interpretation.",
+      "measure": "Adjusted hazard ratio",
+      "estimate": 0.65,
+      "unit": "HR",
+      "ci95_low": 0.43,
+      "ci95_high": 0.97,
+      "sampling_depth_cm": null,
+      "esm_standardized": null,
+      "transition_status": "Not applicable"
+    },
+    {
+      "id": "nutrinet-e2",
+      "source_id": "fr-cancer-2018",
+      "year": 2018,
+      "outcome_domain": "Human health & biomarkers",
+      "exposure": "Highest quartile (Q4) of organic food score",
+      "comparator": "Lowest quartile (Q1) of organic food score",
+      "outcome": "Overall incident cancer risk",
+      "finding": "Among 68,946 French adults followed from 2009 to 2016, higher reported organic food consumption was inversely associated with overall cancer incidence (adjusted HR 0.75; 1,340 cases).",
+      "limitation": "Observational cohort based on self-reported frequency scores; healthier baseline lifestyles and residual confounding cannot be ruled out.",
+      "measure": "Adjusted hazard ratio",
+      "estimate": 0.75,
+      "unit": "HR",
+      "ci95_low": 0.63,
+      "ci95_high": 0.88,
+      "sampling_depth_cm": null,
+      "esm_standardized": null,
+      "transition_status": "Not applicable"
+    }
+  ],
+  "nutrient_source": "Not applicable (observational adult cohort)",
+  "control_arm": "Lowest consumption quantile of organic food score"
+}

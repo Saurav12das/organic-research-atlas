@@ -1,0 +1,75 @@
+{
+  "id": "cornell-grain",
+  "name": "Cornell Organic Grain Cropping Systems Experiment",
+  "design": "Long-term field trial",
+  "period": "Established 2005",
+  "start_year": 2005,
+  "city": "Aurora, New York",
+  "region": "New York",
+  "country": "United States",
+  "lat": 42.7,
+  "lng": -76.7,
+  "location_type": "Trial town",
+  "focus": "Four organic grain systems at Musgrave Research Farm vary tillage, nutrient inputs and weed management. This design lets researchers compare choices within organic farming.",
+  "topics": [
+    "Organic agriculture",
+    "Ecological pest management",
+    "Soil health"
+  ],
+  "practices": [
+    "Crop rotation",
+    "Reduced tillage",
+    "Weed management"
+  ],
+  "crops": [
+    "Soybean",
+    "Spelt",
+    "Maize"
+  ],
+  "soil": null,
+  "soil_group": null,
+  "climate": null,
+  "climate_zone": "Humid continental",
+  "sources": [
+    "ny-grain",
+    "ny-people",
+    "ny-weeds"
+  ],
+  "contributions": [
+    {
+      "researcher_id": "matthew-ryan",
+      "institution": "Cornell University",
+      "role": "Professor and organic grain study co-author",
+      "source_id": "ny-weeds"
+    },
+    {
+      "researcher_id": "laurie-drinkwater",
+      "institution": "Cornell University",
+      "role": "Professor and organic grain study co-author",
+      "source_id": "ny-weeds"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "cornell-grain-e1",
+      "source_id": "ny-weeds",
+      "year": 2019,
+      "outcome_domain": "Crop yield",
+      "exposure": "Reduced-tillage organic grain rotation",
+      "comparator": "Other organic tillage and fertility systems",
+      "outcome": "Soybean yield and weed community",
+      "finding": "Soybean yields in the reduced-tillage system ranked among the highest despite its abundant and diverse weeds.",
+      "limitation": "The systems differed in several practices. Weed diversity alone does not explain soybean yields.",
+      "measure": null,
+      "estimate": null,
+      "unit": null,
+      "ci95_low": null,
+      "ci95_high": null,
+      "sampling_depth_cm": null,
+      "esm_standardized": null,
+      "transition_status": "Mature (>=5 yrs)"
+    }
+  ],
+  "nutrient_source": "Composted poultry manure & legume green manures",
+  "control_arm": "Four organic tillage/fertility/weed intensity regimes"
+}

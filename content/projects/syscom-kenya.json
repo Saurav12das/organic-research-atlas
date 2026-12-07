@@ -1,0 +1,75 @@
+{
+  "id": "syscom-kenya",
+  "name": "SysCom Kenya",
+  "design": "Long-term field trial",
+  "period": "Established 2007",
+  "start_year": 2007,
+  "city": "Chuka",
+  "region": "Tharaka-Nithi",
+  "country": "Kenya",
+  "lat": -0.3,
+  "lng": 37.6,
+  "location_type": "One of two trial towns",
+  "focus": "At Chuka and Kandara (near Thika), the trial follows crop yields under organic and conventional management at two input levels.",
+  "topics": [
+    "Organic agriculture",
+    "Crop productivity",
+    "Soil health"
+  ],
+  "practices": [
+    "Crop rotation",
+    "Input management"
+  ],
+  "crops": [
+    "Maize",
+    "Beans",
+    "Potato",
+    "Vegetables"
+  ],
+  "soil": "Humic Nitisol at Chuka",
+  "soil_group": "Nitisol",
+  "climate": "Sub-humid highlands",
+  "climate_zone": "Sub-humid highlands",
+  "sources": [
+    "ke-contact",
+    "ke-trial",
+    "ke-yields"
+  ],
+  "contributions": [
+    {
+      "researcher_id": "edward-karanja",
+      "institution": "International Centre of Insect Physiology and Ecology (icipe)",
+      "role": "National trial coordinator",
+      "source_id": "ke-contact"
+    },
+    {
+      "researcher_id": "martha-musyoka",
+      "institution": "International Centre of Insect Physiology and Ecology (icipe)",
+      "role": "Co-author, 2024 yield analysis",
+      "source_id": "ke-yields"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "syscom-kenya-e1",
+      "source_id": "ke-yields",
+      "year": 2024,
+      "outcome_domain": "Crop yield",
+      "exposure": "High-input organic sole-cropped maize at Chuka",
+      "comparator": "High-input conventional sole-cropped maize at Chuka",
+      "outcome": "Marketable maize yield",
+      "finding": "Across the study, average sole-cropped maize yield at Chuka was 12% higher in the high-input organic system.",
+      "limitation": "This contrast is specific to one crop, site and input level. Results varied by crop and season.",
+      "measure": "Percent difference",
+      "estimate": 12,
+      "unit": "%",
+      "ci95_low": null,
+      "ci95_high": null,
+      "sampling_depth_cm": null,
+      "esm_standardized": null,
+      "transition_status": "Mature (>=5 yrs)"
+    }
+  ],
+  "nutrient_source": "Compost, farmyard manure & rock phosphate (high/low input)",
+  "control_arm": "Conventional synthetic fertilizer & pesticide (high/low input)"
+}

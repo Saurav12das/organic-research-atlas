@@ -1,0 +1,69 @@
+{
+  "id": "neely-kinyon",
+  "name": "Neely-Kinyon Long-Term Agroecological Research",
+  "design": "Long-term field trial",
+  "period": "Established 1998",
+  "start_year": 1998,
+  "city": "Greenfield, Iowa",
+  "region": "Iowa",
+  "country": "United States",
+  "lat": 41.3,
+  "lng": -94.5,
+  "location_type": "Trial town",
+  "focus": "Iowa researchers compare grain rotations, tracking soil quality and yields through and beyond the transition to organic farming.",
+  "topics": [
+    "Organic agriculture",
+    "Soil health",
+    "Crop productivity"
+  ],
+  "practices": [
+    "Crop rotation",
+    "Organic transition"
+  ],
+  "crops": [
+    "Maize",
+    "Soybean",
+    "Oats",
+    "Alfalfa"
+  ],
+  "soil": "Loess and glacial till soils",
+  "soil_group": "Mollisol",
+  "climate": null,
+  "climate_zone": "Humid continental",
+  "sources": [
+    "iowa-trial",
+    "iowa-farm",
+    "iowa-soil"
+  ],
+  "contributions": [
+    {
+      "researcher_id": "kathleen-delate",
+      "institution": "Iowa State University",
+      "role": "Organic cropping systems researcher",
+      "source_id": "iowa-trial"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "neely-kinyon-e1",
+      "source_id": "iowa-soil",
+      "year": 2009,
+      "outcome_domain": "Soil carbon & quality",
+      "exposure": "Organic grain rotations",
+      "comparator": "Conventional maize–soybean rotation",
+      "outcome": "Soil organic carbon",
+      "finding": "Soils sampled in the organic rotations contained more organic carbon than soils in the conventional rotation.",
+      "limitation": "Rotation and soil amendments differed across treatments. Sampling depth and the comparison period matter.",
+      "measure": null,
+      "estimate": null,
+      "unit": null,
+      "ci95_low": null,
+      "ci95_high": null,
+      "sampling_depth_cm": "0–15 cm",
+      "esm_standardized": false,
+      "transition_status": "Transition + established"
+    }
+  ],
+  "nutrient_source": "Composted manure & legume-alfalfa rotation",
+  "control_arm": "Conventional 2-yr maize–soybean with synthetic inputs"
+}

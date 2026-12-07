@@ -1,6 +1,6 @@
 {
-  "schema_version": 1,
-  "reviewed_on": "2026-12-04",
+  "schema_version": 3,
+  "reviewed_on": "2026-12-07",
   "sources": [
     {
       "id": "dok-register",
@@ -259,118 +259,480 @@
       "title": "Franzluebbers et al. · Soil nitrogen mineralization under long-term farming systems",
       "url": "https://cefs.ncsu.edu/wp-content/uploads/Soil-N-mineralization-a.pdf",
       "doi": null
+    },
+    {
+      "id": "dok-science-2002",
+      "title": "Mäder et al. · Soil fertility and biodiversity in organic farming (Science)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/12040197/",
+      "doi": "10.1126/science.1071148"
+    },
+    {
+      "id": "fr-cancer-2018",
+      "title": "Baudry et al. · Organic food consumption and cancer risk (JAMA Internal Medicine)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/30422212/",
+      "doi": "10.1001/jamainternmed.2018.4357"
+    },
+    {
+      "id": "md-yields-2008",
+      "title": "Cavigelli et al. · Long-term agronomic performance of organic and conventional systems",
+      "url": "https://doi.org/10.2134/agronj2006.0373",
+      "doi": "10.2134/agronj2006.0373"
+    },
+    {
+      "id": "pa-bioscience-2005",
+      "title": "Pimentel et al. · Environmental, energetic, and economic comparisons (BioScience)",
+      "url": "https://academic.oup.com/bioscience/article-abstract/55/7/573/306755",
+      "doi": "10.1641/0006-3568(2005)055[0573:EEAECO]2.0.CO;2"
+    },
+    {
+      "id": "ca-mb-glenlea",
+      "title": "University of Manitoba · Glenlea Long-Term Rotation",
+      "url": "https://umanitoba.ca/agricultural-food-sciences/long-term-agronomic-studies/glenlea-long-term-rotation",
+      "doi": null
+    },
+    {
+      "id": "ca-mb-cjss-2022",
+      "title": "Long-term research sites and soil health in Canadian agriculture (CJSS)",
+      "url": "https://cdnsciencepub.com/doi/10.1139/cjss-2021-0174",
+      "doi": "10.1139/cjss-2021-0174"
+    },
+    {
+      "id": "uk-nfsc-carbon-2023",
+      "title": "Zani et al. · Diversified crop rotations and organic amendments for UK soil carbon",
+      "url": "https://www.frontiersin.org/journals/environmental-science/articles/10.3389/fenvs.2023.1113026/full",
+      "doi": "10.3389/fenvs.2023.1113026"
+    },
+    {
+      "id": "uk-nfsc-ghg-2011",
+      "title": "Cooper et al. · Life cycle analysis of GHG emissions in Nafferton systems",
+      "url": "https://www.tandfonline.com/doi/full/10.1016/j.njas.2011.05.002",
+      "doi": "10.1016/j.njas.2011.05.002"
+    },
+    {
+      "id": "dk-foulum-leaching-2011",
+      "title": "Askegaard et al. · Nitrate leaching from organic arable crop rotations (12 years)",
+      "url": "https://doi.org/10.1016/j.agee.2011.04.014",
+      "doi": "10.1016/j.agee.2011.04.014"
+    },
+    {
+      "id": "dk-foulum-orgprints",
+      "title": "Organic Eprints · Danish organic arable rotation leaching archive",
+      "url": "https://orgprints.org/18849/",
+      "doi": null
+    },
+    {
+      "id": "de-wiesengut-2024",
+      "title": "Dietrich et al. · Biodynamic compost preparations in a 27-year organic field trial",
+      "url": "https://doi.org/10.1017/S1742170524000218",
+      "doi": "10.1017/S1742170524000218"
     }
   ],
   "researchers": [
     {
       "id": "hans-martin-krause",
-      "name": "Hans-Martin Krause"
+      "name": "Hans-Martin Krause",
+      "orcid": "0000-0003-0355-8969",
+      "profile_url": "https://orcid.org/0000-0003-0355-8969",
+      "collaboration_signals": []
     },
     {
       "id": "paul-maeder",
-      "name": "Paul Mäder"
+      "name": "Paul Mäder",
+      "orcid": null,
+      "profile_url": null,
+      "collaboration_signals": []
     },
     {
       "id": "kathleen-delate",
-      "name": "Kathleen Delate"
+      "name": "Kathleen Delate",
+      "orcid": null,
+      "profile_url": null,
+      "collaboration_signals": []
     },
     {
       "id": "kate-scow",
-      "name": "Kate Scow"
+      "name": "Kate Scow",
+      "orcid": null,
+      "profile_url": null,
+      "collaboration_signals": []
     },
     {
       "id": "nicole-tautges",
-      "name": "Nicole Tautges"
+      "name": "Nicole Tautges",
+      "orcid": null,
+      "profile_url": null,
+      "collaboration_signals": []
     },
     {
       "id": "edward-karanja",
-      "name": "Edward Karanja"
+      "name": "Edward Karanja",
+      "orcid": null,
+      "profile_url": null,
+      "collaboration_signals": []
     },
     {
       "id": "martha-musyoka",
-      "name": "Martha Musyoka"
+      "name": "Martha Musyoka",
+      "orcid": null,
+      "profile_url": null,
+      "collaboration_signals": []
     },
     {
       "id": "ishwar-patidar",
-      "name": "Ishwar Patidar"
+      "name": "Ishwar Patidar",
+      "orcid": null,
+      "profile_url": null,
+      "collaboration_signals": []
     },
     {
       "id": "joachim-milz",
-      "name": "Joachim Milz"
+      "name": "Joachim Milz",
+      "orcid": null,
+      "profile_url": null,
+      "collaboration_signals": []
     },
     {
       "id": "konstantinos-makris",
-      "name": "Konstantinos C. Makris"
+      "name": "Konstantinos C. Makris",
+      "orcid": null,
+      "profile_url": null,
+      "collaboration_signals": []
     },
     {
       "id": "emmanuelle-kesse-guyot",
-      "name": "Emmanuelle Kesse-Guyot"
+      "name": "Emmanuelle Kesse-Guyot",
+      "orcid": null,
+      "profile_url": null,
+      "collaboration_signals": []
     },
     {
       "id": "julia-baudry",
-      "name": "Julia Baudry"
+      "name": "Julia Baudry",
+      "orcid": null,
+      "profile_url": null,
+      "collaboration_signals": []
     },
     {
       "id": "randall-jackson",
-      "name": "Randall Jackson"
+      "name": "Randall Jackson",
+      "orcid": null,
+      "profile_url": null,
+      "collaboration_signals": []
     },
     {
       "id": "gregg-sanford",
-      "name": "Gregg Sanford"
+      "name": "Gregg Sanford",
+      "orcid": "0000-0001-5019-9095",
+      "profile_url": "https://orcid.org/0000-0001-5019-9095",
+      "collaboration_signals": []
     },
     {
       "id": "michel-cavigelli",
-      "name": "Michel Cavigelli"
+      "name": "Michel Cavigelli",
+      "orcid": "0000-0003-1483-018X",
+      "profile_url": "https://orcid.org/0000-0003-1483-018X",
+      "collaboration_signals": []
     },
     {
       "id": "cerruti-hooks",
-      "name": "Cerruti R. R. Hooks"
+      "name": "Cerruti R. R. Hooks",
+      "orcid": null,
+      "profile_url": null,
+      "collaboration_signals": []
     },
     {
       "id": "saurav-das",
-      "name": "Saurav Das"
+      "name": "Saurav Das",
+      "orcid": "0000-0003-2582-4594",
+      "profile_url": "https://orcid.org/0000-0003-2582-4594",
+      "collaboration_signals": []
     },
     {
       "id": "andrew-smith",
-      "name": "Andrew Smith"
+      "name": "Andrew Smith",
+      "orcid": null,
+      "profile_url": null,
+      "collaboration_signals": []
     },
     {
       "id": "carol-shennan",
-      "name": "Carol Shennan"
+      "name": "Carol Shennan",
+      "orcid": null,
+      "profile_url": null,
+      "collaboration_signals": []
     },
     {
       "id": "joji-muramoto",
-      "name": "Joji Muramoto"
+      "name": "Joji Muramoto",
+      "orcid": null,
+      "profile_url": null,
+      "collaboration_signals": []
     },
     {
       "id": "john-reganold",
-      "name": "John P. Reganold"
+      "name": "John P. Reganold",
+      "orcid": null,
+      "profile_url": null,
+      "collaboration_signals": []
     },
     {
       "id": "matthew-ryan",
-      "name": "Matthew Ryan"
+      "name": "Matthew Ryan",
+      "orcid": null,
+      "profile_url": null,
+      "collaboration_signals": []
     },
     {
       "id": "laurie-drinkwater",
-      "name": "Laurie Drinkwater"
+      "name": "Laurie Drinkwater",
+      "orcid": "0000-0002-0746-6765",
+      "profile_url": "https://orcid.org/0000-0002-0746-6765",
+      "collaboration_signals": []
     },
     {
       "id": "alex-woodley",
-      "name": "Alex Woodley"
+      "name": "Alex Woodley",
+      "orcid": null,
+      "profile_url": null,
+      "collaboration_signals": []
     },
     {
       "id": "chris-reberg-horton",
-      "name": "Chris Reberg-Horton"
+      "name": "Chris Reberg-Horton",
+      "orcid": null,
+      "profile_url": null,
+      "collaboration_signals": []
+    },
+    {
+      "id": "martin-entz",
+      "name": "Martin H. Entz",
+      "orcid": null,
+      "profile_url": null,
+      "collaboration_signals": []
+    },
+    {
+      "id": "michelle-carkner",
+      "name": "Michelle Carkner",
+      "orcid": null,
+      "profile_url": null,
+      "collaboration_signals": []
+    },
+    {
+      "id": "julia-cooper",
+      "name": "Julia Cooper",
+      "orcid": "0000-0001-6642-6926",
+      "profile_url": "https://orcid.org/0000-0001-6642-6926",
+      "collaboration_signals": []
+    },
+    {
+      "id": "caio-zani",
+      "name": "Caio F. Zani",
+      "orcid": null,
+      "profile_url": null,
+      "collaboration_signals": []
+    },
+    {
+      "id": "jorgen-olesen",
+      "name": "Jørgen E. Olesen",
+      "orcid": null,
+      "profile_url": null,
+      "collaboration_signals": []
+    },
+    {
+      "id": "margrethe-askegaard",
+      "name": "Margrethe Askegaard",
+      "orcid": null,
+      "profile_url": null,
+      "collaboration_signals": []
+    },
+    {
+      "id": "lars-dietrich",
+      "name": "Lars Dietrich",
+      "orcid": null,
+      "profile_url": null,
+      "collaboration_signals": []
+    },
+    {
+      "id": "thomas-doering",
+      "name": "Thomas F. Döring",
+      "orcid": null,
+      "profile_url": null,
+      "collaboration_signals": []
     }
   ],
   "projects": [
     {
+      "id": "beltsville",
+      "name": "Beltsville Farming Systems Project",
+      "design": "Long-term field trial",
+      "category": "field",
+      "period": "Established 1996",
+      "start_year": 1996,
+      "city": "Beltsville, Maryland",
+      "region": "Maryland",
+      "country": "United States",
+      "lat": 39.0,
+      "lng": -76.9,
+      "location_type": "Trial town",
+      "focus": "USDA researchers compare three organic rotations with conventional tillage and no-till grain systems, tracking fertility, crop production and economics.",
+      "topics": [
+        "Organic agriculture",
+        "Soil health",
+        "Farm economics"
+      ],
+      "practices": [
+        "Crop rotation",
+        "No-till",
+        "Manure management"
+      ],
+      "crops": [
+        "Maize",
+        "Soybean",
+        "Wheat"
+      ],
+      "soil": null,
+      "soil_group": null,
+      "climate": null,
+      "climate_zone": "Humid subtropical",
+      "nutrient_source": "Poultry litter, legume cover crops & alfalfa",
+      "control_arm": "Conventional chisel-till & conventional no-till grain",
+      "sources": [
+        "md-usda",
+        "md-returns",
+        "md-yields-2008"
+      ]
+    },
+    {
+      "id": "cal-core",
+      "name": "CAL-CORE strawberry and vegetable rotations",
+      "design": "Field experiment",
+      "category": "field",
+      "period": "Mother trial began 2011",
+      "start_year": 2011,
+      "city": "Santa Cruz, California",
+      "region": "California",
+      "country": "United States",
+      "lat": 37.0,
+      "lng": -122.0,
+      "location_type": "Research institution",
+      "focus": "CAL-CORE links replicated experiments with grower trials to test organic strawberry rotations and approaches to soil-borne disease management.",
+      "topics": [
+        "Organic agriculture",
+        "Soil health",
+        "Crop productivity"
+      ],
+      "practices": [
+        "Crop rotation",
+        "Soil disinfestation"
+      ],
+      "crops": [
+        "Strawberry",
+        "Lettuce",
+        "Broccoli"
+      ],
+      "soil": null,
+      "soil_group": null,
+      "climate": null,
+      "climate_zone": "Mediterranean",
+      "nutrient_source": "Organic fertilizers + anaerobic soil disinfestation (rice bran)",
+      "control_arm": "Alternative rotation lengths & organic soil treatments",
+      "sources": [
+        "ca-network",
+        "ca-lab",
+        "ca-rotation"
+      ]
+    },
+    {
+      "id": "cefs",
+      "name": "CEFS Farming Systems Research Unit",
+      "design": "Long-term field trial",
+      "category": "field",
+      "period": "Systems compared since 1999",
+      "start_year": 1999,
+      "city": "Goldsboro, North Carolina",
+      "region": "North Carolina",
+      "country": "United States",
+      "lat": 35.4,
+      "lng": -78.0,
+      "location_type": "Trial town",
+      "focus": "At Cherry Research Farm, organic cash crops are part of a replicated comparison spanning conventional grain production, crop–livestock systems and perennial land uses.",
+      "topics": [
+        "Organic agriculture",
+        "Soil health",
+        "Nutrient cycling"
+      ],
+      "practices": [
+        "Crop rotation",
+        "Integrated livestock",
+        "Cover cropping"
+      ],
+      "crops": [
+        "Maize",
+        "Soybean",
+        "Wheat"
+      ],
+      "soil": null,
+      "soil_group": null,
+      "climate": null,
+      "climate_zone": "Humid subtropical",
+      "nutrient_source": "Legume cover crops, animal manure & integrated pasture",
+      "control_arm": "Conventional cash-grain & perennial/forestry systems",
+      "sources": [
+        "nc-unit",
+        "nc-faculty",
+        "nc-nitrogen"
+      ]
+    },
+    {
+      "id": "cornell-grain",
+      "name": "Cornell Organic Grain Cropping Systems Experiment",
+      "design": "Long-term field trial",
+      "category": "field",
+      "period": "Established 2005",
+      "start_year": 2005,
+      "city": "Aurora, New York",
+      "region": "New York",
+      "country": "United States",
+      "lat": 42.7,
+      "lng": -76.7,
+      "location_type": "Trial town",
+      "focus": "Four organic grain systems at Musgrave Research Farm vary tillage, nutrient inputs and weed management. This design lets researchers compare choices within organic farming.",
+      "topics": [
+        "Organic agriculture",
+        "Ecological pest management",
+        "Soil health"
+      ],
+      "practices": [
+        "Crop rotation",
+        "Reduced tillage",
+        "Weed management"
+      ],
+      "crops": [
+        "Soybean",
+        "Spelt",
+        "Maize"
+      ],
+      "soil": null,
+      "soil_group": null,
+      "climate": null,
+      "climate_zone": "Humid continental",
+      "nutrient_source": "Composted poultry manure & legume green manures",
+      "control_arm": "Four organic tillage/fertility/weed intensity regimes",
+      "sources": [
+        "ny-grain",
+        "ny-people",
+        "ny-weeds"
+      ]
+    },
+    {
       "id": "dok",
       "name": "DOK trial",
       "design": "Long-term field trial",
+      "category": "field",
       "period": "Established 1978",
       "start_year": 1978,
       "city": "Therwil",
+      "region": "Basel-Landschaft",
       "country": "Switzerland",
       "lat": 47.5,
       "lng": 7.6,
@@ -394,21 +756,155 @@
         "Clover-grass"
       ],
       "soil": "Loess-derived soil",
+      "soil_group": "Luvisol / Loess",
       "climate": null,
+      "climate_zone": "Temperate oceanic",
+      "nutrient_source": "Composted & rotted farmyard manure + slurry",
+      "control_arm": "Conventional mixed (manure + mineral) & mineral-only",
       "sources": [
         "dok-register",
         "dok-history",
-        "dok-handover"
+        "dok-handover",
+        "dok-science-2002"
+      ]
+    },
+    {
+      "id": "foulum",
+      "name": "Danish Organic Crop Rotation Experiment (Foulum)",
+      "design": "Long-term field trial",
+      "category": "field",
+      "period": "Established 1997",
+      "start_year": 1997,
+      "city": "Foulum",
+      "region": "Central Jutland",
+      "country": "Denmark",
+      "lat": 56.5,
+      "lng": 9.57,
+      "location_type": "Trial town",
+      "focus": "Aarhus University's multi-site Danish trial tests how catch crops, grass-clover green manures, and animal slurry govern crop productivity and nitrate leaching across soil textures.",
+      "topics": [
+        "Organic agriculture",
+        "Nutrient cycling",
+        "Soil health",
+        "Crop productivity"
       ],
-      "region": null
+      "practices": [
+        "Crop rotation",
+        "Cover cropping",
+        "Manure management"
+      ],
+      "crops": [
+        "Wheat",
+        "Barley",
+        "Oats",
+        "Clover-grass"
+      ],
+      "soil": "Sandy loam (0–25 cm topsoil, 8.8% clay)",
+      "soil_group": "Luvisol / Loess",
+      "climate": "Cool temperate oceanic",
+      "climate_zone": "Temperate oceanic",
+      "nutrient_source": "Pig slurry & undersown legume/grass catch crops",
+      "control_arm": "Factorial catch-crop, manure, green-manure & conventional reference plots",
+      "sources": [
+        "dk-foulum-leaching-2011",
+        "dk-foulum-orgprints"
+      ]
+    },
+    {
+      "id": "glenlea",
+      "name": "Glenlea Long-Term Crop Rotation Study",
+      "design": "Long-term field trial",
+      "category": "field",
+      "period": "Established 1992",
+      "start_year": 1992,
+      "city": "Glenlea, Manitoba",
+      "region": "Manitoba",
+      "country": "Canada",
+      "lat": 49.64,
+      "lng": -97.12,
+      "location_type": "Trial town",
+      "focus": "Canada's oldest organic–conventional comparison contrasts annual grain and forage–grain rotations alongside restored native prairie benchmarks in the Red River Valley.",
+      "topics": [
+        "Organic agriculture",
+        "Soil health",
+        "Nutrient cycling",
+        "Crop productivity"
+      ],
+      "practices": [
+        "Crop rotation",
+        "Cover cropping",
+        "Manure management",
+        "Integrated livestock"
+      ],
+      "crops": [
+        "Wheat",
+        "Alfalfa",
+        "Flax",
+        "Oats"
+      ],
+      "soil": "Rego Black Chernozem (>40% clay)",
+      "soil_group": "Chernozem",
+      "climate": "Cold sub-humid continental",
+      "climate_zone": "Humid continental",
+      "nutrient_source": "Legume forage N fixation & circular recycled P/manure subplots",
+      "control_arm": "Conventional chemical-intensive rotations & restored perennial prairie benchmark",
+      "sources": [
+        "ca-mb-glenlea",
+        "ca-mb-cjss-2022"
+      ]
+    },
+    {
+      "id": "nafferton",
+      "name": "Nafferton Factorial Systems Comparison (NFSC)",
+      "design": "Long-term field trial",
+      "category": "field",
+      "period": "Established 2001",
+      "start_year": 2001,
+      "city": "Stocksfield, Northumberland",
+      "region": "North East England",
+      "country": "United Kingdom",
+      "lat": 54.99,
+      "lng": -1.73,
+      "location_type": "Trial town",
+      "focus": "Newcastle University's factorial field experiment separates crop rotation, organic vs. mineral fertility, and crop protection across four replicated arable blocks.",
+      "topics": [
+        "Organic agriculture",
+        "Soil carbon",
+        "Soil health",
+        "Crop productivity"
+      ],
+      "practices": [
+        "Crop rotation",
+        "Composting",
+        "Cover cropping"
+      ],
+      "crops": [
+        "Wheat",
+        "Potato",
+        "Barley",
+        "Beans",
+        "Clover-grass"
+      ],
+      "soil": "Stagnic Cambisol (sandy clay loam)",
+      "soil_group": "Cambisol",
+      "climate": "Cool maritime temperate",
+      "climate_zone": "Temperate oceanic",
+      "nutrient_source": "Composted manure & 3-year grass-clover ley (factorial)",
+      "control_arm": "Conventional arable rotation with mineral fertilizer & synthetic pesticides",
+      "sources": [
+        "uk-nfsc-carbon-2023",
+        "uk-nfsc-ghg-2011"
+      ]
     },
     {
       "id": "neely-kinyon",
       "name": "Neely-Kinyon Long-Term Agroecological Research",
       "design": "Long-term field trial",
+      "category": "field",
       "period": "Established 1998",
       "start_year": 1998,
       "city": "Greenfield, Iowa",
+      "region": "Iowa",
       "country": "United States",
       "lat": 41.3,
       "lng": -94.5,
@@ -430,192 +926,26 @@
         "Alfalfa"
       ],
       "soil": "Loess and glacial till soils",
+      "soil_group": "Mollisol",
       "climate": null,
+      "climate_zone": "Humid continental",
+      "nutrient_source": "Composted manure & legume-alfalfa rotation",
+      "control_arm": "Conventional 2-yr maize–soybean with synthetic inputs",
       "sources": [
         "iowa-trial",
         "iowa-farm",
         "iowa-soil"
-      ],
-      "region": "Iowa"
-    },
-    {
-      "id": "russell-ranch",
-      "name": "Russell Ranch Century Experiment",
-      "design": "Long-term field trial",
-      "period": "Monitoring began 1993",
-      "start_year": 1993,
-      "city": "Davis, California",
-      "country": "United States",
-      "lat": 38.5,
-      "lng": -121.7,
-      "location_type": "Trial town",
-      "focus": "Long-running cropping systems allow researchers to measure soil carbon down to two metres under different combinations of compost and cover crops.",
-      "topics": [
-        "Organic agriculture",
-        "Soil health",
-        "Soil carbon"
-      ],
-      "practices": [
-        "Composting",
-        "Cover cropping",
-        "Crop rotation"
-      ],
-      "crops": [
-        "Maize",
-        "Tomato",
-        "Wheat"
-      ],
-      "soil": null,
-      "climate": "Mediterranean",
-      "sources": [
-        "ranch-trial",
-        "ranch-team",
-        "ranch-carbon"
-      ],
-      "region": "California"
-    },
-    {
-      "id": "syscom-kenya",
-      "name": "SysCom Kenya",
-      "design": "Long-term field trial",
-      "period": "Established 2007",
-      "start_year": 2007,
-      "city": "Chuka",
-      "country": "Kenya",
-      "lat": -0.3,
-      "lng": 37.6,
-      "location_type": "One of two trial towns",
-      "focus": "At Chuka and Kandara (near Thika), the trial follows crop yields under organic and conventional management at two input levels.",
-      "topics": [
-        "Organic agriculture",
-        "Crop productivity",
-        "Soil health"
-      ],
-      "practices": [
-        "Crop rotation",
-        "Input management"
-      ],
-      "crops": [
-        "Maize",
-        "Beans",
-        "Potato",
-        "Vegetables"
-      ],
-      "soil": "Humic Nitisol at Chuka",
-      "climate": "Sub-humid highlands",
-      "sources": [
-        "ke-contact",
-        "ke-trial",
-        "ke-yields"
-      ],
-      "region": null
-    },
-    {
-      "id": "syscom-india",
-      "name": "SysCom India",
-      "design": "Long-term field trial",
-      "period": "Established 2006",
-      "start_year": 2006,
-      "city": "Kasrawad",
-      "country": "India",
-      "lat": 22.1,
-      "lng": 75.6,
-      "location_type": "Trial town",
-      "focus": "Researchers compare cotton, soybean and wheat rotations across organic, biodynamic and conventional systems. Measurements began in 2007.",
-      "topics": [
-        "Organic agriculture",
-        "Crop productivity",
-        "Farm economics",
-        "Soil health"
-      ],
-      "practices": [
-        "Biodynamic farming",
-        "Crop rotation",
-        "Organic transition"
-      ],
-      "crops": [
-        "Cotton",
-        "Soybean",
-        "Wheat"
-      ],
-      "soil": "Vertisol",
-      "climate": null,
-      "sources": [
-        "in-program",
-        "in-trial",
-        "in-yields",
-        "syscom-team"
-      ],
-      "region": null
-    },
-    {
-      "id": "syscom-bolivia",
-      "name": "SysCom Bolivia cacao trial",
-      "design": "Long-term field trial",
-      "period": "Established 2008–09",
-      "start_year": 2008,
-      "city": "Alto Beni",
-      "country": "Bolivia",
-      "lat": -15.5,
-      "lng": -67.5,
-      "location_type": "Trial region",
-      "focus": "The Sara Ana experiment follows cacao and companion crops in shaded and full-sun systems under organic and conventional management.",
-      "topics": [
-        "Organic agriculture",
-        "Agroforestry",
-        "Farm economics"
-      ],
-      "practices": [
-        "Agroforestry",
-        "Monoculture"
-      ],
-      "crops": [
-        "Cacao",
-        "Banana"
-      ],
-      "soil": "Lixisols and Luvisols",
-      "climate": null,
-      "sources": [
-        "bo-trial",
-        "bo-site",
-        "syscom-team"
-      ],
-      "region": null
-    },
-    {
-      "id": "organiko",
-      "name": "ORGANIKO school diet trial",
-      "design": "Randomized diet trial",
-      "period": "Study period 2016–17",
-      "start_year": 2016,
-      "city": "Limassol",
-      "country": "Cyprus",
-      "lat": 34.7,
-      "lng": 33.0,
-      "location_type": "Study city",
-      "focus": "Schoolchildren in six schools crossed between organic meals and their usual conventional diet. The study measured urinary exposure biomarkers.",
-      "topics": [
-        "Human health",
-        "Pesticide exposure",
-        "Organic diets"
-      ],
-      "practices": [],
-      "crops": [],
-      "soil": null,
-      "climate": null,
-      "sources": [
-        "cy-design",
-        "cy-outcomes"
-      ],
-      "region": null
+      ]
     },
     {
       "id": "nutrinet",
       "name": "NutriNet-Santé organic diet study",
       "design": "Prospective cohort",
+      "category": "cohort",
       "period": "Analysis window 2014–19",
       "start_year": 2014,
       "city": "Bobigny",
+      "region": "Île-de-France",
       "country": "France",
       "lat": 48.9,
       "lng": 2.4,
@@ -629,124 +959,57 @@
       "practices": [],
       "crops": [],
       "soil": null,
+      "soil_group": null,
       "climate": null,
+      "climate_zone": null,
+      "nutrient_source": "Not applicable (observational adult cohort)",
+      "control_arm": "Lowest consumption quantile of organic food score",
       "sources": [
-        "fr-intake"
-      ],
-      "region": null
+        "fr-intake",
+        "fr-cancer-2018"
+      ]
     },
     {
-      "id": "wicst",
-      "name": "Wisconsin Integrated Cropping Systems Trial (WICST)",
-      "design": "Long-term field trial",
-      "period": "First production season 1990",
-      "start_year": 1990,
-      "city": "Arlington, Wisconsin",
-      "country": "United States",
-      "lat": 43.3,
-      "lng": -89.4,
-      "location_type": "Trial town",
-      "focus": "Grain, forage and pasture systems at Arlington make it possible to compare organic rotations with other approaches to farming in the Upper Midwest.",
+      "id": "organiko",
+      "name": "ORGANIKO school diet trial",
+      "design": "Randomized diet trial",
+      "category": "diet",
+      "period": "Study period 2016–17",
+      "start_year": 2016,
+      "city": "Limassol",
+      "region": "Limassol",
+      "country": "Cyprus",
+      "lat": 34.7,
+      "lng": 33.0,
+      "location_type": "Study city",
+      "focus": "Schoolchildren in six schools crossed between organic meals and their usual conventional diet. The study measured urinary exposure biomarkers.",
       "topics": [
-        "Organic agriculture",
-        "Soil health",
-        "Soil carbon"
+        "Human health",
+        "Pesticide exposure",
+        "Organic diets"
       ],
-      "practices": [
-        "Crop rotation",
-        "Rotational grazing",
-        "Reduced tillage"
-      ],
-      "crops": [
-        "Maize",
-        "Soybean",
-        "Alfalfa"
-      ],
-      "soil": "Mollisols",
-      "climate": null,
-      "sources": [
-        "wi-trial",
-        "wi-jackson",
-        "wi-sanford",
-        "wi-carbon"
-      ],
-      "region": "Wisconsin"
-    },
-    {
-      "id": "beltsville",
-      "name": "Beltsville Farming Systems Project",
-      "design": "Long-term field trial",
-      "period": "Established 1996",
-      "start_year": 1996,
-      "city": "Beltsville, Maryland",
-      "country": "United States",
-      "lat": 39.0,
-      "lng": -76.9,
-      "location_type": "Trial town",
-      "focus": "USDA researchers compare three organic rotations with conventional tillage and no-till grain systems, tracking fertility, crop production and economics.",
-      "topics": [
-        "Organic agriculture",
-        "Soil health",
-        "Farm economics"
-      ],
-      "practices": [
-        "Crop rotation",
-        "No-till",
-        "Manure management"
-      ],
-      "crops": [
-        "Maize",
-        "Soybean",
-        "Wheat"
-      ],
+      "practices": [],
+      "crops": [],
       "soil": null,
+      "soil_group": null,
       "climate": null,
+      "climate_zone": null,
+      "nutrient_source": "Not applicable (human diet crossover)",
+      "control_arm": "Usual conventional school & home diet",
       "sources": [
-        "md-usda",
-        "md-returns"
-      ],
-      "region": "Maryland"
-    },
-    {
-      "id": "upper-marlboro",
-      "name": "Maryland organic squash cover crop study",
-      "design": "Field experiment",
-      "period": "Study period 2013–14",
-      "start_year": 2013,
-      "city": "Upper Marlboro, Maryland",
-      "country": "United States",
-      "lat": 38.8,
-      "lng": -76.7,
-      "location_type": "Trial town",
-      "focus": "The University of Maryland field team studied how winter cover crop mulches shape pest and predator communities in reduced-tillage squash.",
-      "topics": [
-        "Organic agriculture",
-        "Ecological pest management"
-      ],
-      "practices": [
-        "Cover cropping",
-        "Reduced tillage"
-      ],
-      "crops": [
-        "Squash",
-        "Barley",
-        "Crimson clover"
-      ],
-      "soil": null,
-      "climate": null,
-      "sources": [
-        "md-hooks",
-        "md-mulch"
-      ],
-      "region": "Maryland"
+        "cy-design",
+        "cy-outcomes"
+      ]
     },
     {
       "id": "rodale-fst",
       "name": "Rodale Institute Farming Systems Trial",
       "design": "Long-term field trial",
+      "category": "field",
       "period": "Established 1981",
       "start_year": 1981,
       "city": "Kutztown, Pennsylvania",
+      "region": "Pennsylvania",
       "country": "United States",
       "lat": 40.5,
       "lng": -75.8,
@@ -769,55 +1032,228 @@
         "Wheat"
       ],
       "soil": null,
+      "soil_group": null,
       "climate": null,
+      "climate_zone": "Humid continental",
+      "nutrient_source": "Composted cattle manure (manure arm) or legume cover crops (legume arm)",
+      "control_arm": "Conventional synthetic N & herbicide grain (till & no-till)",
       "sources": [
         "pa-fst",
-        "pa-carbon"
-      ],
-      "region": "Pennsylvania"
+        "pa-carbon",
+        "pa-bioscience-2005"
+      ]
     },
     {
-      "id": "cal-core",
-      "name": "CAL-CORE strawberry and vegetable rotations",
-      "design": "Field experiment",
-      "period": "Mother trial began 2011",
-      "start_year": 2011,
-      "city": "Santa Cruz, California",
+      "id": "russell-ranch",
+      "name": "Russell Ranch Century Experiment",
+      "design": "Long-term field trial",
+      "category": "field",
+      "period": "Monitoring began 1993",
+      "start_year": 1993,
+      "city": "Davis, California",
+      "region": "California",
       "country": "United States",
-      "lat": 37.0,
-      "lng": -122.0,
-      "location_type": "Research institution",
-      "focus": "CAL-CORE links replicated experiments with grower trials to test organic strawberry rotations and approaches to soil-borne disease management.",
+      "lat": 38.5,
+      "lng": -121.7,
+      "location_type": "Trial town",
+      "focus": "Long-running cropping systems allow researchers to measure soil carbon down to two metres under different combinations of compost and cover crops.",
       "topics": [
         "Organic agriculture",
         "Soil health",
-        "Crop productivity"
+        "Soil carbon"
+      ],
+      "practices": [
+        "Composting",
+        "Cover cropping",
+        "Crop rotation"
+      ],
+      "crops": [
+        "Maize",
+        "Tomato",
+        "Wheat"
+      ],
+      "soil": null,
+      "soil_group": null,
+      "climate": "Mediterranean",
+      "climate_zone": "Mediterranean",
+      "nutrient_source": "Poultry manure compost + winter legume cover crops",
+      "control_arm": "Conventional maize–tomato & wheat–fallow systems",
+      "sources": [
+        "ranch-trial",
+        "ranch-team",
+        "ranch-carbon"
+      ]
+    },
+    {
+      "id": "syscom-bolivia",
+      "name": "SysCom Bolivia cacao trial",
+      "design": "Long-term field trial",
+      "category": "field",
+      "period": "Established 2008–09",
+      "start_year": 2008,
+      "city": "Alto Beni",
+      "region": "La Paz",
+      "country": "Bolivia",
+      "lat": -15.5,
+      "lng": -67.5,
+      "location_type": "Trial region",
+      "focus": "The Sara Ana experiment follows cacao and companion crops in shaded and full-sun systems under organic and conventional management.",
+      "topics": [
+        "Organic agriculture",
+        "Agroforestry",
+        "Farm economics"
+      ],
+      "practices": [
+        "Agroforestry",
+        "Monoculture"
+      ],
+      "crops": [
+        "Cacao",
+        "Banana"
+      ],
+      "soil": "Lixisols and Luvisols",
+      "soil_group": "Lixisol / Luvisol",
+      "climate": null,
+      "climate_zone": "Tropical humid",
+      "nutrient_source": "Compost & legume shade litter",
+      "control_arm": "Conventional full-sun monoculture & shaded agroforestry",
+      "sources": [
+        "bo-trial",
+        "bo-site",
+        "syscom-team"
+      ]
+    },
+    {
+      "id": "syscom-india",
+      "name": "SysCom India",
+      "design": "Long-term field trial",
+      "category": "field",
+      "period": "Established 2006",
+      "start_year": 2006,
+      "city": "Kasrawad",
+      "region": "Madhya Pradesh",
+      "country": "India",
+      "lat": 22.1,
+      "lng": 75.6,
+      "location_type": "Trial town",
+      "focus": "Researchers compare cotton, soybean and wheat rotations across organic, biodynamic and conventional systems. Measurements began in 2007.",
+      "topics": [
+        "Organic agriculture",
+        "Crop productivity",
+        "Farm economics",
+        "Soil health"
+      ],
+      "practices": [
+        "Biodynamic farming",
+        "Crop rotation",
+        "Organic transition"
+      ],
+      "crops": [
+        "Cotton",
+        "Soybean",
+        "Wheat"
+      ],
+      "soil": "Vertisol",
+      "soil_group": "Vertisol",
+      "climate": null,
+      "climate_zone": "Tropical semi-arid",
+      "nutrient_source": "Compost, farmyard manure & biodynamic preparations",
+      "control_arm": "Conventional synthetic inputs (with/without Bt cotton)",
+      "sources": [
+        "in-program",
+        "in-trial",
+        "in-yields",
+        "syscom-team"
+      ]
+    },
+    {
+      "id": "syscom-kenya",
+      "name": "SysCom Kenya",
+      "design": "Long-term field trial",
+      "category": "field",
+      "period": "Established 2007",
+      "start_year": 2007,
+      "city": "Chuka",
+      "region": "Tharaka-Nithi",
+      "country": "Kenya",
+      "lat": -0.3,
+      "lng": 37.6,
+      "location_type": "One of two trial towns",
+      "focus": "At Chuka and Kandara (near Thika), the trial follows crop yields under organic and conventional management at two input levels.",
+      "topics": [
+        "Organic agriculture",
+        "Crop productivity",
+        "Soil health"
       ],
       "practices": [
         "Crop rotation",
-        "Soil disinfestation"
+        "Input management"
       ],
       "crops": [
-        "Strawberry",
-        "Lettuce",
-        "Broccoli"
+        "Maize",
+        "Beans",
+        "Potato",
+        "Vegetables"
+      ],
+      "soil": "Humic Nitisol at Chuka",
+      "soil_group": "Nitisol",
+      "climate": "Sub-humid highlands",
+      "climate_zone": "Sub-humid highlands",
+      "nutrient_source": "Compost, farmyard manure & rock phosphate (high/low input)",
+      "control_arm": "Conventional synthetic fertilizer & pesticide (high/low input)",
+      "sources": [
+        "ke-contact",
+        "ke-trial",
+        "ke-yields"
+      ]
+    },
+    {
+      "id": "upper-marlboro",
+      "name": "Maryland organic squash cover crop study",
+      "design": "Field experiment",
+      "category": "field",
+      "period": "Study period 2013–14",
+      "start_year": 2013,
+      "city": "Upper Marlboro, Maryland",
+      "region": "Maryland",
+      "country": "United States",
+      "lat": 38.8,
+      "lng": -76.7,
+      "location_type": "Trial town",
+      "focus": "The University of Maryland field team studied how winter cover crop mulches shape pest and predator communities in reduced-tillage squash.",
+      "topics": [
+        "Organic agriculture",
+        "Ecological pest management"
+      ],
+      "practices": [
+        "Cover cropping",
+        "Reduced tillage"
+      ],
+      "crops": [
+        "Squash",
+        "Barley",
+        "Crimson clover"
       ],
       "soil": null,
+      "soil_group": null,
       "climate": null,
+      "climate_zone": "Humid subtropical",
+      "nutrient_source": "Winter cover crop mulches (barley / crimson clover)",
+      "control_arm": "No-cover-crop bare-ground reduced-tillage control",
       "sources": [
-        "ca-network",
-        "ca-lab",
-        "ca-rotation"
-      ],
-      "region": "California"
+        "md-hooks",
+        "md-mulch"
+      ]
     },
     {
       "id": "watsonville",
       "name": "California strawberry fruit and soil quality study",
       "design": "Paired farm study",
+      "category": "cohort",
       "period": "Sampling period 2004–05",
       "start_year": 2004,
       "city": "Watsonville, California",
+      "region": "California",
       "country": "United States",
       "lat": 36.9,
       "lng": -121.8,
@@ -835,211 +1271,107 @@
         "Strawberry"
       ],
       "soil": null,
+      "soil_group": null,
       "climate": null,
+      "climate_zone": "Mediterranean",
+      "nutrient_source": "Commercial organic strawberry fertility programs",
+      "control_arm": "Adjacent paired conventional strawberry fields (same soil & cultivar)",
       "sources": [
         "ca-berries"
-      ],
-      "region": "California"
+      ]
     },
     {
-      "id": "cornell-grain",
-      "name": "Cornell Organic Grain Cropping Systems Experiment",
+      "id": "wicst",
+      "name": "Wisconsin Integrated Cropping Systems Trial (WICST)",
       "design": "Long-term field trial",
-      "period": "Established 2005",
-      "start_year": 2005,
-      "city": "Aurora, New York",
+      "category": "field",
+      "period": "First production season 1990",
+      "start_year": 1990,
+      "city": "Arlington, Wisconsin",
+      "region": "Wisconsin",
       "country": "United States",
-      "lat": 42.7,
-      "lng": -76.7,
+      "lat": 43.3,
+      "lng": -89.4,
       "location_type": "Trial town",
-      "focus": "Four organic grain systems at Musgrave Research Farm vary tillage, nutrient inputs and weed management. This design lets researchers compare choices within organic farming.",
-      "topics": [
-        "Organic agriculture",
-        "Ecological pest management",
-        "Soil health"
-      ],
-      "practices": [
-        "Crop rotation",
-        "Reduced tillage",
-        "Weed management"
-      ],
-      "crops": [
-        "Soybean",
-        "Spelt",
-        "Maize"
-      ],
-      "soil": null,
-      "climate": null,
-      "sources": [
-        "ny-grain",
-        "ny-people",
-        "ny-weeds"
-      ],
-      "region": "New York"
-    },
-    {
-      "id": "cefs",
-      "name": "CEFS Farming Systems Research Unit",
-      "design": "Long-term field trial",
-      "period": "Systems compared since 1999",
-      "start_year": 1999,
-      "city": "Goldsboro, North Carolina",
-      "country": "United States",
-      "lat": 35.4,
-      "lng": -78.0,
-      "location_type": "Trial town",
-      "focus": "At Cherry Research Farm, organic cash crops are part of a replicated comparison spanning conventional grain production, crop–livestock systems and perennial land uses.",
+      "focus": "Grain, forage and pasture systems at Arlington make it possible to compare organic rotations with other approaches to farming in the Upper Midwest.",
       "topics": [
         "Organic agriculture",
         "Soil health",
-        "Nutrient cycling"
+        "Soil carbon"
       ],
       "practices": [
         "Crop rotation",
-        "Integrated livestock",
-        "Cover cropping"
+        "Rotational grazing",
+        "Reduced tillage"
       ],
       "crops": [
         "Maize",
         "Soybean",
-        "Wheat"
+        "Alfalfa"
       ],
-      "soil": null,
+      "soil": "Mollisols",
+      "soil_group": "Mollisol",
       "climate": null,
+      "climate_zone": "Humid continental",
+      "nutrient_source": "Dairy manure & rotational legume/pasture N",
+      "control_arm": "Continuous maize & conventional no-till grain rotations",
       "sources": [
-        "nc-unit",
-        "nc-faculty",
-        "nc-nitrogen"
+        "wi-trial",
+        "wi-jackson",
+        "wi-sanford",
+        "wi-carbon"
+      ]
+    },
+    {
+      "id": "wiesengut",
+      "name": "Wiesengut Long-Term Compost & Biodynamic Trial",
+      "design": "Long-term field trial",
+      "category": "field",
+      "period": "Established 1993",
+      "start_year": 1993,
+      "city": "Hennef (near Bonn)",
+      "region": "North Rhine-Westphalia",
+      "country": "Germany",
+      "lat": 50.79,
+      "lng": 7.28,
+      "location_type": "Trial town",
+      "focus": "University of Bonn's 27-year field trial isolates composted farmyard manure and biodynamic compost preparations within a 6-course organic arable rotation.",
+      "topics": [
+        "Organic agriculture",
+        "Crop productivity",
+        "Soil health"
       ],
-      "region": "North Carolina"
+      "practices": [
+        "Biodynamic farming",
+        "Composting",
+        "Crop rotation",
+        "Manure management"
+      ],
+      "crops": [
+        "Wheat",
+        "Potato",
+        "Oats",
+        "Beans",
+        "Clover-grass"
+      ],
+      "soil": "Loamy Fluvisol (Sieg river valley)",
+      "soil_group": "Fluvisol",
+      "climate": "Temperate oceanic (10.3 °C, 840 mm)",
+      "climate_zone": "Temperate oceanic",
+      "nutrient_source": "Composted cattle farmyard manure (with & without biodynamic preparations)",
+      "control_arm": "Plain composted farmyard manure & unfertilized organic control",
+      "sources": [
+        "de-wiesengut-2024"
+      ]
     }
   ],
   "contributions": [
-    {
-      "researcher_id": "hans-martin-krause",
-      "project_id": "dok",
-      "institution": "Research Institute of Organic Agriculture (FiBL)",
-      "role": "FiBL project leader",
-      "source_id": "dok-register"
-    },
-    {
-      "researcher_id": "paul-maeder",
-      "project_id": "dok",
-      "institution": "Research Institute of Organic Agriculture (FiBL)",
-      "role": "Former FiBL trial leader",
-      "source_id": "dok-handover"
-    },
-    {
-      "researcher_id": "kathleen-delate",
-      "project_id": "neely-kinyon",
-      "institution": "Iowa State University",
-      "role": "Organic cropping systems researcher",
-      "source_id": "iowa-trial"
-    },
-    {
-      "researcher_id": "kate-scow",
-      "project_id": "russell-ranch",
-      "institution": "University of California, Davis",
-      "role": "Senior author, 2019 soil carbon study",
-      "source_id": "ranch-team"
-    },
-    {
-      "researcher_id": "nicole-tautges",
-      "project_id": "russell-ranch",
-      "institution": "University of California, Davis",
-      "role": "Co-first author, 2019 soil carbon study",
-      "source_id": "ranch-team"
-    },
-    {
-      "researcher_id": "edward-karanja",
-      "project_id": "syscom-kenya",
-      "institution": "International Centre of Insect Physiology and Ecology (icipe)",
-      "role": "National trial coordinator",
-      "source_id": "ke-contact"
-    },
-    {
-      "researcher_id": "martha-musyoka",
-      "project_id": "syscom-kenya",
-      "institution": "International Centre of Insect Physiology and Ecology (icipe)",
-      "role": "Co-author, 2024 yield analysis",
-      "source_id": "ke-yields"
-    },
-    {
-      "researcher_id": "ishwar-patidar",
-      "project_id": "syscom-india",
-      "institution": "bioRe Association India",
-      "role": "Research coordinator",
-      "source_id": "syscom-team"
-    },
-    {
-      "researcher_id": "joachim-milz",
-      "project_id": "syscom-bolivia",
-      "institution": "Ecotop Consult",
-      "role": "Project partner and cacao study co-author",
-      "source_id": "syscom-team"
-    },
-    {
-      "researcher_id": "konstantinos-makris",
-      "project_id": "organiko",
-      "institution": "Cyprus University of Technology",
-      "role": "First author, 2019 crossover study",
-      "source_id": "cy-outcomes"
-    },
-    {
-      "researcher_id": "emmanuelle-kesse-guyot",
-      "project_id": "nutrinet",
-      "institution": "Nutritional Epidemiology Research Team (EREN), Université Sorbonne Paris Nord",
-      "role": "First author, 2020 cohort analysis",
-      "source_id": "fr-intake"
-    },
-    {
-      "researcher_id": "julia-baudry",
-      "project_id": "nutrinet",
-      "institution": "Nutritional Epidemiology Research Team (EREN), Université Sorbonne Paris Nord",
-      "role": "Co-author, 2020 cohort analysis",
-      "source_id": "fr-intake"
-    },
-    {
-      "researcher_id": "randall-jackson",
-      "project_id": "wicst",
-      "institution": "University of Wisconsin–Madison",
-      "role": "Professor of agronomy and WICST researcher",
-      "source_id": "wi-jackson"
-    },
-    {
-      "researcher_id": "gregg-sanford",
-      "project_id": "wicst",
-      "institution": "University of Wisconsin–Madison",
-      "role": "Faculty researcher in soil and environmental sciences",
-      "source_id": "wi-sanford"
-    },
     {
       "researcher_id": "michel-cavigelli",
       "project_id": "beltsville",
       "institution": "USDA Agricultural Research Service",
       "role": "Farming Systems Project lead scientist",
       "source_id": "md-usda"
-    },
-    {
-      "researcher_id": "cerruti-hooks",
-      "project_id": "upper-marlboro",
-      "institution": "University of Maryland",
-      "role": "Professor of entomology and study co-author",
-      "source_id": "md-mulch"
-    },
-    {
-      "researcher_id": "saurav-das",
-      "project_id": "rodale-fst",
-      "institution": "Rodale Institute",
-      "role": "Farming Systems Trial director",
-      "source_id": "pa-fst"
-    },
-    {
-      "researcher_id": "andrew-smith",
-      "project_id": "rodale-fst",
-      "institution": "Rodale Institute",
-      "role": "Co-author, 34-year soil carbon assessment",
-      "source_id": "pa-carbon"
     },
     {
       "researcher_id": "carol-shennan",
@@ -1056,11 +1388,18 @@
       "source_id": "ca-network"
     },
     {
-      "researcher_id": "john-reganold",
-      "project_id": "watsonville",
-      "institution": "Washington State University",
-      "role": "First author, fruit and soil quality study",
-      "source_id": "ca-berries"
+      "researcher_id": "alex-woodley",
+      "project_id": "cefs",
+      "institution": "North Carolina State University",
+      "role": "Faculty researcher and unit coordinator listed by CEFS",
+      "source_id": "nc-unit"
+    },
+    {
+      "researcher_id": "chris-reberg-horton",
+      "project_id": "cefs",
+      "institution": "North Carolina State University",
+      "role": "Co-author, soil nitrogen study",
+      "source_id": "nc-nitrogen"
     },
     {
       "researcher_id": "matthew-ryan",
@@ -1077,161 +1416,195 @@
       "source_id": "ny-weeds"
     },
     {
-      "researcher_id": "alex-woodley",
-      "project_id": "cefs",
-      "institution": "North Carolina State University",
-      "role": "Faculty researcher and unit coordinator listed by CEFS",
-      "source_id": "nc-unit"
+      "researcher_id": "hans-martin-krause",
+      "project_id": "dok",
+      "institution": "Research Institute of Organic Agriculture (FiBL)",
+      "role": "FiBL project leader",
+      "source_id": "dok-register"
     },
     {
-      "researcher_id": "chris-reberg-horton",
-      "project_id": "cefs",
-      "institution": "North Carolina State University",
-      "role": "Co-author, soil nitrogen study",
-      "source_id": "nc-nitrogen"
+      "researcher_id": "paul-maeder",
+      "project_id": "dok",
+      "institution": "Research Institute of Organic Agriculture (FiBL)",
+      "role": "Former FiBL trial leader",
+      "source_id": "dok-handover"
+    },
+    {
+      "researcher_id": "jorgen-olesen",
+      "project_id": "foulum",
+      "institution": "Aarhus University",
+      "role": "Trial designer and agroecology lead",
+      "source_id": "dk-foulum-leaching-2011"
+    },
+    {
+      "researcher_id": "margrethe-askegaard",
+      "project_id": "foulum",
+      "institution": "SEGES / Aarhus University",
+      "role": "First author, 12-year nitrate leaching study",
+      "source_id": "dk-foulum-leaching-2011"
+    },
+    {
+      "researcher_id": "martin-entz",
+      "project_id": "glenlea",
+      "institution": "University of Manitoba",
+      "role": "Founder and long-term study lead",
+      "source_id": "ca-mb-glenlea"
+    },
+    {
+      "researcher_id": "michelle-carkner",
+      "project_id": "glenlea",
+      "institution": "University of Manitoba",
+      "role": "Long-term study steward, Natural Systems Agriculture Lab",
+      "source_id": "ca-mb-glenlea"
+    },
+    {
+      "researcher_id": "julia-cooper",
+      "project_id": "nafferton",
+      "institution": "Newcastle University",
+      "role": "NFSC soil researcher and co-author",
+      "source_id": "uk-nfsc-carbon-2023"
+    },
+    {
+      "researcher_id": "caio-zani",
+      "project_id": "nafferton",
+      "institution": "Newcastle University",
+      "role": "First author, 2023 soil carbon stabilisation study",
+      "source_id": "uk-nfsc-carbon-2023"
+    },
+    {
+      "researcher_id": "kathleen-delate",
+      "project_id": "neely-kinyon",
+      "institution": "Iowa State University",
+      "role": "Organic cropping systems researcher",
+      "source_id": "iowa-trial"
+    },
+    {
+      "researcher_id": "emmanuelle-kesse-guyot",
+      "project_id": "nutrinet",
+      "institution": "Nutritional Epidemiology Research Team (EREN), Université Sorbonne Paris Nord",
+      "role": "First author, 2020 cohort analysis",
+      "source_id": "fr-intake"
+    },
+    {
+      "researcher_id": "julia-baudry",
+      "project_id": "nutrinet",
+      "institution": "Nutritional Epidemiology Research Team (EREN), Université Sorbonne Paris Nord",
+      "role": "Co-author, 2020 cohort analysis",
+      "source_id": "fr-intake"
+    },
+    {
+      "researcher_id": "konstantinos-makris",
+      "project_id": "organiko",
+      "institution": "Cyprus University of Technology",
+      "role": "First author, 2019 crossover study",
+      "source_id": "cy-outcomes"
+    },
+    {
+      "researcher_id": "saurav-das",
+      "project_id": "rodale-fst",
+      "institution": "Rodale Institute",
+      "role": "Farming Systems Trial director",
+      "source_id": "pa-fst"
+    },
+    {
+      "researcher_id": "andrew-smith",
+      "project_id": "rodale-fst",
+      "institution": "Rodale Institute",
+      "role": "Co-author, 34-year soil carbon assessment",
+      "source_id": "pa-carbon"
+    },
+    {
+      "researcher_id": "kate-scow",
+      "project_id": "russell-ranch",
+      "institution": "University of California, Davis",
+      "role": "Senior author, 2019 soil carbon study",
+      "source_id": "ranch-team"
+    },
+    {
+      "researcher_id": "nicole-tautges",
+      "project_id": "russell-ranch",
+      "institution": "University of California, Davis",
+      "role": "Co-first author, 2019 soil carbon study",
+      "source_id": "ranch-team"
+    },
+    {
+      "researcher_id": "joachim-milz",
+      "project_id": "syscom-bolivia",
+      "institution": "Ecotop Consult",
+      "role": "Project partner and cacao study co-author",
+      "source_id": "syscom-team"
+    },
+    {
+      "researcher_id": "ishwar-patidar",
+      "project_id": "syscom-india",
+      "institution": "bioRe Association India",
+      "role": "Research coordinator",
+      "source_id": "syscom-team"
+    },
+    {
+      "researcher_id": "edward-karanja",
+      "project_id": "syscom-kenya",
+      "institution": "International Centre of Insect Physiology and Ecology (icipe)",
+      "role": "National trial coordinator",
+      "source_id": "ke-contact"
+    },
+    {
+      "researcher_id": "martha-musyoka",
+      "project_id": "syscom-kenya",
+      "institution": "International Centre of Insect Physiology and Ecology (icipe)",
+      "role": "Co-author, 2024 yield analysis",
+      "source_id": "ke-yields"
+    },
+    {
+      "researcher_id": "cerruti-hooks",
+      "project_id": "upper-marlboro",
+      "institution": "University of Maryland",
+      "role": "Professor of entomology and study co-author",
+      "source_id": "md-mulch"
+    },
+    {
+      "researcher_id": "john-reganold",
+      "project_id": "watsonville",
+      "institution": "Washington State University",
+      "role": "First author, fruit and soil quality study",
+      "source_id": "ca-berries"
+    },
+    {
+      "researcher_id": "randall-jackson",
+      "project_id": "wicst",
+      "institution": "University of Wisconsin–Madison",
+      "role": "Professor of agronomy and WICST researcher",
+      "source_id": "wi-jackson"
+    },
+    {
+      "researcher_id": "gregg-sanford",
+      "project_id": "wicst",
+      "institution": "University of Wisconsin–Madison",
+      "role": "Faculty researcher in soil and environmental sciences",
+      "source_id": "wi-sanford"
+    },
+    {
+      "researcher_id": "lars-dietrich",
+      "project_id": "wiesengut",
+      "institution": "University of Bonn",
+      "role": "First author, 27-year yield analysis",
+      "source_id": "de-wiesengut-2024"
+    },
+    {
+      "researcher_id": "thomas-doering",
+      "project_id": "wiesengut",
+      "institution": "University of Bonn",
+      "role": "Senior author, Wiesengut organic trial",
+      "source_id": "de-wiesengut-2024"
     }
   ],
   "evidence": [
-    {
-      "id": "dok-e1",
-      "project_id": "dok",
-      "source_id": "dok-carbon",
-      "year": 2022,
-      "exposure": "Biodynamic cropping system",
-      "comparator": "Conventional and other organic systems",
-      "outcome": "Soil organic carbon",
-      "finding": "The biodynamic treatment accumulated soil organic carbon over 42 years and had the highest biological soil quality in the trial.",
-      "limitation": "Fertilizer source and other practices varied together. The comparison applies to whole systems at this site.",
-      "measure": null,
-      "estimate": null,
-      "ci95_low": null,
-      "ci95_high": null
-    },
-    {
-      "id": "neely-kinyon-e1",
-      "project_id": "neely-kinyon",
-      "source_id": "iowa-soil",
-      "year": 2009,
-      "exposure": "Organic grain rotations",
-      "comparator": "Conventional maize–soybean rotation",
-      "outcome": "Soil organic carbon",
-      "finding": "Soils sampled in the organic rotations contained more organic carbon than soils in the conventional rotation.",
-      "limitation": "Rotation and soil amendments differed across treatments. Sampling depth and the comparison period matter.",
-      "measure": null,
-      "estimate": null,
-      "ci95_low": null,
-      "ci95_high": null
-    },
-    {
-      "id": "russell-ranch-e1",
-      "project_id": "russell-ranch",
-      "source_id": "ranch-carbon",
-      "year": 2019,
-      "exposure": "Organic maize–tomato with compost and winter cover crops",
-      "comparator": "The same system at baseline",
-      "outcome": "Soil carbon stock to 2 m",
-      "finding": "Soil carbon stock across the sampled profile increased by 12.6% over 19 years in the organic system.",
-      "limitation": "This is a within-system change. A compost-only treatment would be needed to isolate the contribution of compost.",
-      "measure": "Percent change from baseline",
-      "estimate": 12.6,
-      "ci95_low": null,
-      "ci95_high": null
-    },
-    {
-      "id": "syscom-kenya-e1",
-      "project_id": "syscom-kenya",
-      "source_id": "ke-yields",
-      "year": 2024,
-      "exposure": "High-input organic sole-cropped maize at Chuka",
-      "comparator": "High-input conventional sole-cropped maize at Chuka",
-      "outcome": "Marketable maize yield",
-      "finding": "Across the study, average sole-cropped maize yield at Chuka was 12% higher in the high-input organic system.",
-      "limitation": "This contrast is specific to one crop, site and input level. Results varied by crop and season.",
-      "measure": "Percent difference",
-      "estimate": 12,
-      "ci95_low": null,
-      "ci95_high": null
-    },
-    {
-      "id": "syscom-india-e1",
-      "project_id": "syscom-india",
-      "source_id": "in-yields",
-      "year": 2013,
-      "exposure": "Organic cotton during the first rotation cycle",
-      "comparator": "Conventional cotton during the same cycle",
-      "outcome": "Seed cotton yield",
-      "finding": "During 2007–08, organic cotton yields were 29% lower. The systems had similar yields in the next cycle as conventional yields fell.",
-      "limitation": "These observations cover conversion years. They cannot establish the yield gap in a mature organic system.",
-      "measure": "Percent difference",
-      "estimate": -29,
-      "ci95_low": null,
-      "ci95_high": null
-    },
-    {
-      "id": "syscom-bolivia-e1",
-      "project_id": "syscom-bolivia",
-      "source_id": "bo-labour",
-      "year": 2016,
-      "exposure": "Cacao agroforestry",
-      "comparator": "Full-sun cacao monoculture",
-      "outcome": "Return per day of labour",
-      "finding": "Income from companion crops helped agroforestry plots generate roughly twice the return per working day over the early trial years.",
-      "limitation": "This contrast varies shade and crop diversity. It does not isolate organic certification.",
-      "measure": null,
-      "estimate": null,
-      "ci95_low": null,
-      "ci95_high": null
-    },
-    {
-      "id": "organiko-e1",
-      "project_id": "organiko",
-      "source_id": "cy-outcomes",
-      "year": 2019,
-      "exposure": "40-day organic meal period",
-      "comparator": "40-day conventional diet period",
-      "outcome": "Urinary pyrethroid exposure biomarker",
-      "finding": "Children had lower urinary pyrethroid biomarker concentrations during the organic meal period. Outcome data were available for 149 children.",
-      "limitation": "An exposure biomarker is an intermediate outcome. Other aspects of the meals also differed between periods.",
-      "measure": "Geometric mean ratio",
-      "estimate": 0.297,
-      "ci95_low": 0.237,
-      "ci95_high": 0.373
-    },
-    {
-      "id": "nutrinet-e1",
-      "project_id": "nutrinet",
-      "source_id": "fr-intake",
-      "year": 2020,
-      "exposure": "Highest fifth of organic food intake",
-      "comparator": "Lowest fifth of organic food intake",
-      "outcome": "Incident type 2 diabetes",
-      "finding": "Among 33,256 adults, higher reported organic intake was associated with a lower adjusted rate of type 2 diabetes.",
-      "limitation": "Self-reported diets and residual differences between participants limit causal interpretation.",
-      "measure": "Adjusted hazard ratio",
-      "estimate": 0.65,
-      "ci95_low": 0.43,
-      "ci95_high": 0.97
-    },
-    {
-      "id": "wicst-e1",
-      "project_id": "wicst",
-      "source_id": "wi-carbon",
-      "year": 2012,
-      "exposure": "Six grain, forage and pasture systems",
-      "comparator": "Archived baseline soils from the same systems",
-      "outcome": "Change in soil organic carbon",
-      "finding": "Over 20 years, carbon gains near the surface of rotational pasture were offset by losses deeper in the profile.",
-      "limitation": "A shallow sample would give a different picture. The pasture comparison alone does not estimate an organic management effect.",
-      "measure": null,
-      "estimate": null,
-      "ci95_low": null,
-      "ci95_high": null
-    },
     {
       "id": "beltsville-e1",
       "project_id": "beltsville",
       "source_id": "md-returns",
       "year": 2009,
+      "outcome_domain": "Farm economics",
       "exposure": "Organic grain rotations with organic price premiums",
       "comparator": "Conventional rotations at market prices",
       "outcome": "Net return per hectare",
@@ -1239,44 +1612,39 @@
       "limitation": "Enterprise budgets depend on the period, local costs and market access.",
       "measure": null,
       "estimate": null,
+      "unit": null,
       "ci95_low": null,
-      "ci95_high": null
+      "ci95_high": null,
+      "sampling_depth_cm": null,
+      "esm_standardized": null,
+      "transition_status": "Transition + established"
     },
     {
-      "id": "upper-marlboro-e1",
-      "project_id": "upper-marlboro",
-      "source_id": "md-mulch",
-      "year": 2018,
-      "exposure": "Winter cover crop mulches",
-      "comparator": "No-cover-crop control",
-      "outcome": "Herbivore abundance on squash",
-      "finding": "Cover crop plots had fewer herbivores than the control in 2014. The first season showed a different pattern.",
-      "limitation": "Effects varied by year and cover crop species. The counts describe insects on plants at this site.",
-      "measure": null,
-      "estimate": null,
+      "id": "beltsville-e2",
+      "project_id": "beltsville",
+      "source_id": "md-yields-2008",
+      "year": 2008,
+      "outcome_domain": "Crop yield",
+      "exposure": "Organic grain rotations (2-, 3-, and 4–6-year rotations)",
+      "comparator": "Conventional chisel-till and no-till grain rotations",
+      "outcome": "Soybean and maize grain yields (9-year average)",
+      "finding": "Across 9 years, organic soybean yields averaged 19% lower than conventional systems (2.88 vs. 3.57 Mg/ha), while organic maize yields were 24–41% lower depending on rotation length; low N availability (73%) and weed competition (23%) explained most maize losses.",
+      "limitation": "Includes early transition years and severe drought/wet weather anomalies; longer organic rotations substantially narrowed the maize yield gap.",
+      "measure": "Percent difference",
+      "estimate": -19,
+      "unit": "%",
       "ci95_low": null,
-      "ci95_high": null
-    },
-    {
-      "id": "rodale-fst-e1",
-      "project_id": "rodale-fst",
-      "source_id": "pa-carbon",
-      "year": 2025,
-      "exposure": "Manure-based organic rotation",
-      "comparator": "Conventional and legume-based organic rotations",
-      "outcome": "Soil organic carbon by depth",
-      "finding": "After 34 years, the manure-based system had more carbon in the upper two 10 cm layers. The difference did not persist for equivalent soil mass to 30 cm.",
-      "limitation": "Interpretation depends on sampling depth and how soil mass is standardized.",
-      "measure": null,
-      "estimate": null,
-      "ci95_low": null,
-      "ci95_high": null
+      "ci95_high": null,
+      "sampling_depth_cm": null,
+      "esm_standardized": null,
+      "transition_status": "Transition + established"
     },
     {
       "id": "cal-core-e1",
       "project_id": "cal-core",
       "source_id": "ca-rotation",
       "year": 2021,
+      "outcome_domain": "Crop yield",
       "exposure": "Anaerobic soil disinfestation in a four-year rotation",
       "comparator": "Other rotation lengths and soil treatments in the same experiment",
       "outcome": "Strawberry yield",
@@ -1284,44 +1652,19 @@
       "limitation": "Disease pressure and prior crops varied across treatments. The study concerns yield in this rotation.",
       "measure": null,
       "estimate": null,
+      "unit": null,
       "ci95_low": null,
-      "ci95_high": null
-    },
-    {
-      "id": "watsonville-e1",
-      "project_id": "watsonville",
-      "source_id": "ca-berries",
-      "year": 2010,
-      "exposure": "Fruit from commercial organic strawberry fields",
-      "comparator": "Fruit from adjacent conventional fields matched on soil type and cultivar",
-      "outcome": "Fruit ascorbic acid concentration",
-      "finding": "Organic berries had 9.7% more ascorbic acid on average across the sampled fields.",
-      "limitation": "Farms were paired observationally. The researchers measured fruit composition and did not follow human health outcomes.",
-      "measure": "Percent difference",
-      "estimate": 9.7,
-      "ci95_low": null,
-      "ci95_high": null
-    },
-    {
-      "id": "cornell-grain-e1",
-      "project_id": "cornell-grain",
-      "source_id": "ny-weeds",
-      "year": 2019,
-      "exposure": "Reduced-tillage organic grain rotation",
-      "comparator": "Other organic tillage and fertility systems",
-      "outcome": "Soybean yield and weed community",
-      "finding": "Soybean yields in the reduced-tillage system ranked among the highest despite its abundant and diverse weeds.",
-      "limitation": "The systems differed in several practices. Weed diversity alone does not explain soybean yields.",
-      "measure": null,
-      "estimate": null,
-      "ci95_low": null,
-      "ci95_high": null
+      "ci95_high": null,
+      "sampling_depth_cm": null,
+      "esm_standardized": null,
+      "transition_status": "Mature (>=5 yrs)"
     },
     {
       "id": "cefs-e1",
       "project_id": "cefs",
       "source_id": "nc-nitrogen",
       "year": 2018,
+      "outcome_domain": "Nutrient cycling",
       "exposure": "Deeper soil layers across farming systems",
       "comparator": "Surface layers in the same study",
       "outcome": "Potential net nitrogen mineralization",
@@ -1329,8 +1672,2575 @@
       "limitation": "Sample drying affected the assay. These laboratory measurements do not establish nitrogen supply to crops in the field.",
       "measure": null,
       "estimate": null,
+      "unit": null,
       "ci95_low": null,
-      "ci95_high": null
+      "ci95_high": null,
+      "sampling_depth_cm": "0–30 cm",
+      "esm_standardized": false,
+      "transition_status": "Mature (>=5 yrs)"
+    },
+    {
+      "id": "cornell-grain-e1",
+      "project_id": "cornell-grain",
+      "source_id": "ny-weeds",
+      "year": 2019,
+      "outcome_domain": "Crop yield",
+      "exposure": "Reduced-tillage organic grain rotation",
+      "comparator": "Other organic tillage and fertility systems",
+      "outcome": "Soybean yield and weed community",
+      "finding": "Soybean yields in the reduced-tillage system ranked among the highest despite its abundant and diverse weeds.",
+      "limitation": "The systems differed in several practices. Weed diversity alone does not explain soybean yields.",
+      "measure": null,
+      "estimate": null,
+      "unit": null,
+      "ci95_low": null,
+      "ci95_high": null,
+      "sampling_depth_cm": null,
+      "esm_standardized": null,
+      "transition_status": "Mature (>=5 yrs)"
+    },
+    {
+      "id": "dok-e1",
+      "project_id": "dok",
+      "source_id": "dok-carbon",
+      "year": 2022,
+      "outcome_domain": "Soil carbon & quality",
+      "exposure": "Biodynamic cropping system",
+      "comparator": "Conventional and other organic systems",
+      "outcome": "Soil organic carbon",
+      "finding": "The biodynamic treatment accumulated soil organic carbon over 42 years and had the highest biological soil quality in the trial.",
+      "limitation": "Fertilizer source and other practices varied together. The comparison applies to whole systems at this site.",
+      "measure": null,
+      "estimate": null,
+      "unit": null,
+      "ci95_low": null,
+      "ci95_high": null,
+      "sampling_depth_cm": "0–20 cm",
+      "esm_standardized": false,
+      "transition_status": "Mature (>=5 yrs)"
+    },
+    {
+      "id": "dok-e2",
+      "project_id": "dok",
+      "source_id": "dok-science-2002",
+      "year": 2002,
+      "outcome_domain": "Crop yield",
+      "exposure": "Organic & biodynamic cropping systems (21-year mean)",
+      "comparator": "Conventional cropping systems with mineral fertilizers & pesticides",
+      "outcome": "Mean arable crop yield across rotation",
+      "finding": "Over 21 years, organic crop yields averaged 20% lower than conventional systems while fertilizer and energy inputs dropped by 34–53% and pesticide inputs by 97%, alongside richer soil biodiversity.",
+      "limitation": "Yield gaps varied strongly by crop (smaller for winter wheat, larger for potatoes) and reflect Swiss temperate conditions with livestock manure integration.",
+      "measure": "Percent difference",
+      "estimate": -20,
+      "unit": "%",
+      "ci95_low": null,
+      "ci95_high": null,
+      "sampling_depth_cm": "0–20 cm",
+      "esm_standardized": false,
+      "transition_status": "Mature (>=5 yrs)"
+    },
+    {
+      "id": "foulum-e1",
+      "project_id": "foulum",
+      "source_id": "dk-foulum-leaching-2011",
+      "year": 2011,
+      "outcome_domain": "Nutrient cycling",
+      "exposure": "Autumn catch-crop soil cover in organic arable rotations",
+      "comparator": "Autumn stubble cultivation without catch crops",
+      "outcome": "Annual nitrate leaching (ceramic suction cells, 12-year mean)",
+      "finding": "Across 12 years at three Danish sites, autumn field management dominated nitrate losses: catch-crop cover averaged 20 kg N/ha/yr compared with 55 kg N/ha/yr after autumn stubble cultivation, with coarse sands losing far more N than sandy loams.",
+      "limitation": "Leaching depends strongly on winter drainage volume and soil texture; adding grass-clover green manure did not raise leaching when autumn catch crops were maintained.",
+      "measure": null,
+      "estimate": null,
+      "unit": null,
+      "ci95_low": null,
+      "ci95_high": null,
+      "sampling_depth_cm": "0–100 cm (suction cells)",
+      "esm_standardized": null,
+      "transition_status": "Mature (>=5 yrs)"
+    },
+    {
+      "id": "glenlea-e1",
+      "project_id": "glenlea",
+      "source_id": "ca-mb-cjss-2022",
+      "year": 2022,
+      "outcome_domain": "Soil carbon & quality",
+      "exposure": "Long-term organic grain and forage–grain rotations",
+      "comparator": "Conventional arable rotations and restored native grassland",
+      "outcome": "Soil organic carbon and available phosphorus (0–15 cm)",
+      "finding": "Across three decades on heavy clay Chernozem, perennial forage phases and circular nutrient recycling helped sustain soil health, whereas grain-only organic plots without nutrient return experienced phosphorus depletion relative to conventional and prairie benchmarks.",
+      "limitation": "Cross-site NAPESHM synthesis sampled topsoil (0–15 cm); clay-rich Manitoba prairie soils have high baseline organic matter that responds slowly.",
+      "measure": null,
+      "estimate": null,
+      "unit": null,
+      "ci95_low": null,
+      "ci95_high": null,
+      "sampling_depth_cm": "0–15 cm",
+      "esm_standardized": false,
+      "transition_status": "Mature (>=5 yrs)"
+    },
+    {
+      "id": "nafferton-e1",
+      "project_id": "nafferton",
+      "source_id": "uk-nfsc-carbon-2023",
+      "year": 2023,
+      "outcome_domain": "Soil carbon & quality",
+      "exposure": "Diversified organic rotation (3-year grass-clover ley) + compost fertilization",
+      "comparator": "Conventional arable rotation and mineral fertilization",
+      "outcome": "Soil organic carbon stocks & stabilization (topsoil & subsoil)",
+      "finding": "The diversified organic rotation with a 3-year grass-clover ley increased total soil carbon stocks at both topsoil (0–30 cm) and subsoil depths; compost drove stable topsoil gains while the ley-based organic rotation delivered stable subsoil carbon.",
+      "limitation": "Stabilization fractions differed between topsoil and subsoil, underscoring that compost inputs and rotational leys act through distinct mechanisms.",
+      "measure": null,
+      "estimate": null,
+      "unit": null,
+      "ci95_low": null,
+      "ci95_high": null,
+      "sampling_depth_cm": "0–60 cm",
+      "esm_standardized": true,
+      "transition_status": "Mature (>=5 yrs)"
+    },
+    {
+      "id": "neely-kinyon-e1",
+      "project_id": "neely-kinyon",
+      "source_id": "iowa-soil",
+      "year": 2009,
+      "outcome_domain": "Soil carbon & quality",
+      "exposure": "Organic grain rotations",
+      "comparator": "Conventional maize–soybean rotation",
+      "outcome": "Soil organic carbon",
+      "finding": "Soils sampled in the organic rotations contained more organic carbon than soils in the conventional rotation.",
+      "limitation": "Rotation and soil amendments differed across treatments. Sampling depth and the comparison period matter.",
+      "measure": null,
+      "estimate": null,
+      "unit": null,
+      "ci95_low": null,
+      "ci95_high": null,
+      "sampling_depth_cm": "0–15 cm",
+      "esm_standardized": false,
+      "transition_status": "Transition + established"
+    },
+    {
+      "id": "nutrinet-e1",
+      "project_id": "nutrinet",
+      "source_id": "fr-intake",
+      "year": 2020,
+      "outcome_domain": "Human health & biomarkers",
+      "exposure": "Highest fifth of organic food intake",
+      "comparator": "Lowest fifth of organic food intake",
+      "outcome": "Incident type 2 diabetes",
+      "finding": "Among 33,256 adults, higher reported organic intake was associated with a lower adjusted rate of type 2 diabetes.",
+      "limitation": "Self-reported diets and residual differences between participants limit causal interpretation.",
+      "measure": "Adjusted hazard ratio",
+      "estimate": 0.65,
+      "unit": "HR",
+      "ci95_low": 0.43,
+      "ci95_high": 0.97,
+      "sampling_depth_cm": null,
+      "esm_standardized": null,
+      "transition_status": "Not applicable"
+    },
+    {
+      "id": "nutrinet-e2",
+      "project_id": "nutrinet",
+      "source_id": "fr-cancer-2018",
+      "year": 2018,
+      "outcome_domain": "Human health & biomarkers",
+      "exposure": "Highest quartile (Q4) of organic food score",
+      "comparator": "Lowest quartile (Q1) of organic food score",
+      "outcome": "Overall incident cancer risk",
+      "finding": "Among 68,946 French adults followed from 2009 to 2016, higher reported organic food consumption was inversely associated with overall cancer incidence (adjusted HR 0.75; 1,340 cases).",
+      "limitation": "Observational cohort based on self-reported frequency scores; healthier baseline lifestyles and residual confounding cannot be ruled out.",
+      "measure": "Adjusted hazard ratio",
+      "estimate": 0.75,
+      "unit": "HR",
+      "ci95_low": 0.63,
+      "ci95_high": 0.88,
+      "sampling_depth_cm": null,
+      "esm_standardized": null,
+      "transition_status": "Not applicable"
+    },
+    {
+      "id": "organiko-e1",
+      "project_id": "organiko",
+      "source_id": "cy-outcomes",
+      "year": 2019,
+      "outcome_domain": "Human health & biomarkers",
+      "exposure": "40-day organic meal period",
+      "comparator": "40-day conventional diet period",
+      "outcome": "Urinary pyrethroid exposure biomarker",
+      "finding": "Children had lower urinary pyrethroid biomarker concentrations during the organic meal period. Outcome data were available for 149 children.",
+      "limitation": "An exposure biomarker is an intermediate outcome. Other aspects of the meals also differed between periods.",
+      "measure": "Geometric mean ratio",
+      "estimate": 0.297,
+      "unit": "ratio",
+      "ci95_low": 0.237,
+      "ci95_high": 0.373,
+      "sampling_depth_cm": null,
+      "esm_standardized": null,
+      "transition_status": "Not applicable"
+    },
+    {
+      "id": "rodale-fst-e1",
+      "project_id": "rodale-fst",
+      "source_id": "pa-carbon",
+      "year": 2025,
+      "outcome_domain": "Soil carbon & quality",
+      "exposure": "Manure-based organic rotation",
+      "comparator": "Conventional and legume-based organic rotations",
+      "outcome": "Soil organic carbon by depth",
+      "finding": "After 34 years, the manure-based system had more carbon in the upper two 10 cm layers. The difference did not persist for equivalent soil mass to 30 cm.",
+      "limitation": "Interpretation depends on sampling depth and how soil mass is standardized.",
+      "measure": null,
+      "estimate": null,
+      "unit": null,
+      "ci95_low": null,
+      "ci95_high": null,
+      "sampling_depth_cm": "0–30 cm",
+      "esm_standardized": true,
+      "transition_status": "Mature (>=5 yrs)"
+    },
+    {
+      "id": "rodale-fst-e2",
+      "project_id": "rodale-fst",
+      "source_id": "pa-bioscience-2005",
+      "year": 2005,
+      "outcome_domain": "Crop yield",
+      "exposure": "Organic animal-manure and organic legume-based rotations (years 6–22)",
+      "comparator": "Conventional synthetic-input maize–soybean rotation",
+      "outcome": "Maize and soybean yields & fossil energy use",
+      "finding": "After an initial 5-year transition, organic systems achieved comparable maize and soybean yields to conventional plots across 22 years while using ~30% less fossil energy and yielding higher during severe drought years.",
+      "limitation": "System-level comparison differs in rotation length and cover crops; organic weed pressure increased labor requirements.",
+      "measure": null,
+      "estimate": null,
+      "unit": null,
+      "ci95_low": null,
+      "ci95_high": null,
+      "sampling_depth_cm": "0–30 cm",
+      "esm_standardized": false,
+      "transition_status": "Mature (>=5 yrs)"
+    },
+    {
+      "id": "russell-ranch-e1",
+      "project_id": "russell-ranch",
+      "source_id": "ranch-carbon",
+      "year": 2019,
+      "outcome_domain": "Soil carbon & quality",
+      "exposure": "Organic maize–tomato with compost and winter cover crops",
+      "comparator": "The same system at baseline",
+      "outcome": "Soil carbon stock to 2 m",
+      "finding": "Soil carbon stock across the sampled profile increased by 12.6% over 19 years in the organic system.",
+      "limitation": "This is a within-system change. A compost-only treatment would be needed to isolate the contribution of compost.",
+      "measure": "Percent change from baseline",
+      "estimate": 12.6,
+      "unit": "%",
+      "ci95_low": null,
+      "ci95_high": null,
+      "sampling_depth_cm": "0–200 cm",
+      "esm_standardized": true,
+      "transition_status": "Mature (>=5 yrs)"
+    },
+    {
+      "id": "syscom-bolivia-e1",
+      "project_id": "syscom-bolivia",
+      "source_id": "bo-labour",
+      "year": 2016,
+      "outcome_domain": "Farm economics",
+      "exposure": "Cacao agroforestry",
+      "comparator": "Full-sun cacao monoculture",
+      "outcome": "Return per day of labour",
+      "finding": "Income from companion crops helped agroforestry plots generate roughly twice the return per working day over the early trial years.",
+      "limitation": "This contrast varies shade and crop diversity. It does not isolate organic certification.",
+      "measure": null,
+      "estimate": null,
+      "unit": null,
+      "ci95_low": null,
+      "ci95_high": null,
+      "sampling_depth_cm": null,
+      "esm_standardized": null,
+      "transition_status": "Conversion (<5 yrs)"
+    },
+    {
+      "id": "syscom-india-e1",
+      "project_id": "syscom-india",
+      "source_id": "in-yields",
+      "year": 2013,
+      "outcome_domain": "Crop yield",
+      "exposure": "Organic cotton during the first rotation cycle",
+      "comparator": "Conventional cotton during the same cycle",
+      "outcome": "Seed cotton yield",
+      "finding": "During 2007–08, organic cotton yields were 29% lower. The systems had similar yields in the next cycle as conventional yields fell.",
+      "limitation": "These observations cover conversion years. They cannot establish the yield gap in a mature organic system.",
+      "measure": "Percent difference",
+      "estimate": -29,
+      "unit": "%",
+      "ci95_low": null,
+      "ci95_high": null,
+      "sampling_depth_cm": null,
+      "esm_standardized": null,
+      "transition_status": "Conversion (<5 yrs)"
+    },
+    {
+      "id": "syscom-kenya-e1",
+      "project_id": "syscom-kenya",
+      "source_id": "ke-yields",
+      "year": 2024,
+      "outcome_domain": "Crop yield",
+      "exposure": "High-input organic sole-cropped maize at Chuka",
+      "comparator": "High-input conventional sole-cropped maize at Chuka",
+      "outcome": "Marketable maize yield",
+      "finding": "Across the study, average sole-cropped maize yield at Chuka was 12% higher in the high-input organic system.",
+      "limitation": "This contrast is specific to one crop, site and input level. Results varied by crop and season.",
+      "measure": "Percent difference",
+      "estimate": 12,
+      "unit": "%",
+      "ci95_low": null,
+      "ci95_high": null,
+      "sampling_depth_cm": null,
+      "esm_standardized": null,
+      "transition_status": "Mature (>=5 yrs)"
+    },
+    {
+      "id": "upper-marlboro-e1",
+      "project_id": "upper-marlboro",
+      "source_id": "md-mulch",
+      "year": 2018,
+      "outcome_domain": "Pest & weed ecology",
+      "exposure": "Winter cover crop mulches",
+      "comparator": "No-cover-crop control",
+      "outcome": "Herbivore abundance on squash",
+      "finding": "Cover crop plots had fewer herbivores than the control in 2014. The first season showed a different pattern.",
+      "limitation": "Effects varied by year and cover crop species. The counts describe insects on plants at this site.",
+      "measure": null,
+      "estimate": null,
+      "unit": null,
+      "ci95_low": null,
+      "ci95_high": null,
+      "sampling_depth_cm": null,
+      "esm_standardized": null,
+      "transition_status": "Conversion (<5 yrs)"
+    },
+    {
+      "id": "watsonville-e1",
+      "project_id": "watsonville",
+      "source_id": "ca-berries",
+      "year": 2010,
+      "outcome_domain": "Food composition",
+      "exposure": "Fruit from commercial organic strawberry fields",
+      "comparator": "Fruit from adjacent conventional fields matched on soil type and cultivar",
+      "outcome": "Fruit ascorbic acid concentration",
+      "finding": "Organic berries had 9.7% more ascorbic acid on average across the sampled fields.",
+      "limitation": "Farms were paired observationally. The researchers measured fruit composition and did not follow human health outcomes.",
+      "measure": "Percent difference",
+      "estimate": 9.7,
+      "unit": "%",
+      "ci95_low": null,
+      "ci95_high": null,
+      "sampling_depth_cm": "0–15 cm",
+      "esm_standardized": false,
+      "transition_status": "Mature (>=5 yrs)"
+    },
+    {
+      "id": "wicst-e1",
+      "project_id": "wicst",
+      "source_id": "wi-carbon",
+      "year": 2012,
+      "outcome_domain": "Soil carbon & quality",
+      "exposure": "Six grain, forage and pasture systems",
+      "comparator": "Archived baseline soils from the same systems",
+      "outcome": "Change in soil organic carbon",
+      "finding": "Over 20 years, carbon gains near the surface of rotational pasture were offset by losses deeper in the profile.",
+      "limitation": "A shallow sample would give a different picture. The pasture comparison alone does not estimate an organic management effect.",
+      "measure": null,
+      "estimate": null,
+      "unit": null,
+      "ci95_low": null,
+      "ci95_high": null,
+      "sampling_depth_cm": "0–90 cm",
+      "esm_standardized": true,
+      "transition_status": "Mature (>=5 yrs)"
+    },
+    {
+      "id": "wiesengut-e1",
+      "project_id": "wiesengut",
+      "source_id": "de-wiesengut-2024",
+      "year": 2024,
+      "outcome_domain": "Crop yield",
+      "exposure": "Composted farmyard manure with biodynamic compost preparations",
+      "comparator": "Identical composted farmyard manure without preparations & unfertilized control",
+      "outcome": "Arable crop yields and temporal yield stability (27 years)",
+      "finding": "Over 27 years across eight arable crops, composted farmyard manure significantly increased yield and yield stability over unfertilized plots, whereas adding biodynamic compost preparations produced no yield or stability advantage over plain compost.",
+      "limitation": "Tested compost preparations alone (without biodynamic field sprays) on a single fertile alluvial site managed organically since 1986.",
+      "measure": null,
+      "estimate": null,
+      "unit": null,
+      "ci95_low": null,
+      "ci95_high": null,
+      "sampling_depth_cm": null,
+      "esm_standardized": null,
+      "transition_status": "Mature (>=5 yrs)"
+    }
+  ],
+  "publications": [
+    {
+      "id": "rodale-fst-p01",
+      "project_id": "rodale-fst",
+      "catalog_id": 1,
+      "year": 1983,
+      "doc_type": "Journal article",
+      "section": "Journal article (1983-1999)",
+      "title": "The conversion experiment: reducing farming costs",
+      "authors": [
+        "Culik, M.N."
+      ],
+      "researcher_ids": [],
+      "venue": "Journal of Soil and Water Conservation 38(4):333-335",
+      "doi": null,
+      "url": null,
+      "topics": [
+        "Economics",
+        "Organic transition"
+      ],
+      "crops": [],
+      "outcome": "Farm production costs during conversion",
+      "finding": null,
+      "evidence_basis": "Catalog title only",
+      "status": "catalog_only",
+      "evidence_id": null
+    },
+    {
+      "id": "rodale-fst-p02",
+      "project_id": "rodale-fst",
+      "catalog_id": 2,
+      "year": 1987,
+      "doc_type": "Journal article",
+      "section": "Journal article (1983-1999)",
+      "title": "Influence of alternative and conventional agricultural management on soil microbial processes and nitrogen availability",
+      "authors": [
+        "Doran, J.W.",
+        "Fraser, D.G.",
+        "Culik, M.N.",
+        "Liebhardt, W.C."
+      ],
+      "researcher_ids": [],
+      "venue": "American Journal of Alternative Agriculture 2(3):99-106",
+      "doi": "10.1017/S0889189300001739",
+      "url": "https://www.eap.mcgill.ca/MagRack/AJAA/AJAA_10.htm",
+      "topics": [
+        "Soil health",
+        "Nitrogen",
+        "Soil biology"
+      ],
+      "crops": [
+        "Corn",
+        "red clover"
+      ],
+      "outcome": "Soil microbial activity and available nitrogen",
+      "finding": "In year two, surface soils planted to red clover had the highest microbial activity. The authors linked differences mainly to the crop being grown.",
+      "evidence_basis": "Published article",
+      "status": "verified",
+      "evidence_id": null
+    },
+    {
+      "id": "rodale-fst-p03",
+      "project_id": "rodale-fst",
+      "catalog_id": 3,
+      "year": 1989,
+      "doc_type": "Journal article",
+      "section": "Journal article (1983-1999)",
+      "title": "Crop production during conversion from conventional to low-input methods",
+      "authors": [
+        "Liebhardt, W.C.",
+        "Andrews, R.W.",
+        "Culik, M.N.",
+        "Harwood, R.R.",
+        "Janke, R.R.",
+        "Radke, J.K.",
+        "Rieger-Schwartz, S.L."
+      ],
+      "researcher_ids": [],
+      "venue": "Agronomy Journal 81(2):150-159",
+      "doi": "10.2134/agronj1989.00021962008100020003x",
+      "url": "https://doi.org/10.2134/agronj1989.00021962008100020003x",
+      "topics": [
+        "Crop productivity",
+        "Organic transition"
+      ],
+      "crops": [
+        "Corn",
+        "soybean",
+        "small grains",
+        "legume hay"
+      ],
+      "outcome": "Crop yield during conversion to low-input production",
+      "finding": "Weeds and limited nitrogen constrained low-input corn yields in the first four years. Low-input soybean yields matched or exceeded conventional yields in all five years.",
+      "evidence_basis": "Article abstract",
+      "status": "verified",
+      "evidence_id": null
+    },
+    {
+      "id": "rodale-fst-p04",
+      "project_id": "rodale-fst",
+      "catalog_id": 4,
+      "year": 1990,
+      "doc_type": "Journal article",
+      "section": "Journal article (1983-1999)",
+      "title": "Effects of conversion to organic agricultural practices on soil biota",
+      "authors": [
+        "Werner, M.R.",
+        "Dindal, D.L."
+      ],
+      "researcher_ids": [],
+      "venue": "American Journal of Alternative Agriculture 5(1):24-32",
+      "doi": "10.1017/S0889189300003192",
+      "url": "https://doi.org/10.1017/S0889189300003192",
+      "topics": [
+        "Soil health",
+        "Soil biology",
+        "Organic transition"
+      ],
+      "crops": [
+        "Corn"
+      ],
+      "outcome": "Abundance and composition of soil organisms",
+      "finding": "In year five, organic corn plots had the most nematodes. Spring tillage appeared to reduce earthworm populations in all systems.",
+      "evidence_basis": "Article abstract",
+      "status": "verified",
+      "evidence_id": null
+    },
+    {
+      "id": "rodale-fst-p05",
+      "project_id": "rodale-fst",
+      "catalog_id": 5,
+      "year": 1990,
+      "doc_type": "Journal article",
+      "section": "Journal article (1983-1999)",
+      "title": "The profitability of sustainable agriculture on a representative grain farm in the mid-Atlantic region, 1981-89",
+      "authors": [
+        "Hanson, J.C.",
+        "Johnson, D.M.",
+        "Peters, S.E.",
+        "Janke, R.R."
+      ],
+      "researcher_ids": [],
+      "venue": "Northeastern Journal of Agricultural and Resource Economics 19(2):90-98",
+      "doi": "10.22004/ag.econ.29033",
+      "url": "https://ageconsearch.umn.edu/record/29033/files/19020090.pdf#page=9",
+      "topics": [
+        "Economics"
+      ],
+      "crops": [
+        "Grain rotation"
+      ],
+      "outcome": "Whole-farm profit, liquidity, solvency and risk",
+      "finding": "For 1981–89, average annual base-case farm profit was $27,614 with low inputs versus $29,891 conventionally. Cash operating expenses were 26% lower with low inputs. See ID 9 for the risk correction.",
+      "evidence_basis": "Published article",
+      "status": "verified",
+      "evidence_id": null
+    },
+    {
+      "id": "rodale-fst-p06",
+      "project_id": "rodale-fst",
+      "catalog_id": 6,
+      "year": 1993,
+      "doc_type": "Journal article",
+      "section": "Journal article (1983-1999)",
+      "title": "VAM fungus spore populations and colonization of roots of maize and soybean under conventional and low-input sustainable agriculture",
+      "authors": [
+        "Douds, D.D.",
+        "Janke, R.R.",
+        "Peters, S.E."
+      ],
+      "researcher_ids": [],
+      "venue": "Agriculture, Ecosystems & Environment 43:325-335",
+      "doi": null,
+      "url": "https://squ.elsevierpure.com/en/publications/vam-fungus-spore-populations-and-colonization-of-roots-of-maize-a/",
+      "topics": [
+        "Soil health",
+        "Soil biology"
+      ],
+      "crops": [
+        "Corn",
+        "soybean"
+      ],
+      "outcome": "Mycorrhizal spore abundance and root colonization",
+      "finding": "Low-input rotations with cover crops supported larger populations of mycorrhizal fungi than conventional management.",
+      "evidence_basis": "Article abstract",
+      "status": "verified",
+      "evidence_id": null
+    },
+    {
+      "id": "rodale-fst-p07",
+      "project_id": "rodale-fst",
+      "catalog_id": 7,
+      "year": 1994,
+      "doc_type": "Journal article",
+      "section": "Journal article (1983-1999)",
+      "title": "Fate of legume and fertilizer nitrogen-15 in a long-term cropping systems experiment",
+      "authors": [
+        "Harris, G.H.",
+        "Hesterman, O.B.",
+        "Paul, E.A.",
+        "Peters, S.E.",
+        "Janke, R.R."
+      ],
+      "researcher_ids": [],
+      "venue": "Agronomy Journal 86:910-915",
+      "doi": null,
+      "url": "https://www.nrel.colostate.edu/assets/nrel_files/labs/paul-lab/docs/NREL_Paul_Harris_aj_86.pdf",
+      "topics": [
+        "Nitrogen"
+      ],
+      "crops": [
+        "Corn",
+        "spring barley",
+        "red clover (N source)"
+      ],
+      "outcome": "Applied nitrogen recovered in crops and soil; estimated losses",
+      "finding": "Over two years, crops recovered 40% of fertilizer N versus 17% of clover N. Soil retained 17% versus 47%, respectively; estimated total N loss was similar.",
+      "evidence_basis": "Published article",
+      "status": "verified",
+      "evidence_id": null
+    },
+    {
+      "id": "rodale-fst-p08",
+      "project_id": "rodale-fst",
+      "catalog_id": 8,
+      "year": 1994,
+      "doc_type": "Journal article",
+      "section": "Journal article (1983-1999)",
+      "title": "Organic and conventional management effects on biologically active soil organic matter pools",
+      "authors": [
+        "Wander, M.M.",
+        "Traina, S.J.",
+        "Stinner, B.R.",
+        "Peters, S.E."
+      ],
+      "researcher_ids": [],
+      "venue": "Soil Science Society of America Journal 58:1130-1139",
+      "doi": "10.2136/sssaj1994.03615995005800040018x",
+      "url": "https://doi.org/10.2136/sssaj1994.03615995005800040018x",
+      "topics": [
+        "Soil health",
+        "Soil organic matter"
+      ],
+      "crops": [],
+      "outcome": "Soil respiration, nitrogen supply and active organic matter pools",
+      "finding": "Over ten years, conventional soil did not gain organic matter and had the lowest nitrogen supply and respiration of the three systems.",
+      "evidence_basis": "Article abstract",
+      "status": "verified",
+      "evidence_id": null
+    },
+    {
+      "id": "rodale-fst-p09",
+      "project_id": "rodale-fst",
+      "catalog_id": 9,
+      "year": 1995,
+      "doc_type": "Journal article",
+      "section": "Journal article (1983-1999)",
+      "title": "The profitability of sustainable agriculture on a representative grain farm in the mid-Atlantic region, 1981-89: Comment",
+      "authors": [
+        "Roberts, W.S.",
+        "Swinton, S.M."
+      ],
+      "researcher_ids": [],
+      "venue": "Agricultural and Resource Economics Review 24(1)",
+      "doi": "10.1017/S1068280500003695",
+      "url": "https://doi.org/10.1017/S1068280500003695",
+      "topics": [
+        "Economics"
+      ],
+      "crops": [
+        "Grain rotation"
+      ],
+      "outcome": "Farm profit and risk under alternative subsidy scenarios (reanalysis)",
+      "finding": "Correcting the original risk calculation reversed its ranking: higher income under the conventional government-program scenario could offset its higher variability.",
+      "evidence_basis": "Published comment",
+      "status": "verified",
+      "evidence_id": null
+    },
+    {
+      "id": "rodale-fst-p10",
+      "project_id": "rodale-fst",
+      "catalog_id": 10,
+      "year": 1995,
+      "doc_type": "Journal article",
+      "section": "Journal article (1983-1999)",
+      "title": "The functional significance of the microbial biomass in organic and conventionally managed soils",
+      "authors": [
+        "Wander, M.M.",
+        "Hedrick, D.S.",
+        "Kaufman, D.D.",
+        "Traina, S.J.",
+        "Stinner, B.R.",
+        "Kehrmeyer, S.R.",
+        "White, D.C."
+      ],
+      "researcher_ids": [],
+      "venue": "Plant and Soil 170:87-97",
+      "doi": "10.1007/BF02183057",
+      "url": "https://doi.org/10.1007/BF02183057",
+      "topics": [
+        "Soil health",
+        "Soil biology"
+      ],
+      "crops": [],
+      "outcome": "Microbial biomass, community composition and respiration",
+      "finding": "Fatty-acid profiles alone did not detect a significant system difference. Other indicators suggested the cover-cropped soil had the largest microbial population and the manured soil the most active.",
+      "evidence_basis": "Article abstract",
+      "status": "verified",
+      "evidence_id": null
+    },
+    {
+      "id": "rodale-fst-p11",
+      "project_id": "rodale-fst",
+      "catalog_id": 11,
+      "year": 1996,
+      "doc_type": "Journal article",
+      "section": "Journal article (1983-1999)",
+      "title": "Organic matter fractions from organically and conventionally managed soils: I. Carbon and nitrogen distribution",
+      "authors": [
+        "Wander, M.M.",
+        "Traina, S.J."
+      ],
+      "researcher_ids": [],
+      "venue": "Soil Science Society of America Journal 60(4):1081-1087",
+      "doi": "10.2136/sssaj1996.03615995006000040017x",
+      "url": "https://doi.org/10.2136/sssaj1996.03615995006000040017x",
+      "topics": [
+        "Soil health",
+        "Nitrogen",
+        "Carbon cycling",
+        "Soil organic matter"
+      ],
+      "crops": [],
+      "outcome": "Carbon and nitrogen distribution among soil organic matter fractions",
+      "finding": "The cover-cropped organic soil held a larger share of its carbon and nitrogen in light organic matter than either comparison soil.",
+      "evidence_basis": "Article abstract",
+      "status": "verified",
+      "evidence_id": null
+    },
+    {
+      "id": "rodale-fst-p12",
+      "project_id": "rodale-fst",
+      "catalog_id": 12,
+      "year": 1996,
+      "doc_type": "Journal article",
+      "section": "Journal article (1983-1999)",
+      "title": "Organic matter fractions from organically and conventionally managed soils: II. Characterization of composition",
+      "authors": [
+        "Wander, M.M.",
+        "Traina, S.J."
+      ],
+      "researcher_ids": [],
+      "venue": "Soil Science Society of America Journal 60(4):1087-1094",
+      "doi": null,
+      "url": "https://experts.illinois.edu/en/publications/organic-matter-fractions-from-organically-and-conventionally-mana/",
+      "topics": [
+        "Soil health",
+        "Soil organic matter"
+      ],
+      "crops": [],
+      "outcome": "Chemical composition of soil organic matter fractions",
+      "finding": "Spectroscopy indicated that humic acid in manure-amended soil was more reactive than in soils receiving crop residues.",
+      "evidence_basis": "Article abstract",
+      "status": "verified",
+      "evidence_id": null
+    },
+    {
+      "id": "rodale-fst-p13",
+      "project_id": "rodale-fst",
+      "catalog_id": 13,
+      "year": 1996,
+      "doc_type": "Journal article",
+      "section": "Journal article (1983-1999)",
+      "title": "Acetate fate in organic and conventionally managed soils",
+      "authors": [
+        "Wander, M.M.",
+        "Dudley, R.B.",
+        "Traina, S.J.",
+        "Kaufman, D.D.",
+        "Stinner, B.R.",
+        "Sims, G.K."
+      ],
+      "researcher_ids": [],
+      "venue": "Soil Science Society of America Journal 60:1110-1116",
+      "doi": null,
+      "url": "https://experts.illinois.edu/en/publications/acetate-fate-in-organic-and-conventionally-managed-soils/",
+      "topics": [
+        "Carbon cycling"
+      ],
+      "crops": [],
+      "outcome": "Fate of acetate carbon: soil retention versus respiration",
+      "finding": "In laboratory incubations, organic soils incorporated more labeled acetate carbon; conventional soil mineralized more of it. Field behavior was not tested.",
+      "evidence_basis": "Article abstract",
+      "status": "verified",
+      "evidence_id": null
+    },
+    {
+      "id": "rodale-fst-p14",
+      "project_id": "rodale-fst",
+      "catalog_id": 14,
+      "year": 1996,
+      "doc_type": "Journal article",
+      "section": "Journal article (1983-1999)",
+      "title": "Design, construction, and installation of an intact soil core lysimeter",
+      "authors": [
+        "Moyer, J.W.",
+        "Saporito, L.S.",
+        "Janke, R.R."
+      ],
+      "researcher_ids": [],
+      "venue": "Agronomy Journal 88(2):253-256",
+      "doi": "10.2134/agronj1996.00021962008800020023x",
+      "url": "https://doi.org/10.2134/agronj1996.00021962008800020023x",
+      "topics": [
+        "Water",
+        "Research methods"
+      ],
+      "crops": [],
+      "outcome": "Leachate collection and soil disturbance during lysimeter installation",
+      "finding": "The authors developed an intact-core sampler for field drainage water, designed to minimize soil disturbance. This is a method, not a comparison of farming systems.",
+      "evidence_basis": "Methods article",
+      "status": "verified",
+      "evidence_id": null
+    },
+    {
+      "id": "rodale-fst-p15",
+      "project_id": "rodale-fst",
+      "catalog_id": 15,
+      "year": 1997,
+      "doc_type": "Journal article",
+      "section": "Journal article (1983-1999)",
+      "title": "Microbial diversity in the rhizosphere of corn grown under conventional and low-input systems",
+      "authors": [
+        "Buyer, J.S.",
+        "Kaufman, D.D."
+      ],
+      "researcher_ids": [],
+      "venue": "Applied Soil Ecology 5(1):21-27",
+      "doi": "10.1016/S0929-1393(96)00127-8",
+      "url": "https://doi.org/10.1016/S0929-1393(96)00127-8",
+      "topics": [
+        "Soil health",
+        "Soil biology"
+      ],
+      "crops": [
+        "Corn"
+      ],
+      "outcome": "Diversity of culturable bacteria and fungi around roots",
+      "finding": "Sampling month explained more variation in culturable root-zone bacteria and fungi than cropping system did.",
+      "evidence_basis": "Article abstract",
+      "status": "verified",
+      "evidence_id": null
+    },
+    {
+      "id": "rodale-fst-p16",
+      "project_id": "rodale-fst",
+      "catalog_id": 16,
+      "year": 1997,
+      "doc_type": "Journal article",
+      "section": "Journal article (1983-1999)",
+      "title": "Comparison of substrate utilization assay and fatty acid analysis of soil microbial communities",
+      "authors": [
+        "Buyer, J.S.",
+        "Drinkwater, L.E."
+      ],
+      "researcher_ids": [
+        "laurie-drinkwater"
+      ],
+      "venue": "Journal of Microbiological Methods 30:3-11",
+      "doi": "10.1016/S0167-7012(97)00038-9",
+      "url": "https://doi.org/10.1016/S0167-7012(97)00038-9",
+      "topics": [
+        "Soil health",
+        "Soil biology",
+        "Research methods"
+      ],
+      "crops": [
+        "Corn",
+        "hairy vetch",
+        "rye (residues)"
+      ],
+      "outcome": "Ability of two assays to distinguish soil microbial communities",
+      "finding": "Sampling time had a larger effect than treatment. Management history distinguished microbial communities more strongly than the type of crop residue.",
+      "evidence_basis": "Article abstract",
+      "status": "verified",
+      "evidence_id": null
+    },
+    {
+      "id": "rodale-fst-p17",
+      "project_id": "rodale-fst",
+      "catalog_id": 17,
+      "year": 1997,
+      "doc_type": "Journal article",
+      "section": "Journal article (1983-1999)",
+      "title": "Organic versus conventional grain production in the mid-Atlantic: an economic and farming system overview",
+      "authors": [
+        "Hanson, J.C.",
+        "Lichtenberg, E.",
+        "Peters, S.E."
+      ],
+      "researcher_ids": [],
+      "venue": "American Journal of Alternative Agriculture 12(1):2-9",
+      "doi": "10.1017/S0889189300007104",
+      "url": "https://doi.org/10.1017/S0889189300007104",
+      "topics": [
+        "Economics",
+        "Farming systems overview"
+      ],
+      "crops": [
+        "Corn",
+        "soybean"
+      ],
+      "outcome": "Crop yield, labor requirements and net returns by rotation",
+      "finding": "After the early transition, organic rotations produced comparable corn and soybean yields but required more family labor and management and grew high-value crops less often.",
+      "evidence_basis": "Article abstract",
+      "status": "verified",
+      "evidence_id": null
+    },
+    {
+      "id": "rodale-fst-p18",
+      "project_id": "rodale-fst",
+      "catalog_id": 18,
+      "year": 1997,
+      "doc_type": "Journal article",
+      "section": "Journal article (1983-1999)",
+      "title": "Growth of corn roots under low-input and conventional farming systems",
+      "authors": [
+        "Pallant, E.",
+        "Lansky, D.",
+        "Rio, J.",
+        "Jacobs, L.",
+        "Schuler, G.",
+        "Whimpenny, W."
+      ],
+      "researcher_ids": [],
+      "venue": "American Journal of Alternative Agriculture 12(4):173-177",
+      "doi": null,
+      "url": "https://www.cambridge.org/core/journals/american-journal-of-alternative-agriculture/article/abs/growth-of-corn-roots-under-lowinput-and-conventional-farming-systems/06F8583952B613C44A30049DC62C52B6",
+      "topics": [
+        "Crop productivity"
+      ],
+      "crops": [
+        "Corn"
+      ],
+      "outcome": "Root length per unit volume of soil",
+      "finding": "At all four sampling dates in 1989–90, corn roots were denser in low-input plots than in conventional plots.",
+      "evidence_basis": "Article abstract",
+      "status": "verified",
+      "evidence_id": null
+    },
+    {
+      "id": "rodale-fst-p19",
+      "project_id": "rodale-fst",
+      "catalog_id": 19,
+      "year": 1998,
+      "doc_type": "Journal article",
+      "section": "Journal article (1983-1999)",
+      "title": "Legume-based cropping systems have reduced carbon and nitrogen losses",
+      "authors": [
+        "Drinkwater, L.E.",
+        "Wagoner, P.",
+        "Sarrantonio, M."
+      ],
+      "researcher_ids": [
+        "laurie-drinkwater"
+      ],
+      "venue": "Nature 396:262-265",
+      "doi": "10.1038/24376",
+      "url": "https://doi.org/10.1038/24376",
+      "topics": [
+        "Nitrogen",
+        "Carbon cycling"
+      ],
+      "crops": [
+        "Corn",
+        "soybean"
+      ],
+      "outcome": "Net carbon and nitrogen balances; soil retention",
+      "finding": "Across 15 years, differences in crop production and nitrogen inputs did not fully explain soil carbon and nitrogen changes. The authors linked greater retention to residue quality and rotation diversity.",
+      "evidence_basis": "Article abstract",
+      "status": "verified",
+      "evidence_id": null
+    },
+    {
+      "id": "rodale-fst-p20",
+      "project_id": "rodale-fst",
+      "catalog_id": 20,
+      "year": 1999,
+      "doc_type": "Journal article",
+      "section": "Journal article (1983-1999)",
+      "title": "Sources of productivity growth during the transition to alternative cropping systems",
+      "authors": [
+        "Jaenicke, E.C.",
+        "Drinkwater, L.E."
+      ],
+      "researcher_ids": [
+        "laurie-drinkwater"
+      ],
+      "venue": "Agricultural and Resource Economics Review 28(2):169-181",
+      "doi": "10.22004/ag.econ.31284",
+      "url": "https://doi.org/10.22004/ag.econ.31284",
+      "topics": [
+        "Crop productivity",
+        "Organic transition"
+      ],
+      "crops": [],
+      "outcome": "Sources of productivity growth during conversion",
+      "finding": "The productivity analysis identified farmer learning and changes in soil quality as distinct contributors during transition. Ignoring soil quality can confound the two.",
+      "evidence_basis": "Published article",
+      "status": "verified",
+      "evidence_id": null
+    },
+    {
+      "id": "rodale-fst-p21",
+      "project_id": "rodale-fst",
+      "catalog_id": 21,
+      "year": 2001,
+      "doc_type": "Journal article",
+      "section": "Journal article (2000-2010)",
+      "title": "Diversity of communities of arbuscular mycorrhizal (AM) fungi present in conventional versus low-input agricultural sites in eastern Pennsylvania, USA",
+      "authors": [
+        "Franke-Snyder, M.",
+        "Douds, D.D.",
+        "Galvez, L.",
+        "Phillips, J.G.",
+        "Wagoner, P.",
+        "Drinkwater, L.E.",
+        "Morton, J.B."
+      ],
+      "researcher_ids": [
+        "laurie-drinkwater"
+      ],
+      "venue": "Applied Soil Ecology 16:35-48",
+      "doi": "10.1016/S0929-1393(00)00100-1",
+      "url": "https://doi.org/10.1016/S0929-1393(00)00100-1",
+      "topics": [
+        "Soil health",
+        "Soil biology"
+      ],
+      "crops": [
+        "Corn",
+        "soybean"
+      ],
+      "outcome": "Mycorrhizal fungal species composition and diversity",
+      "finding": "Fungal communities were similar across management and host combinations, but spore volume was more evenly distributed among species in conventional corn.",
+      "evidence_basis": "Published article",
+      "status": "verified",
+      "evidence_id": null
+    },
+    {
+      "id": "rodale-fst-p22",
+      "project_id": "rodale-fst",
+      "catalog_id": 22,
+      "year": 2003,
+      "doc_type": "Journal article",
+      "section": "Journal article (2000-2010)",
+      "title": "The performance of organic and conventional cropping systems in an extreme climate year",
+      "authors": [
+        "Lotter, D.W.",
+        "Seidel, R.",
+        "Liebhardt, W.C."
+      ],
+      "researcher_ids": [],
+      "venue": "American Journal of Alternative Agriculture 18(3):146-154",
+      "doi": "10.1079/AJAA200345",
+      "url": "https://doi.org/10.1079/AJAA200345",
+      "topics": [
+        "Crop productivity",
+        "Climate & emissions"
+      ],
+      "crops": [
+        "Corn",
+        "soybean"
+      ],
+      "outcome": "Grain yield, soil water retention and water capture in extreme weather",
+      "finding": "In the 1999 drought, manure-based organic corn yielded 37% more than conventional corn, but legume-based organic corn yielded 62% less; weed competition limited the latter.",
+      "evidence_basis": "Article abstract",
+      "status": "verified",
+      "evidence_id": null
+    },
+    {
+      "id": "rodale-fst-p23",
+      "project_id": "rodale-fst",
+      "catalog_id": 23,
+      "year": 2005,
+      "doc_type": "Journal article",
+      "section": "Journal article (2000-2010)",
+      "title": "Environmental, energetic, and economic comparisons of organic and conventional farming systems",
+      "authors": [
+        "Pimentel, D.",
+        "Hepperly, P.R.",
+        "Hanson, J.C.",
+        "Douds, D.D.",
+        "Seidel, R."
+      ],
+      "researcher_ids": [],
+      "venue": "BioScience 55(7):573-582",
+      "doi": "10.1641/0006-3568(2005)055[0573:EEAECO]2.0.CO;2",
+      "url": "https://academic.oup.com/bioscience/article-abstract/55/7/573/306755",
+      "topics": [
+        "Economics",
+        "Energy use",
+        "Environmental impacts"
+      ],
+      "crops": [
+        "Corn",
+        "soybean"
+      ],
+      "outcome": "Crop yield, energy inputs and financial returns",
+      "finding": "Organic systems produced similar yields with lower fossil-energy inputs. They also retained more soil moisture, which mattered during drought.",
+      "evidence_basis": "Article abstract",
+      "status": "verified",
+      "evidence_id": "rodale-fst-e2"
+    },
+    {
+      "id": "rodale-fst-p24",
+      "project_id": "rodale-fst",
+      "catalog_id": 24,
+      "year": 2009,
+      "doc_type": "Journal article",
+      "section": "Journal article (2000-2010)",
+      "title": "Abiotic nitrate retention in agroecosystems and a forest soil",
+      "authors": [
+        "Fricks, B.",
+        "Kaye, J.",
+        "Seidel, R."
+      ],
+      "researcher_ids": [],
+      "venue": "Soil Science Society of America Journal 73(4)",
+      "doi": "10.2136/sssaj2008.0199",
+      "url": "https://doi.org/10.2136/sssaj2008.0199",
+      "topics": [
+        "Nitrogen"
+      ],
+      "crops": [],
+      "outcome": "Abiotic nitrate retention in agricultural and forest soils",
+      "finding": "Irradiated soils retained more tracer nitrogen than live soils after 1 and 21 days. The authors cautioned that irradiation can inflate apparent abiotic retention; these are not field rates.",
+      "evidence_basis": "Article abstract",
+      "status": "verified",
+      "evidence_id": null
+    },
+    {
+      "id": "rodale-fst-p25",
+      "project_id": "rodale-fst",
+      "catalog_id": 25,
+      "year": 2009,
+      "doc_type": "Journal article",
+      "section": "Journal article (2000-2010)",
+      "title": "Weed-crop competition relationships differ between organic and conventional cropping systems",
+      "authors": [
+        "Ryan, M.R.",
+        "Smith, R.G.",
+        "Mortensen, D.A.",
+        "Teasdale, J.R.",
+        "Curran, W.S.",
+        "Seidel, R.",
+        "Shumway, D.L."
+      ],
+      "researcher_ids": [
+        "matthew-ryan"
+      ],
+      "venue": "Weed Research 49(6):572-580",
+      "doi": "10.1111/j.1365-3180.2009.00736.x",
+      "url": "https://doi.org/10.1111/j.1365-3180.2009.00736.x",
+      "topics": [
+        "Weeds"
+      ],
+      "crops": [
+        "Corn",
+        "soybean"
+      ],
+      "outcome": "Weed biomass and crop yield",
+      "finding": "Mean corn yields did not differ across systems although weed biomass in organic corn was over six times greater. Soybean yields were slightly lower in the organic legume rotation.",
+      "evidence_basis": "Article abstract",
+      "status": "verified",
+      "evidence_id": null
+    },
+    {
+      "id": "rodale-fst-p26",
+      "project_id": "rodale-fst",
+      "catalog_id": 26,
+      "year": 2010,
+      "doc_type": "Journal article",
+      "section": "Journal article (2000-2010)",
+      "title": "Elucidating the apparent maize tolerance to weed competition in long-term organically managed systems",
+      "authors": [
+        "Ryan, M.R.",
+        "Mortensen, D.A.",
+        "Bastiaans, L.",
+        "Teasdale, J.R.",
+        "Mirsky, S.B.",
+        "Curran, W.S.",
+        "Seidel, R.",
+        "Wilson, D.O.",
+        "Hepperly, P.R."
+      ],
+      "researcher_ids": [
+        "matthew-ryan"
+      ],
+      "venue": "Weed Research 50(1):25-36",
+      "doi": null,
+      "url": "https://www.ars.usda.gov/research/publications/publication/?seqNo115=230036",
+      "topics": [
+        "Weeds"
+      ],
+      "crops": [
+        "Corn"
+      ],
+      "outcome": "Maize yield response to competition from weeds",
+      "finding": "Under standard management, organic and conventional corn yields were comparable despite four to seven times as much weed biomass in organic corn. Weed-free plots revealed greater yield potential in the organic systems.",
+      "evidence_basis": "Article abstract",
+      "status": "verified",
+      "evidence_id": null
+    },
+    {
+      "id": "rodale-fst-p27",
+      "project_id": "rodale-fst",
+      "catalog_id": 27,
+      "year": 2010,
+      "doc_type": "Journal article",
+      "section": "Journal article (2000-2010)",
+      "title": "Management filters and species traits: weed community assembly in long-term organic and conventional systems",
+      "authors": [
+        "Ryan, M.R.",
+        "Smith, R.G.",
+        "Mirsky, S.B.",
+        "Mortensen, D.A.",
+        "Seidel, R."
+      ],
+      "researcher_ids": [
+        "matthew-ryan"
+      ],
+      "venue": "Weed Science 58(3):265-277",
+      "doi": "10.1614/WS-D-09-00054.1",
+      "url": "https://doi.org/10.1614/WS-D-09-00054.1",
+      "topics": [
+        "Weeds"
+      ],
+      "crops": [],
+      "outcome": "Weed species composition and traits",
+      "finding": "In the final year, the germinable seed bank in organic plots was over 40% denser and contained over 15% more weed species than in conventional plots.",
+      "evidence_basis": "Article abstract",
+      "status": "verified",
+      "evidence_id": null
+    },
+    {
+      "id": "rodale-fst-p28",
+      "project_id": "rodale-fst",
+      "catalog_id": 28,
+      "year": 2010,
+      "doc_type": "Journal article",
+      "section": "Journal article (2000-2010)",
+      "title": "Application of the DNDC model to the Rodale Institute Farming Systems Trial: challenges for the validation of drainage and nitrate leaching in agroecosystem models",
+      "authors": [
+        "Tonitto, C.",
+        "Li, C.",
+        "Seidel, R.",
+        "Drinkwater, L.E."
+      ],
+      "researcher_ids": [
+        "laurie-drinkwater"
+      ],
+      "venue": "Nutrient Cycling in Agroecosystems 87:483-494",
+      "doi": "10.1007/s10705-010-9354-8",
+      "url": "https://doi.org/10.1007/s10705-010-9354-8",
+      "topics": [
+        "Nitrogen",
+        "Water",
+        "Research methods"
+      ],
+      "crops": [
+        "Grain rotation"
+      ],
+      "outcome": "Agreement between modeled and measured drainage and nitrate leaching",
+      "finding": "Annual observations and simulations were correlated for drainage (r = 0.74) and nitrate leaching (r = 0.86), but nitrate modeling efficiency was negative (−0.05).",
+      "evidence_basis": "Model validation",
+      "status": "verified",
+      "evidence_id": null
+    },
+    {
+      "id": "rodale-fst-p29",
+      "project_id": "rodale-fst",
+      "catalog_id": 29,
+      "year": 2011,
+      "doc_type": "Journal article",
+      "section": "Journal article (2011-present)",
+      "title": "Weed seed persistence and microbial abundance in long-term organic and conventional cropping systems",
+      "authors": [
+        "Ullrich, S.D.",
+        "Buyer, J.S.",
+        "Cavigelli, M.A.",
+        "Seidel, R.",
+        "Teasdale, J.R."
+      ],
+      "researcher_ids": [
+        "michel-cavigelli"
+      ],
+      "venue": "Weed Science 59(2):202-209",
+      "doi": "10.1614/WS-D-10-00142.1",
+      "url": "https://doi.org/10.1614/WS-D-10-00142.1",
+      "topics": [
+        "Soil health",
+        "Soil biology",
+        "Weeds"
+      ],
+      "crops": [
+        "Weed seeds: smooth pigweed",
+        "common lambsquarters"
+      ],
+      "outcome": "Weed seed persistence and soil microbial abundance",
+      "finding": "Organic management shortened pigweed seed half-life in two of four experiments. Lambsquarters seed persistence increased in some experiments and decreased in another.",
+      "evidence_basis": "Article abstract",
+      "status": "verified",
+      "evidence_id": null
+    },
+    {
+      "id": "rodale-fst-p30",
+      "project_id": "rodale-fst",
+      "catalog_id": 30,
+      "year": 2017,
+      "doc_type": "Journal article",
+      "section": "Journal article (2011-present)",
+      "title": "Studies on long-term performance of organic and conventional cropping systems in Pennsylvania",
+      "authors": [
+        "Seidel, R.",
+        "Moyer, J.W.",
+        "Nichols, K.",
+        "Bhosekar, V."
+      ],
+      "researcher_ids": [],
+      "venue": "Organic Agriculture 7:53-61",
+      "doi": "10.1007/s13165-015-0145-z",
+      "url": "https://doi.org/10.1007/s13165-015-0145-z",
+      "topics": [
+        "Farming systems overview"
+      ],
+      "crops": [
+        "Corn",
+        "soybean",
+        "small grains"
+      ],
+      "outcome": "Crop yields, soil quality, energy use, emissions and profitability",
+      "finding": "Across the trial, organic yields were comparable to conventional yields overall; the authors reported lower energy use and higher profitability for the organic systems.",
+      "evidence_basis": "Published article",
+      "status": "verified",
+      "evidence_id": null
+    },
+    {
+      "id": "rodale-fst-p31",
+      "project_id": "rodale-fst",
+      "catalog_id": 31,
+      "year": 2020,
+      "doc_type": "Journal article",
+      "section": "Journal article (2011-present)",
+      "title": "Impacts of organic and conventional management on the nutritional level of vegetables",
+      "authors": [
+        "Mukherjee, A.",
+        "Omondi, E.C.",
+        "Hepperly, P.R.",
+        "Seidel, R.",
+        "Heller, W.P."
+      ],
+      "researcher_ids": [],
+      "venue": "Sustainability 12(21):8965",
+      "doi": "10.3390/su12218965",
+      "url": "https://doi.org/10.3390/su12218965",
+      "topics": [
+        "Crop quality & nutrition"
+      ],
+      "crops": [
+        "Carrot",
+        "green pepper",
+        "tomato"
+      ],
+      "outcome": "Vegetable nutrient concentrations",
+      "finding": "Across two seasons, most mineral differences were inconsistent or not statistically significant. Carrot vitamin C did not differ significantly by farming system in either year.",
+      "evidence_basis": "Published article",
+      "status": "verified",
+      "evidence_id": null
+    },
+    {
+      "id": "rodale-fst-p32",
+      "project_id": "rodale-fst",
+      "catalog_id": 32,
+      "year": 2021,
+      "doc_type": "Journal article",
+      "section": "Journal article (2011-present)",
+      "title": "Assessing the impact of organic versus conventional agricultural management on soil hydraulic properties in a long-term experiment",
+      "authors": [
+        "Alfahham, A.",
+        "Amato, M.T.",
+        "Omondi, E.C.",
+        "Gimenez, D.",
+        "Plante, A.F."
+      ],
+      "researcher_ids": [],
+      "venue": "Soil Science Society of America Journal 85(6):2135-2148",
+      "doi": "10.1002/saj2.20314",
+      "url": "https://doi.org/10.1002/saj2.20314",
+      "topics": [
+        "Soil health",
+        "Water"
+      ],
+      "crops": [],
+      "outcome": "Soil hydraulic properties under contrasting management",
+      "finding": "Tillage affected bulk density and air capacity, but not saturated hydraulic conductivity or plant-available water.",
+      "evidence_basis": "Article abstract",
+      "status": "verified",
+      "evidence_id": null
+    },
+    {
+      "id": "rodale-fst-p33",
+      "project_id": "rodale-fst",
+      "catalog_id": 33,
+      "year": 2021,
+      "doc_type": "Journal article",
+      "section": "Journal article (2011-present)",
+      "title": "Long-term organic management combined with conservation tillage enhanced soil organic carbon accumulation and aggregation",
+      "authors": [
+        "Littrell, J.",
+        "Xu, S.",
+        "Omondi, E.C.",
+        "Saha, D.",
+        "Lee, J.",
+        "Jagadamma, S."
+      ],
+      "researcher_ids": [],
+      "venue": "Soil Science Society of America Journal 85:1741-1754",
+      "doi": "10.1002/saj2.20259",
+      "url": "https://doi.org/10.1002/saj2.20259",
+      "topics": [
+        "Soil health",
+        "Carbon cycling",
+        "Soil organic matter",
+        "Tillage"
+      ],
+      "crops": [
+        "Corn",
+        "soybean",
+        "oats",
+        "wheat",
+        "hay"
+      ],
+      "outcome": "Soil organic carbon accumulation and aggregate stability",
+      "finding": "Organic management with conservation tillage increased soil carbon accumulation and soil aggregate stability.",
+      "evidence_basis": "Article abstract",
+      "status": "verified",
+      "evidence_id": null
+    },
+    {
+      "id": "rodale-fst-p34",
+      "project_id": "rodale-fst",
+      "catalog_id": 34,
+      "year": 2022,
+      "doc_type": "Journal article",
+      "section": "Journal article (2011-present)",
+      "title": "Long-term organic and conventional farming effects on nutrient density of oats",
+      "authors": [
+        "Omondi, E.C.",
+        "Wagner, M.H.",
+        "Mukherjee, A.",
+        "Nichols, K."
+      ],
+      "researcher_ids": [],
+      "venue": "Renewable Agriculture and Food Systems 37(2)",
+      "doi": "10.1017/S1742170521000387",
+      "url": "https://doi.org/10.1017/S1742170521000387",
+      "topics": [
+        "Crop quality & nutrition"
+      ],
+      "crops": [
+        "Oats"
+      ],
+      "outcome": "Oat grain nutrient concentrations",
+      "finding": "Oats from the organic legume rotation had more vitamin B1 and higher concentrations of most essential amino acids than oats from the manure and conventional systems.",
+      "evidence_basis": "Article abstract",
+      "status": "verified",
+      "evidence_id": null
+    },
+    {
+      "id": "rodale-fst-p35",
+      "project_id": "rodale-fst",
+      "catalog_id": 35,
+      "year": 2022,
+      "doc_type": "Journal article",
+      "section": "Journal article (2011-present)",
+      "title": "Reducing tillage affects long-term yields but not grain quality of maize, soybeans, oats, and wheat produced in three contrasting farming systems",
+      "authors": [
+        "Pearsons, K.A.",
+        "Omondi, E.C.",
+        "Heins, B.J.",
+        "Zinati, G.",
+        "Smith, A.H.",
+        "Rui, Y."
+      ],
+      "researcher_ids": [
+        "andrew-smith"
+      ],
+      "venue": "Sustainability 14(2):631",
+      "doi": "10.3390/su14020631",
+      "url": "https://doi.org/10.3390/su14020631",
+      "topics": [
+        "Crop productivity",
+        "Crop quality & nutrition",
+        "Tillage"
+      ],
+      "crops": [
+        "Corn",
+        "soybean",
+        "oats",
+        "wheat"
+      ],
+      "outcome": "Grain yield and quality under full versus reduced tillage",
+      "finding": "Reduced tillage changed yields but not grain quality overall. Wheat yield was lower under reduced tillage in the organic manure rotation.",
+      "evidence_basis": "Published article",
+      "status": "verified",
+      "evidence_id": null
+    },
+    {
+      "id": "rodale-fst-p36",
+      "project_id": "rodale-fst",
+      "catalog_id": 36,
+      "year": 2023,
+      "doc_type": "Journal article",
+      "section": "Journal article (2011-present)",
+      "title": "Reducing tillage does not affect the long-term profitability of organic or conventional field crop systems",
+      "authors": [
+        "Pearsons, K.A.",
+        "Chase, C.",
+        "Omondi, E.C.",
+        "Zinati, G.",
+        "Smith, A.H.",
+        "Rui, Y."
+      ],
+      "researcher_ids": [
+        "andrew-smith"
+      ],
+      "venue": "Frontiers in Sustainable Food Systems 6:1004256",
+      "doi": "10.3389/fsufs.2022.1004256",
+      "url": "https://doi.org/10.3389/fsufs.2022.1004256",
+      "topics": [
+        "Economics",
+        "Tillage"
+      ],
+      "crops": [
+        "Grain and forage rotation"
+      ],
+      "outcome": "Labor, costs, net returns and economic risk under different tillage practices",
+      "finding": "Reducing tillage did not significantly change long-term net returns within the systems studied.",
+      "evidence_basis": "Published article",
+      "status": "verified",
+      "evidence_id": null
+    },
+    {
+      "id": "rodale-fst-p37",
+      "project_id": "rodale-fst",
+      "catalog_id": 37,
+      "year": 2023,
+      "doc_type": "Journal article",
+      "section": "Journal article (2011-present)",
+      "title": "A tale of two systems: Does reducing tillage affect soil health differently in long-term, side-by-side conventional and organic agricultural systems?",
+      "authors": [
+        "Pearsons, K.A.",
+        "Omondi, E.C.",
+        "Zinati, G.",
+        "Smith, A.H.",
+        "Rui, Y."
+      ],
+      "researcher_ids": [
+        "andrew-smith"
+      ],
+      "venue": "Soil & Tillage Research, article 105562",
+      "doi": "10.1016/j.still.2022.105562",
+      "url": "https://doi.org/10.1016/j.still.2022.105562",
+      "topics": [
+        "Soil health",
+        "Tillage"
+      ],
+      "crops": [],
+      "outcome": "Soil health indicators under full versus reduced tillage",
+      "finding": "Most measured soil health indicators did not change with reduced tillage in either organic system; mineralizable carbon increased in the manure system.",
+      "evidence_basis": "Article abstract",
+      "status": "verified",
+      "evidence_id": null
+    },
+    {
+      "id": "rodale-fst-p38",
+      "project_id": "rodale-fst",
+      "catalog_id": 38,
+      "year": 2024,
+      "doc_type": "Journal article",
+      "section": "Journal article (2011-present)",
+      "title": "Agricultural soil microbiomes differentiate in soil profiles with fertility source, tillage, and cover crops",
+      "authors": [
+        "Bier, R.L.",
+        "Daniels, M.",
+        "Oviedo-Vargas, D.",
+        "Peipoch, M.",
+        "Price, J.R.",
+        "Omondi, E.C.",
+        "Smith, A.H.",
+        "Kan, J."
+      ],
+      "researcher_ids": [
+        "andrew-smith"
+      ],
+      "venue": "Agriculture, Ecosystems & Environment 368:109002",
+      "doi": "10.1016/j.agee.2024.109002",
+      "url": "https://doi.org/10.1016/j.agee.2024.109002",
+      "topics": [
+        "Soil health",
+        "Soil biology",
+        "Tillage",
+        "Cover crops"
+      ],
+      "crops": [],
+      "outcome": "Microbial community composition by soil depth",
+      "finding": "Tillage altered how fertility source related to microbial diversity. Cover cropping had a smaller effect, and responses depended on soil depth.",
+      "evidence_basis": "Article abstract",
+      "status": "verified",
+      "evidence_id": null
+    },
+    {
+      "id": "rodale-fst-p39",
+      "project_id": "rodale-fst",
+      "catalog_id": 39,
+      "year": 2024,
+      "doc_type": "Journal article",
+      "section": "Journal article (2011-present)",
+      "title": "Agricultural practices influence soil microbiome assembly and interactions at different depths identified by machine learning",
+      "authors": [
+        "Mo, Y.",
+        "Bier, R.L.",
+        "Li, X.",
+        "Daniels, M.",
+        "Smith, A.H.",
+        "Yu, L.",
+        "Kan, J."
+      ],
+      "researcher_ids": [
+        "andrew-smith"
+      ],
+      "venue": "Communications Biology 7:1349",
+      "doi": "10.1038/s42003-024-07059-8",
+      "url": "https://doi.org/10.1038/s42003-024-07059-8",
+      "topics": [
+        "Soil health",
+        "Soil biology",
+        "Research methods"
+      ],
+      "crops": [],
+      "outcome": "Microbial community assembly and interactions by soil depth",
+      "finding": "Tillage effects on microbial community assembly were evident in the top 20 cm, where dispersal and random processes played a greater role.",
+      "evidence_basis": "Published article",
+      "status": "verified",
+      "evidence_id": null
+    },
+    {
+      "id": "rodale-fst-p40",
+      "project_id": "rodale-fst",
+      "catalog_id": 40,
+      "year": 2025,
+      "doc_type": "Journal article",
+      "section": "Journal article (2011-present)",
+      "title": "Soil organic carbon and total nitrogen after 34 years under conventional and organic management practices at the Rodale Institute Farming Systems Trial",
+      "authors": [
+        "Lorenz, K.",
+        "Omondi, E.C.",
+        "Lal, R.",
+        "Das, S.",
+        "Smith, A.H."
+      ],
+      "researcher_ids": [
+        "saurav-das",
+        "andrew-smith"
+      ],
+      "venue": "Soil Science Society of America Journal 89(1)",
+      "doi": "10.1002/saj2.70000",
+      "url": "https://doi.org/10.1002/saj2.70000",
+      "topics": [
+        "Soil health",
+        "Nitrogen",
+        "Carbon cycling"
+      ],
+      "crops": [],
+      "outcome": "Soil organic carbon and total nitrogen concentrations and stocks to 30 cm",
+      "finding": "In tilled plots, both organic systems held more total nitrogen to 30 cm than the conventional system. Results in the newer reduced-tillage subplots were inconsistent.",
+      "evidence_basis": "Published article",
+      "status": "verified",
+      "evidence_id": "rodale-fst-e1"
+    },
+    {
+      "id": "rodale-fst-p41",
+      "project_id": "rodale-fst",
+      "catalog_id": 41,
+      "year": 2025,
+      "doc_type": "Journal article",
+      "section": "Journal article (2011-present)",
+      "title": "Long-term organic and conventional management affects corn nutrient composition",
+      "authors": [
+        "Hinson, P.O.",
+        "Benson, A.R.",
+        "Smith, A.H."
+      ],
+      "researcher_ids": [
+        "andrew-smith"
+      ],
+      "venue": "Renewable Agriculture and Food Systems 40:e6",
+      "doi": "10.1017/S1742170525000018",
+      "url": "https://doi.org/10.1017/S1742170525000018",
+      "topics": [
+        "Crop quality & nutrition"
+      ],
+      "crops": [
+        "Corn"
+      ],
+      "outcome": "Corn grain nutrient concentrations",
+      "finding": "Corn protein concentration was 21% higher in the diversified conventional rotation than in the non-diversified conventional rotation; it did not differ significantly between diversified conventional and either organic system.",
+      "evidence_basis": "Published article",
+      "status": "verified",
+      "evidence_id": null
+    },
+    {
+      "id": "rodale-fst-p42",
+      "project_id": "rodale-fst",
+      "catalog_id": 42,
+      "year": 2025,
+      "doc_type": "Journal article",
+      "section": "Journal article (2011-present)",
+      "title": "Carbon footprint of organic and conventional arable crop production systems in a long-term trial",
+      "authors": [
+        "Graham, M.",
+        "Ghalehgolabbehbahani, A.",
+        "Das, S.",
+        "Carr, R.",
+        "Smith, A.H."
+      ],
+      "researcher_ids": [
+        "saurav-das",
+        "andrew-smith"
+      ],
+      "venue": "Cambridge University Press journal, published online 3 Nov 2025",
+      "doi": "10.1017/S1742170525100069",
+      "url": "https://doi.org/10.1017/S1742170525100069",
+      "topics": [
+        "Climate & emissions"
+      ],
+      "crops": [
+        "Corn",
+        "other rotational crops"
+      ],
+      "outcome": "Greenhouse gas footprint of crop production",
+      "finding": "In baseline models, annual emissions per hectare were 25–37% lower for organic manure and 52–74% lower for organic legume than for conventional management. These are model estimates, not field measurements.",
+      "evidence_basis": "Modeled result",
+      "status": "verified",
+      "evidence_id": null
+    },
+    {
+      "id": "rodale-fst-p43",
+      "project_id": "rodale-fst",
+      "catalog_id": 43,
+      "year": 2026,
+      "doc_type": "Preprint",
+      "section": "Preprint",
+      "title": "Cropping-system diversification drives long-term soil carbon gains more strongly than reduced tillage",
+      "authors": [
+        "Das, S.",
+        "Spell, H.",
+        "Smith, A.H.",
+        "Garrity, C."
+      ],
+      "researcher_ids": [
+        "saurav-das",
+        "andrew-smith"
+      ],
+      "venue": "EGUsphere preprint egusphere-2026-4553 (in open review)",
+      "doi": null,
+      "url": "https://egusphere.copernicus.org/preprints/2026/egusphere-2026-4553/",
+      "topics": [
+        "Carbon cycling",
+        "Tillage",
+        "Crop diversification"
+      ],
+      "crops": [],
+      "outcome": "Change in soil carbon stocks by depth and cropping system",
+      "finding": "Across the top metre, estimated soil carbon stocks were 119.0 Mg C/ha under organic manure, 108.9 under organic legumes, and 92.9 under conventional management.",
+      "evidence_basis": "Preprint",
+      "status": "verified",
+      "evidence_id": null
+    },
+    {
+      "id": "rodale-fst-p44",
+      "project_id": "rodale-fst",
+      "catalog_id": 44,
+      "year": 1984,
+      "doc_type": "Chapter / thesis",
+      "section": "Chapter, proceedings or thesis",
+      "title": "Organic farming research at the Rodale Research Center",
+      "authors": [
+        "Harwood, R.R."
+      ],
+      "researcher_ids": [],
+      "venue": "In: Bezdicek, D.F.; Power, J.F. (eds.), Organic Farming: Current Technology and Its Role in a Sustainable Agriculture. ASA Special Publication 46",
+      "doi": null,
+      "url": null,
+      "topics": [
+        "Farming systems overview"
+      ],
+      "crops": [],
+      "outcome": "Research overview; no specific measure stated in title",
+      "finding": null,
+      "evidence_basis": "Catalog title only",
+      "status": "catalog_only",
+      "evidence_id": null
+    },
+    {
+      "id": "rodale-fst-p45",
+      "project_id": "rodale-fst",
+      "catalog_id": 45,
+      "year": 1987,
+      "doc_type": "Chapter / thesis",
+      "section": "Chapter, proceedings or thesis",
+      "title": "Impact of conversion to organic agricultural practices on soil ecosystems",
+      "authors": [
+        "Werner, M.R."
+      ],
+      "researcher_ids": [],
+      "venue": "PhD dissertation, SUNY College of Environmental Science and Forestry",
+      "doi": null,
+      "url": null,
+      "topics": [
+        "Soil health",
+        "Soil biology",
+        "Organic transition"
+      ],
+      "crops": [],
+      "outcome": "Soil invertebrate community response during conversion",
+      "finding": null,
+      "evidence_basis": "Catalog title only",
+      "status": "catalog_only",
+      "evidence_id": null
+    },
+    {
+      "id": "rodale-fst-p46",
+      "project_id": "rodale-fst",
+      "catalog_id": 46,
+      "year": 1988,
+      "doc_type": "Chapter / thesis",
+      "section": "Chapter, proceedings or thesis",
+      "title": "Low-input cropping systems and efficiency of water and nitrogen use",
+      "authors": [
+        "Radke, J.K.",
+        "Andrews, R.W.",
+        "Janke, R.R.",
+        "Peters, S.E."
+      ],
+      "researcher_ids": [],
+      "venue": "In: Hargrove, W.L. (ed.), Cropping Strategies for Efficient Use of Water and Nitrogen. ASA Special Publication 51:193-218",
+      "doi": "10.2134/asaspecpub51.c12",
+      "url": "https://doi.org/10.2134/asaspecpub51.c12",
+      "topics": [
+        "Nitrogen",
+        "Water"
+      ],
+      "crops": [],
+      "outcome": "Grain yield per unit of nitrogen applied; nitrogen recovery; water-use efficiency (chapter synthesis)",
+      "finding": "The chapter distinguishes crop yield per unit of nitrogen applied from the proportion of applied nitrogen recovered. Its abstract gives no numerical comparison of water- or nitrogen-use efficiency.",
+      "evidence_basis": "Chapter abstract — measures only",
+      "status": "measures_only",
+      "evidence_id": null
+    },
+    {
+      "id": "rodale-fst-p47",
+      "project_id": "rodale-fst",
+      "catalog_id": 47,
+      "year": 1991,
+      "doc_type": "Chapter / thesis",
+      "section": "Chapter, proceedings or thesis",
+      "title": "Long-term, low-input cropping systems research",
+      "authors": [
+        "Janke, R.R.",
+        "Mt. Pleasant, J.",
+        "Peters, S.E.",
+        "Bohlke, M."
+      ],
+      "researcher_ids": [],
+      "venue": "In: Sustainable Agriculture Research and Education in the Field: A Proceedings. National Research Council",
+      "doi": null,
+      "url": "https://www.nationalacademies.org/read/1854/chapter/7",
+      "topics": [
+        "Farming systems overview"
+      ],
+      "crops": [
+        "Corn",
+        "soybean",
+        "small grains",
+        "hay"
+      ],
+      "outcome": "Crop yields during conversion; soil nitrogen and weed pressure",
+      "finding": "Soybean yields were similar across the three systems during transition; small-grain and hay yields compared favorably with county averages.",
+      "evidence_basis": "Published chapter",
+      "status": "verified",
+      "evidence_id": null
+    },
+    {
+      "id": "rodale-fst-p48",
+      "project_id": "rodale-fst",
+      "catalog_id": 48,
+      "year": 1997,
+      "doc_type": "Chapter / thesis",
+      "section": "Chapter, proceedings or thesis",
+      "title": "Management impacts on SOM and related soil properties in a long-term farming systems trial in Pennsylvania: 1981-1991",
+      "authors": [
+        "Peters, S.E.",
+        "Wander, M.M.",
+        "Saporito, L.S.",
+        "Harris, G.H.",
+        "Friedman, D.B."
+      ],
+      "researcher_ids": [],
+      "venue": "In: Paul, E.A.; Paustian, K.; Elliott, E.T.; Cole, C.V. (eds.), Soil Organic Matter in Temperate Agroecosystems: Long-Term Experiments in North America. CRC Press",
+      "doi": null,
+      "url": null,
+      "topics": [
+        "Soil health",
+        "Soil organic matter"
+      ],
+      "crops": [],
+      "outcome": "Soil organic matter and related soil properties, 1981–1991",
+      "finding": null,
+      "evidence_basis": "Catalog title only",
+      "status": "catalog_only",
+      "evidence_id": null
+    },
+    {
+      "id": "rodale-fst-p49",
+      "project_id": "rodale-fst",
+      "catalog_id": 49,
+      "year": 2006,
+      "doc_type": "Chapter / thesis",
+      "section": "Chapter, proceedings or thesis",
+      "title": "The Rodale Institute Farming Systems Trial 1981 to 2005: long-term analysis of organic and conventional maize and soybean cropping systems",
+      "authors": [
+        "Hepperly, P.R.",
+        "Douds, D.D.",
+        "Seidel, R."
+      ],
+      "researcher_ids": [],
+      "venue": "In: Long-Term Field Experiments in Organic Farming. ISOFAR Scientific Series",
+      "doi": null,
+      "url": "https://rodaleinstitute.org/science/articles/the-rodale-institute-farming-systems-trial-1981-to-2005-long-term-analysis-of-organic-and-conventional-maize-and-soybean-cropping-systems/",
+      "topics": [
+        "Farming systems overview"
+      ],
+      "crops": [
+        "Corn",
+        "soybean"
+      ],
+      "outcome": "Grain yield, energy use, labor, soil carbon and nitrogen, and net returns",
+      "finding": "Compared with conventional maize and soybean, organic production used over 30% less fossil energy and about 15% more labor. Yields were similar in years of average rainfall.",
+      "evidence_basis": "Published chapter",
+      "status": "verified",
+      "evidence_id": null
+    },
+    {
+      "id": "rodale-fst-p50",
+      "project_id": "rodale-fst",
+      "catalog_id": 50,
+      "year": 2007,
+      "doc_type": "Chapter / thesis",
+      "section": "Chapter, proceedings or thesis",
+      "title": "Organic farming enhances soil carbon and its benefits",
+      "authors": [
+        "Hepperly, P.R.",
+        "Seidel, R.",
+        "Pimentel, D.",
+        "Hanson, J.C.",
+        "Douds, D.D."
+      ],
+      "researcher_ids": [],
+      "venue": "In: Soil Carbon Management: Economic, Environmental and Societal Benefits. CRC Press",
+      "doi": null,
+      "url": "https://rodaleinstitute.org/science/articles/organic-farming-enhances-soil-carbon-and-its-benefits/",
+      "topics": [
+        "Soil health",
+        "Carbon cycling"
+      ],
+      "crops": [
+        "Corn",
+        "soybean",
+        "small grains"
+      ],
+      "outcome": "Soil carbon and nitrogen; grain yield; leaching; energy and returns",
+      "finding": "Legume rotations, with or without compost, increased soil carbon and nitrogen relative to the conventional corn–soybean rotation.",
+      "evidence_basis": "Published chapter",
+      "status": "verified",
+      "evidence_id": null
+    },
+    {
+      "id": "rodale-fst-p51",
+      "project_id": "rodale-fst",
+      "catalog_id": 51,
+      "year": 2013,
+      "doc_type": "Chapter / thesis",
+      "section": "Chapter, proceedings or thesis",
+      "title": "Rodale Institute's Farming Systems Trial: looking beyond short-term yields",
+      "authors": [
+        "Moyer, J.W."
+      ],
+      "researcher_ids": [],
+      "venue": "Symposium paper, ASA-CSSA-SSSA Annual Meetings, Tampa (abstract)",
+      "doi": null,
+      "url": null,
+      "topics": [
+        "Crop productivity",
+        "Farming systems overview"
+      ],
+      "crops": [],
+      "outcome": "Crop yields and longer-term system performance",
+      "finding": null,
+      "evidence_basis": "Catalog title only",
+      "status": "catalog_only",
+      "evidence_id": null
+    },
+    {
+      "id": "rodale-fst-p52",
+      "project_id": "rodale-fst",
+      "catalog_id": 52,
+      "year": 2016,
+      "doc_type": "Chapter / thesis",
+      "section": "Chapter, proceedings or thesis",
+      "title": "Farming systems trial: nutrient analysis of organic versus conventional oats",
+      "authors": [
+        "Wagner, M.H."
+      ],
+      "researcher_ids": [],
+      "venue": "MS thesis, Drexel University",
+      "doi": "10.17918/etd-6816",
+      "url": "https://researchdiscovery.drexel.edu/esploro/outputs/graduate/Farming-Systems-Trial-Nutrient-Analysis-of/991014632527004721",
+      "topics": [
+        "Crop quality & nutrition"
+      ],
+      "crops": [
+        "Oats"
+      ],
+      "outcome": "Oat protein, minerals, vitamins and polyphenols; relationships with soil indicators",
+      "finding": "Finding not verified — the repository abstract describes the analyses but does not give the comparative results.",
+      "evidence_basis": "Thesis abstract — measures only",
+      "status": "measures_only",
+      "evidence_id": null
+    },
+    {
+      "id": "rodale-fst-p53",
+      "project_id": "rodale-fst",
+      "catalog_id": 53,
+      "year": 2020,
+      "doc_type": "Chapter / thesis",
+      "section": "Chapter, proceedings or thesis",
+      "title": "Soil organic carbon accumulation in organic cropping systems",
+      "authors": [
+        "Littrell, J."
+      ],
+      "researcher_ids": [],
+      "venue": "MS thesis, University of Tennessee",
+      "doi": null,
+      "url": "https://trace.tennessee.edu/entities/publication/9e399ab6-db46-4573-99be-0519c48e5c38",
+      "topics": [
+        "Soil health",
+        "Carbon cycling"
+      ],
+      "crops": [
+        "Grain rotation"
+      ],
+      "outcome": "Soil organic carbon fractions and aggregate stability at 0–30 cm",
+      "finding": "Manure-based organic soils had the highest total and biologically active carbon concentrations regardless of tillage. Organic and no-till treatments increased aggregate stability.",
+      "evidence_basis": "Thesis abstract",
+      "status": "verified",
+      "evidence_id": null
+    },
+    {
+      "id": "rodale-fst-p54",
+      "project_id": "rodale-fst",
+      "catalog_id": 54,
+      "year": 2024,
+      "doc_type": "Chapter / thesis",
+      "section": "Chapter, proceedings or thesis",
+      "title": "Comparing long-term soil carbon content and thermal stability among different agricultural systems",
+      "authors": [
+        "Zhao, H."
+      ],
+      "researcher_ids": [],
+      "venue": "Master of Environmental Studies capstone, University of Pennsylvania",
+      "doi": null,
+      "url": null,
+      "topics": [
+        "Soil health",
+        "Carbon cycling"
+      ],
+      "crops": [],
+      "outcome": "Soil carbon content and thermal stability",
+      "finding": null,
+      "evidence_basis": "Catalog title only",
+      "status": "catalog_only",
+      "evidence_id": null
+    },
+    {
+      "id": "rodale-fst-p55",
+      "project_id": "rodale-fst",
+      "catalog_id": 55,
+      "year": 1991,
+      "doc_type": "Report / synthesis",
+      "section": "Report or web publication",
+      "title": "Organic and conventional cropping beyond transition",
+      "authors": [
+        "Peters, S.E."
+      ],
+      "researcher_ids": [],
+      "venue": "Organic Farmer 2:13-18",
+      "doi": null,
+      "url": null,
+      "topics": [
+        "Organic transition",
+        "Farming systems overview"
+      ],
+      "crops": [],
+      "outcome": "Crop performance after transition; individual measures not stated in title",
+      "finding": null,
+      "evidence_basis": "Catalog title only",
+      "status": "catalog_only",
+      "evidence_id": null
+    },
+    {
+      "id": "rodale-fst-p56",
+      "project_id": "rodale-fst",
+      "catalog_id": 56,
+      "year": 1992,
+      "doc_type": "Report / synthesis",
+      "section": "Report or web publication",
+      "title": "Rodale's Farming Systems Trial: 1986-1990",
+      "authors": [
+        "Peters, S.E.",
+        "Janke, R.R.",
+        "Bohlke, M."
+      ],
+      "researcher_ids": [],
+      "venue": "Research report, Rodale Institute Research Center",
+      "doi": null,
+      "url": null,
+      "topics": [
+        "Farming systems overview"
+      ],
+      "crops": [],
+      "outcome": "Trial overview, 1986–1990; individual measures not stated in title",
+      "finding": null,
+      "evidence_basis": "Catalog title only",
+      "status": "catalog_only",
+      "evidence_id": null
+    },
+    {
+      "id": "rodale-fst-p57",
+      "project_id": "rodale-fst",
+      "catalog_id": 57,
+      "year": 1999,
+      "doc_type": "Report / synthesis",
+      "section": "Report or web publication",
+      "title": "The Rodale Institute Farming Systems Trial: The First 15 Years",
+      "authors": [
+        "Peterson, C.",
+        "Drinkwater, L.E.",
+        "Wagoner, P."
+      ],
+      "researcher_ids": [
+        "laurie-drinkwater"
+      ],
+      "venue": "Rodale Institute, 48 pp.",
+      "doi": null,
+      "url": null,
+      "topics": [
+        "Farming systems overview"
+      ],
+      "crops": [],
+      "outcome": "15-year trial overview; individual measures not stated in title",
+      "finding": null,
+      "evidence_basis": "Catalog title only",
+      "status": "catalog_only",
+      "evidence_id": null
+    },
+    {
+      "id": "rodale-fst-p58",
+      "project_id": "rodale-fst",
+      "catalog_id": 58,
+      "year": 2003,
+      "doc_type": "Report / synthesis",
+      "section": "Report or web publication",
+      "title": "The Rodale Institute Farming Systems Trial",
+      "authors": [
+        "Sayre, L."
+      ],
+      "researcher_ids": [],
+      "venue": "The New Farm (web feature), 30 Sep 2003",
+      "doi": null,
+      "url": null,
+      "topics": [
+        "Farming systems overview"
+      ],
+      "crops": [],
+      "outcome": "Trial overview; individual measures not stated in title",
+      "finding": null,
+      "evidence_basis": "Catalog title only",
+      "status": "catalog_only",
+      "evidence_id": null
+    },
+    {
+      "id": "rodale-fst-p59",
+      "project_id": "rodale-fst",
+      "catalog_id": 59,
+      "year": 2004,
+      "doc_type": "Report / synthesis",
+      "section": "Report or web publication",
+      "title": "Water, agriculture and you: a summary of agricultural effects on water quality and health, including results from our long-term trials, FST and CUT",
+      "authors": [
+        "Michalak, P."
+      ],
+      "researcher_ids": [],
+      "venue": "Rodale Institute, 32 pp.",
+      "doi": null,
+      "url": "https://www.researchgate.net/publication/307917148_Water_Agriculture_and_Your",
+      "topics": [
+        "Water"
+      ],
+      "crops": [
+        "Corn",
+        "soybean"
+      ],
+      "outcome": "Water quality and health implications (review)",
+      "finding": "The report describes higher corn and soybean yields in organic systems during drought years. It reviews water-quality and health research rather than measuring human health in the farming trial.",
+      "evidence_basis": "Report / synthesis",
+      "status": "verified",
+      "evidence_id": null
+    },
+    {
+      "id": "rodale-fst-p60",
+      "project_id": "rodale-fst",
+      "catalog_id": 60,
+      "year": 2005,
+      "doc_type": "Report / synthesis",
+      "section": "Report or web publication",
+      "title": "Show me the numbers: a guide to research publications based on work done at The Rodale Institute",
+      "authors": [
+        "Hepperly, P.R."
+      ],
+      "researcher_ids": [],
+      "venue": "The New Farm (web), 16 Jun 2005",
+      "doi": null,
+      "url": "https://www.newfarm.org/research/2005/jun05/tri_guide.shtml",
+      "topics": [
+        "Research guide"
+      ],
+      "crops": [],
+      "outcome": "Bibliography; no experimental outcome",
+      "finding": "Not applicable — this is a guide to research publications, not a separate experiment.",
+      "evidence_basis": "Bibliography",
+      "status": "verified",
+      "evidence_id": null
+    },
+    {
+      "id": "rodale-fst-p61",
+      "project_id": "rodale-fst",
+      "catalog_id": 61,
+      "year": 2008,
+      "doc_type": "Report / synthesis",
+      "section": "Report or web publication",
+      "title": "Regenerative organic farming: a solution to global warming",
+      "authors": [
+        "LaSalle, T.",
+        "Hepperly, P.R."
+      ],
+      "researcher_ids": [],
+      "venue": "Rodale Institute, 13 pp.",
+      "doi": null,
+      "url": "https://grist.org/wp-content/uploads/2009/06/rodale_research_paper-07_30_08.pdf",
+      "topics": [
+        "Climate & emissions"
+      ],
+      "crops": [],
+      "outcome": "Soil carbon storage; extrapolated climate mitigation potential",
+      "finding": "The authors extrapolate from field studies to estimate potential carbon sequestration under widespread organic adoption. The global estimate is a scenario, not a measured removal.",
+      "evidence_basis": "Report / synthesis",
+      "status": "verified",
+      "evidence_id": null
+    },
+    {
+      "id": "rodale-fst-p62",
+      "project_id": "rodale-fst",
+      "catalog_id": 62,
+      "year": 2011,
+      "doc_type": "Report / synthesis",
+      "section": "Report or web publication",
+      "title": "The Farming Systems Trial: Celebrating 30 Years",
+      "authors": [
+        "Rodale Institute"
+      ],
+      "researcher_ids": [],
+      "venue": "Rodale Institute, 24 pp.",
+      "doi": null,
+      "url": "https://rodaleinstitute.org/wp-content/uploads/fst-30-year-report.pdf",
+      "topics": [
+        "Farming systems overview"
+      ],
+      "crops": [
+        "Corn",
+        "soybean",
+        "wheat"
+      ],
+      "outcome": "Grain yield, soil organic matter, energy use and farm profits",
+      "finding": "The 30-year report describes comparable long-term yields for organic and conventional corn and soybean in the tilled systems.",
+      "evidence_basis": "Report / synthesis",
+      "status": "verified",
+      "evidence_id": null
+    },
+    {
+      "id": "rodale-fst-p63",
+      "project_id": "rodale-fst",
+      "catalog_id": 63,
+      "year": 2011,
+      "doc_type": "Report / synthesis",
+      "section": "Report or web publication",
+      "title": "Increasing cropping system sustainability through the adoption of cover crop and rotational no-till strategies",
+      "authors": [
+        "Seidel, R."
+      ],
+      "researcher_ids": [],
+      "venue": "Northeast SARE final report LNE08-268",
+      "doi": null,
+      "url": "https://projects.sare.org/project-reports/lne08-268/",
+      "topics": [
+        "Tillage",
+        "Cover crops"
+      ],
+      "crops": [
+        "Corn",
+        "soybean"
+      ],
+      "outcome": "Energy inputs under no-till versus tilled production; adoption of cover crops",
+      "finding": "The project estimated about 30% lower energy inputs for organic no-till corn and soybean production than for tilled organic production.",
+      "evidence_basis": "Project final report",
+      "status": "verified",
+      "evidence_id": null
+    },
+    {
+      "id": "rodale-fst-p64",
+      "project_id": "rodale-fst",
+      "catalog_id": 64,
+      "year": 2016,
+      "doc_type": "Report / synthesis",
+      "section": "Report or web publication",
+      "title": "Organic systems show improved soil organic matter; conventional remain unchanged",
+      "authors": [
+        "Rodale Institute"
+      ],
+      "researcher_ids": [],
+      "venue": "Rodale Institute research brief (web), 27 Feb 2016",
+      "doi": null,
+      "url": "https://rodaleinstitute.org/science/articles/organic-systems-improve-soil-organic-matter-conventional-remain-unchanged/",
+      "topics": [
+        "Soil health",
+        "Soil organic matter"
+      ],
+      "crops": [
+        "Corn",
+        "soybean",
+        "grain rotations"
+      ],
+      "outcome": "Change in soil organic matter",
+      "finding": "The trial summary reports increased soil organic matter in tilled organic rotations but little change in the conventional rotation from 1981 to 2013.",
+      "evidence_basis": "Report / synthesis",
+      "status": "verified",
+      "evidence_id": null
+    },
+    {
+      "id": "rodale-fst-p65",
+      "project_id": "rodale-fst",
+      "catalog_id": 65,
+      "year": 2018,
+      "doc_type": "Report / synthesis",
+      "section": "Report or web publication",
+      "title": "Farming Systems Trial fact sheet",
+      "authors": [
+        "Rodale Institute"
+      ],
+      "researcher_ids": [],
+      "venue": "Rodale Institute",
+      "doi": null,
+      "url": "https://rodaleinstitute.org/wp-content/uploads/farming-systems-trial.pdf",
+      "topics": [
+        "Farming systems overview"
+      ],
+      "crops": [
+        "Corn",
+        "soybean",
+        "grain rotations"
+      ],
+      "outcome": "Soil organic matter and grain yields",
+      "finding": "The fact sheet reports soil organic matter of 4.5% in tilled organic manure plots and 3.9% in tilled organic legume plots, versus 3.6% in conventional plots.",
+      "evidence_basis": "Trial fact sheet",
+      "status": "verified",
+      "evidence_id": null
+    },
+    {
+      "id": "rodale-fst-p66",
+      "project_id": "rodale-fst",
+      "catalog_id": 66,
+      "year": 2022,
+      "doc_type": "Report / synthesis",
+      "section": "Report or web publication",
+      "title": "Farming Systems Trial 40-Year Report",
+      "authors": [
+        "Rodale Institute"
+      ],
+      "researcher_ids": [],
+      "venue": "Rodale Institute, 32 pp. (c. 2022)",
+      "doi": null,
+      "url": "https://rodaleinstitute.org/wp-content/uploads/FST_40YearReport_RodaleInstitute-1.pdf#page=14",
+      "topics": [
+        "Farming systems overview"
+      ],
+      "crops": [
+        "Corn",
+        "soybean",
+        "oats",
+        "wheat"
+      ],
+      "outcome": "Grain yield, soil organic matter, profitability and resilience during drought (40-year synthesis)",
+      "finding": "The 40-year report found higher soil organic matter in the organic manure system than in the organic legume or conventional system. Tillage reduction had no significant effect on this measure.",
+      "evidence_basis": "Report / synthesis",
+      "status": "verified",
+      "evidence_id": null
+    },
+    {
+      "id": "rodale-fst-p67",
+      "project_id": "rodale-fst",
+      "catalog_id": 67,
+      "year": 2025,
+      "doc_type": "Report / synthesis",
+      "section": "Report or web publication",
+      "title": "Mitigating emissions and adapting to climate change through regenerative organic agriculture",
+      "authors": [
+        "Smith, A.H."
+      ],
+      "researcher_ids": [
+        "andrew-smith"
+      ],
+      "venue": "Perry World House, University of Pennsylvania (essay), 8 May 2025",
+      "doi": null,
+      "url": "https://perryworldhouse.upenn.edu/news-and-insight/mitigating-emissions-and-adapting-to-climate-change-through-regenerative-organic-agriculture/",
+      "topics": [
+        "Climate & emissions"
+      ],
+      "crops": [],
+      "outcome": "Greenhouse gas mitigation and climate adaptation (synthesis)",
+      "finding": "The author argues that organic management alone does not eliminate fossil-fuel use or achieve zero emissions; the essay outlines further research rather than a new field comparison.",
+      "evidence_basis": "Policy essay / synthesis",
+      "status": "verified",
+      "evidence_id": null
+    },
+    {
+      "id": "rodale-fst-p68",
+      "project_id": "rodale-fst",
+      "catalog_id": 68,
+      "year": 2026,
+      "doc_type": "Report / synthesis",
+      "section": "Report or web publication",
+      "title": "Role of regenerative organic agriculture in a changing climate",
+      "authors": [
+        "Rodale Institute"
+      ],
+      "researcher_ids": [],
+      "venue": "rodaleinstitute.org (web article), c. Sep 2026",
+      "doi": null,
+      "url": "https://rodaleinstitute.org/science/articles/role-of-regenerative-organic-agriculture-in-a-changing-climate/",
+      "topics": [
+        "Climate & emissions"
+      ],
+      "crops": [
+        "Grain rotations",
+        "multiple systems"
+      ],
+      "outcome": "Soil carbon, water infiltration and climate resilience (synthesis)",
+      "finding": "The synthesis reports that water infiltrated two to three times faster under organic management than under conventional tillage in 2019–21.",
+      "evidence_basis": "Report / synthesis",
+      "status": "verified",
+      "evidence_id": null
+    },
+    {
+      "id": "rodale-fst-p69",
+      "project_id": "rodale-fst",
+      "catalog_id": 69,
+      "year": 2026,
+      "doc_type": "Report / synthesis",
+      "section": "Report or web publication",
+      "title": "The economic performance and profitability of organic and conventional farming systems: a review of long-term comparative research",
+      "authors": [
+        "Rodale Institute"
+      ],
+      "researcher_ids": [],
+      "venue": "rodaleinstitute.org (web article), c. Sep 2026",
+      "doi": null,
+      "url": "https://rodaleinstitute.org/science/articles/the-economic-performance-and-profitability-of-organic-and-conventional-farming-systems-a-review-of-long-term-comparative-research/",
+      "topics": [
+        "Economics"
+      ],
+      "crops": [
+        "Multiple crops across trials"
+      ],
+      "outcome": "Profitability, production costs and economic risk (review)",
+      "finding": "The review found that organic price premiums often raised net returns; without premiums, the advantage depended on rotation, input costs and the cost of labor.",
+      "evidence_basis": "Report / synthesis",
+      "status": "verified",
+      "evidence_id": null
+    },
+    {
+      "id": "rodale-fst-pending-01",
+      "project_id": "rodale-fst",
+      "catalog_id": null,
+      "year": 2026,
+      "doc_type": "Pending record",
+      "section": null,
+      "title": "Ergothioneine",
+      "authors": [],
+      "researcher_ids": [],
+      "venue": null,
+      "doi": null,
+      "url": null,
+      "topics": [],
+      "crops": [],
+      "outcome": null,
+      "finding": null,
+      "evidence_basis": null,
+      "status": "pending",
+      "evidence_id": null
+    },
+    {
+      "id": "rodale-fst-pending-02",
+      "project_id": "rodale-fst",
+      "catalog_id": null,
+      "year": 2026,
+      "doc_type": "Pending record",
+      "section": null,
+      "title": "Soil Health",
+      "authors": [],
+      "researcher_ids": [],
+      "venue": null,
+      "doi": null,
+      "url": null,
+      "topics": [],
+      "crops": [],
+      "outcome": null,
+      "finding": null,
+      "evidence_basis": null,
+      "status": "pending",
+      "evidence_id": null
     }
   ]
 }

@@ -1,0 +1,132 @@
+"""Automated tests for content compilation, schema validation, and database integrity."""
+import copy
+import json
+from pathlib import Path
+import sqlite3
+from tempfile import TemporaryDirectory
+import unittest
+
+import build_data
+
+
+class AtlasBuildTests(unittest.TestCase):
+    def setUp(self):
+        self.catalog = build_data.load_content()
+
+    def test_compiled_counts_and_categories(self):
+        self.assertGreaterEqual(len(self.catalog["projects"]), 20)
+        self.assertGreaterEqual(len(self.catalog["researchers"]), 33)
+        self.assertGreaterEqual(len(self.catalog["evidence"]), 20)
+        self.assertEqual(self.catalog["schema_version"], 3)
+        for p in self.catalog["projects"]:
+            self.assertIn(p["category"], {"field", "diet", "cohort"})
+            self.assertTrue(p["sources"])
+            self.assertTrue(p["topics"])
+            self.assertTrue(p["nutrient_source"])
+            self.assertTrue(p["control_arm"])
+        orcids = [r["orcid"] for r in self.catalog["researchers"] if r.get("orcid")]
+        self.assertGreaterEqual(len(orcids), 5)
+
+    def test_sqlite_constraints_and_views(self):
+        with TemporaryDirectory() as tmp:
+            db = sqlite3.connect(Path(tmp) / "test.sqlite")
+            try:
+                build_data.populate(db, self.catalog)
+                shared = db.execute("SELECT COUNT(*) FROM shared_projects").fetchone()[0]
+                self.assertGreater(shared, 0)
+            finally:
+                db.close()
+
+    def test_rejects_estimate_without_measure(self):
+        bad = copy.deepcopy(self.catalog)
+        bad["evidence"][0]["estimate"] = 10.5
+        bad["evidence"][0]["measure"] = None
+        with TemporaryDirectory() as tmp:
+            db = sqlite3.connect(Path(tmp) / "bad.sqlite")
+            try:
+                with self.assertRaises(sqlite3.IntegrityError):
+                    build_data.populate(db, bad)
+            finally:
+                db.close()
+
+    def test_rejects_inverted_confidence_interval(self):
+        bad = copy.deepcopy(self.catalog)
+        bad["evidence"][0]["measure"] = "Ratio"
+        bad["evidence"][0]["estimate"] = 0.5
+        bad["evidence"][0]["ci95_low"] = 0.6
+        bad["evidence"][0]["ci95_high"] = 0.9
+        with TemporaryDirectory() as tmp:
+            db = sqlite3.connect(Path(tmp) / "bad.sqlite")
+            try:
+                with self.assertRaises(sqlite3.IntegrityError):
+                    build_data.populate(db, bad)
+            finally:
+                db.close()
+
+    def test_rejects_orphan_source(self):
+        with TemporaryDirectory() as tmp:
+            tmp_content = Path(tmp) / "content"
+            (tmp_content / "projects").mkdir(parents=True)
+            for name in ("metadata.json", "researchers.json", "sources.json"):
+                (tmp_content / name).write_text((build_data.CONTENT / name).read_text(encoding="utf-8"), encoding="utf-8")
+            for pf in (build_data.CONTENT / "projects").glob("*.json"):
+                (tmp_content / "projects" / pf.name).write_text(pf.read_text(encoding="utf-8"), encoding="utf-8")
+            sources = json.loads((tmp_content / "sources.json").read_text(encoding="utf-8"))
+            sources.append({"id": "orphan-src", "title": "Unused", "url": "https://example.org/unused", "doi": None})
+            (tmp_content / "sources.json").write_text(json.dumps(sources), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "Unused orphan sources"):
+                build_data.load_content(tmp_content)
+
+    def test_rejects_invalid_doi(self):
+        with TemporaryDirectory() as tmp:
+            tmp_content = Path(tmp) / "content"
+            (tmp_content / "projects").mkdir(parents=True)
+            for name in ("metadata.json", "researchers.json", "sources.json"):
+                (tmp_content / name).write_text((build_data.CONTENT / name).read_text(encoding="utf-8"), encoding="utf-8")
+            for pf in (build_data.CONTENT / "projects").glob("*.json"):
+                (tmp_content / "projects" / pf.name).write_text(pf.read_text(encoding="utf-8"), encoding="utf-8")
+            sources = json.loads((tmp_content / "sources.json").read_text(encoding="utf-8"))
+            sources[0]["doi"] = "not-a-doi"
+            (tmp_content / "sources.json").write_text(json.dumps(sources), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "Invalid DOI"):
+                build_data.load_content(tmp_content)
+
+    def test_publications_archive_and_cross_trial_bridges(self):
+        pubs = self.catalog["publications"]
+        self.assertGreaterEqual(len(pubs), 69)
+        rodale_pubs = [p for p in pubs if p["project_id"] == "rodale-fst"]
+        self.assertEqual(len(rodale_pubs), 71)
+        bridged = {rid for p in rodale_pubs for rid in p["researcher_ids"]}
+        for expected in ("saurav-das", "andrew-smith", "laurie-drinkwater", "matthew-ryan", "michel-cavigelli"):
+            self.assertIn(expected, bridged)
+
+        with TemporaryDirectory() as tmp:
+            db = sqlite3.connect(Path(tmp) / "pubtest.sqlite")
+            try:
+                build_data.populate(db, self.catalog)
+                pub_count = db.execute("SELECT COUNT(*) FROM publications").fetchone()[0]
+                self.assertEqual(pub_count, len(pubs))
+                link_count = db.execute("SELECT COUNT(*) FROM publication_researchers").fetchone()[0]
+                self.assertGreaterEqual(link_count, 20)
+                tag_count = db.execute("SELECT COUNT(*) FROM publication_tags").fetchone()[0]
+                self.assertGreater(tag_count, 100)
+            finally:
+                db.close()
+
+    def test_rejects_invalid_publication_evidence_link(self):
+        with TemporaryDirectory() as tmp:
+            tmp_content = Path(tmp) / "content"
+            (tmp_content / "projects").mkdir(parents=True)
+            for name in ("metadata.json", "researchers.json", "sources.json"):
+                (tmp_content / name).write_text((build_data.CONTENT / name).read_text(encoding="utf-8"), encoding="utf-8")
+            for pf in (build_data.CONTENT / "projects").glob("*.json"):
+                (tmp_content / "projects" / pf.name).write_text(pf.read_text(encoding="utf-8"), encoding="utf-8")
+            rodale = json.loads((tmp_content / "projects" / "rodale-fst.json").read_text(encoding="utf-8"))
+            rodale["publications"][0]["evidence_id"] = "nonexistent-e99"
+            (tmp_content / "projects" / "rodale-fst.json").write_text(json.dumps(rodale), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "unknown evidence_id"):
+                build_data.load_content(tmp_content)
+
+
+if __name__ == "__main__":
+    unittest.main()

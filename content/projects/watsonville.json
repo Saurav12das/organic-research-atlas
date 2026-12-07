@@ -1,0 +1,63 @@
+{
+  "id": "watsonville",
+  "name": "California strawberry fruit and soil quality study",
+  "design": "Paired farm study",
+  "period": "Sampling period 2004–05",
+  "start_year": 2004,
+  "city": "Watsonville, California",
+  "region": "California",
+  "country": "United States",
+  "lat": 36.9,
+  "lng": -121.8,
+  "location_type": "Study region",
+  "focus": "Researchers at Washington State University and partner institutions sampled soils and fruit on 13 pairs of California strawberry fields to compare farm management and food composition.",
+  "topics": [
+    "Organic agriculture",
+    "Soil health",
+    "Food composition"
+  ],
+  "practices": [
+    "Paired farm comparison"
+  ],
+  "crops": [
+    "Strawberry"
+  ],
+  "soil": null,
+  "soil_group": null,
+  "climate": null,
+  "climate_zone": "Mediterranean",
+  "sources": [
+    "ca-berries"
+  ],
+  "contributions": [
+    {
+      "researcher_id": "john-reganold",
+      "institution": "Washington State University",
+      "role": "First author, fruit and soil quality study",
+      "source_id": "ca-berries"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "watsonville-e1",
+      "source_id": "ca-berries",
+      "year": 2010,
+      "outcome_domain": "Food composition",
+      "exposure": "Fruit from commercial organic strawberry fields",
+      "comparator": "Fruit from adjacent conventional fields matched on soil type and cultivar",
+      "outcome": "Fruit ascorbic acid concentration",
+      "finding": "Organic berries had 9.7% more ascorbic acid on average across the sampled fields.",
+      "limitation": "Farms were paired observationally. The researchers measured fruit composition and did not follow human health outcomes.",
+      "measure": "Percent difference",
+      "estimate": 9.7,
+      "unit": "%",
+      "ci95_low": null,
+      "ci95_high": null,
+      "sampling_depth_cm": "0–15 cm",
+      "esm_standardized": false,
+      "transition_status": "Mature (>=5 yrs)"
+    }
+  ],
+  "nutrient_source": "Commercial organic strawberry fertility programs",
+  "control_arm": "Adjacent paired conventional strawberry fields (same soil & cultivar)"
+}

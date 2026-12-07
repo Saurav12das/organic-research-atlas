@@ -1,0 +1,88 @@
+{
+  "id": "beltsville",
+  "name": "Beltsville Farming Systems Project",
+  "design": "Long-term field trial",
+  "period": "Established 1996",
+  "start_year": 1996,
+  "city": "Beltsville, Maryland",
+  "region": "Maryland",
+  "country": "United States",
+  "lat": 39.0,
+  "lng": -76.9,
+  "location_type": "Trial town",
+  "focus": "USDA researchers compare three organic rotations with conventional tillage and no-till grain systems, tracking fertility, crop production and economics.",
+  "topics": [
+    "Organic agriculture",
+    "Soil health",
+    "Farm economics"
+  ],
+  "practices": [
+    "Crop rotation",
+    "No-till",
+    "Manure management"
+  ],
+  "crops": [
+    "Maize",
+    "Soybean",
+    "Wheat"
+  ],
+  "soil": null,
+  "soil_group": null,
+  "climate": null,
+  "climate_zone": "Humid subtropical",
+  "sources": [
+    "md-usda",
+    "md-returns",
+    "md-yields-2008"
+  ],
+  "contributions": [
+    {
+      "researcher_id": "michel-cavigelli",
+      "institution": "USDA Agricultural Research Service",
+      "role": "Farming Systems Project lead scientist",
+      "source_id": "md-usda"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "beltsville-e1",
+      "source_id": "md-returns",
+      "year": 2009,
+      "outcome_domain": "Farm economics",
+      "exposure": "Organic grain rotations with organic price premiums",
+      "comparator": "Conventional rotations at market prices",
+      "outcome": "Net return per hectare",
+      "finding": "Organic rotations generally had higher returns when organic premiums were included. Pricing all grain conventionally changed the ranking.",
+      "limitation": "Enterprise budgets depend on the period, local costs and market access.",
+      "measure": null,
+      "estimate": null,
+      "unit": null,
+      "ci95_low": null,
+      "ci95_high": null,
+      "sampling_depth_cm": null,
+      "esm_standardized": null,
+      "transition_status": "Transition + established"
+    },
+    {
+      "id": "beltsville-e2",
+      "source_id": "md-yields-2008",
+      "year": 2008,
+      "outcome_domain": "Crop yield",
+      "exposure": "Organic grain rotations (2-, 3-, and 4–6-year rotations)",
+      "comparator": "Conventional chisel-till and no-till grain rotations",
+      "outcome": "Soybean and maize grain yields (9-year average)",
+      "finding": "Across 9 years, organic soybean yields averaged 19% lower than conventional systems (2.88 vs. 3.57 Mg/ha), while organic maize yields were 24–41% lower depending on rotation length; low N availability (73%) and weed competition (23%) explained most maize losses.",
+      "limitation": "Includes early transition years and severe drought/wet weather anomalies; longer organic rotations substantially narrowed the maize yield gap.",
+      "measure": "Percent difference",
+      "estimate": -19,
+      "unit": "%",
+      "ci95_low": null,
+      "ci95_high": null,
+      "sampling_depth_cm": null,
+      "esm_standardized": null,
+      "transition_status": "Transition + established"
+    }
+  ],
+  "nutrient_source": "Poultry litter, legume cover crops & alfalfa",
+  "control_arm": "Conventional chisel-till & conventional no-till grain"
+}

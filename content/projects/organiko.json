@@ -1,0 +1,60 @@
+{
+  "id": "organiko",
+  "name": "ORGANIKO school diet trial",
+  "design": "Randomized diet trial",
+  "period": "Study period 2016–17",
+  "start_year": 2016,
+  "city": "Limassol",
+  "region": "Limassol",
+  "country": "Cyprus",
+  "lat": 34.7,
+  "lng": 33.0,
+  "location_type": "Study city",
+  "focus": "Schoolchildren in six schools crossed between organic meals and their usual conventional diet. The study measured urinary exposure biomarkers.",
+  "topics": [
+    "Human health",
+    "Pesticide exposure",
+    "Organic diets"
+  ],
+  "practices": [],
+  "crops": [],
+  "soil": null,
+  "soil_group": null,
+  "climate": null,
+  "climate_zone": null,
+  "sources": [
+    "cy-design",
+    "cy-outcomes"
+  ],
+  "contributions": [
+    {
+      "researcher_id": "konstantinos-makris",
+      "institution": "Cyprus University of Technology",
+      "role": "First author, 2019 crossover study",
+      "source_id": "cy-outcomes"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "organiko-e1",
+      "source_id": "cy-outcomes",
+      "year": 2019,
+      "outcome_domain": "Human health & biomarkers",
+      "exposure": "40-day organic meal period",
+      "comparator": "40-day conventional diet period",
+      "outcome": "Urinary pyrethroid exposure biomarker",
+      "finding": "Children had lower urinary pyrethroid biomarker concentrations during the organic meal period. Outcome data were available for 149 children.",
+      "limitation": "An exposure biomarker is an intermediate outcome. Other aspects of the meals also differed between periods.",
+      "measure": "Geometric mean ratio",
+      "estimate": 0.297,
+      "unit": "ratio",
+      "ci95_low": 0.237,
+      "ci95_high": 0.373,
+      "sampling_depth_cm": null,
+      "esm_standardized": null,
+      "transition_status": "Not applicable"
+    }
+  ],
+  "nutrient_source": "Not applicable (human diet crossover)",
+  "control_arm": "Usual conventional school & home diet"
+}

@@ -1,0 +1,326 @@
+[
+  {
+    "id": "dok-register",
+    "title": "FiBL · DOK project register",
+    "url": "https://www.fibl.org/en/themes/projectdatabase/projectitem/project/404",
+    "doi": null
+  },
+  {
+    "id": "dok-history",
+    "title": "FiBL · DOK trial and research history",
+    "url": "https://www.fibl.org/en/locations/switzerland/departments/soil-sciences/bw-projekte/dok-trial",
+    "doi": null
+  },
+  {
+    "id": "dok-handover",
+    "title": "FiBL · DOK trial leadership and handover",
+    "url": "https://www.fibl.org/en/info-centre/news/long-term-data-show-what-organics-can-do",
+    "doi": null
+  },
+  {
+    "id": "dok-carbon",
+    "title": "Krause et al. · Soil carbon and biological quality after 42 years",
+    "url": "https://doi.org/10.1007/s13593-022-00843-y",
+    "doi": "10.1007/s13593-022-00843-y"
+  },
+  {
+    "id": "iowa-trial",
+    "title": "Iowa State University · Neely-Kinyon field trial",
+    "url": "https://www.extension.iastate.edu/organicag/isu-neely-kinyon-farm-organic-field-day-showcases-great-promise-2024-organic-crops",
+    "doi": null
+  },
+  {
+    "id": "iowa-farm",
+    "title": "Iowa State University · Research farm location and soils",
+    "url": "https://farms.cals.iastate.edu/project/neely-kinyon-memorial-research-and-demonstration-farm",
+    "doi": null
+  },
+  {
+    "id": "iowa-soil",
+    "title": "Delate & Cambardella · Soil quality during and after transition",
+    "url": "https://www.extension.iastate.edu/organicag/files/documents/nk09soilquality.pdf",
+    "doi": null
+  },
+  {
+    "id": "ranch-trial",
+    "title": "UC Davis · Russell Ranch Century Experiment",
+    "url": "https://scowlab.lawr.ucdavis.edu/russell-ranch",
+    "doi": null
+  },
+  {
+    "id": "ranch-team",
+    "title": "UC Davis · Russell Ranch study team and interpretation",
+    "url": "https://caes.ucdavis.edu/news/compost-key-sequestering-carbon-soil",
+    "doi": null
+  },
+  {
+    "id": "ranch-carbon",
+    "title": "Tautges et al. · Deep soil carbon inventories",
+    "url": "https://doi.org/10.1111/gcb.14762",
+    "doi": "10.1111/gcb.14762"
+  },
+  {
+    "id": "syscom-team",
+    "title": "FiBL · SysCom partner and coordination directory",
+    "url": "https://systems-comparison.fibl.org/contacts.html",
+    "doi": null
+  },
+  {
+    "id": "ke-contact",
+    "title": "FiBL · Kenya trial coordination",
+    "url": "https://systems-comparison.fibl.org/project-sites/kenya.html",
+    "doi": null
+  },
+  {
+    "id": "ke-trial",
+    "title": "FiBL · Kenya trial design",
+    "url": "https://systems-comparison.fibl.org/project-sites/kenya/lte.html",
+    "doi": null
+  },
+  {
+    "id": "ke-yields",
+    "title": "Bautze et al. · Fifteen years of crop yields in Kenya",
+    "url": "https://doi.org/10.1016/j.jafr.2024.101499",
+    "doi": "10.1016/j.jafr.2024.101499"
+  },
+  {
+    "id": "in-program",
+    "title": "FiBL · India trial history",
+    "url": "https://systems-comparison.fibl.org/project-sites/india.html",
+    "doi": null
+  },
+  {
+    "id": "in-trial",
+    "title": "FiBL · India experiment and crop rotation",
+    "url": "https://systems-comparison.fibl.org/project-sites/india/lte.html",
+    "doi": null
+  },
+  {
+    "id": "in-yields",
+    "title": "Forster et al. · Cotton-based systems during conversion",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/24324659/",
+    "doi": "10.1371/journal.pone.0081039"
+  },
+  {
+    "id": "bo-trial",
+    "title": "FiBL · Sara Ana cacao trial",
+    "url": "https://systems-comparison.fibl.org/project-sites/bolivia/lte.html",
+    "doi": null
+  },
+  {
+    "id": "bo-site",
+    "title": "FiBL · Alto Beni trial location and soils",
+    "url": "https://systems-comparison.fibl.org/project-sites/bolivia/site-description.html",
+    "doi": null
+  },
+  {
+    "id": "bo-labour",
+    "title": "Armengot et al. · Cacao production and returns to labour",
+    "url": "https://doi.org/10.1007/s13593-016-0406-6",
+    "doi": "10.1007/s13593-016-0406-6"
+  },
+  {
+    "id": "cy-design",
+    "title": "Cyprus University of Technology · ORGANIKO LIFE+",
+    "url": "https://web.cut.ac.cy/waterandhealth/organiko.html",
+    "doi": null
+  },
+  {
+    "id": "cy-outcomes",
+    "title": "Makris et al. · Organic meals and pesticide biomarkers",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/31483785/",
+    "doi": "10.1371/journal.pone.0219420"
+  },
+  {
+    "id": "fr-intake",
+    "title": "Kesse-Guyot et al. · Organic food intake and type 2 diabetes",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/33167995/",
+    "doi": "10.1186/s12966-020-01038-y"
+  },
+  {
+    "id": "wi-trial",
+    "title": "UW–Madison · WICST design and first growing season",
+    "url": "https://wicst.webhosting.cals.wisc.edu/wp-content/uploads/sites/107/2017/07/WICST_5th_report.pdf",
+    "doi": null
+  },
+  {
+    "id": "wi-jackson",
+    "title": "UW–Madison · Randall Jackson and WICST",
+    "url": "https://che.nelson.wisc.edu/staff/jackson-randall/",
+    "doi": null
+  },
+  {
+    "id": "wi-sanford",
+    "title": "UW–Madison · Sanford research group",
+    "url": "https://sanfordlab.soilenvsci.wisc.edu/people/",
+    "doi": null
+  },
+  {
+    "id": "wi-carbon",
+    "title": "Sanford et al. · Twenty years of soil carbon measurements",
+    "url": "https://doi.org/10.1016/j.agee.2012.08.011",
+    "doi": "10.1016/j.agee.2012.08.011"
+  },
+  {
+    "id": "md-usda",
+    "title": "USDA ARS · Michel Cavigelli and the Farming Systems Project",
+    "url": "https://www.ars.usda.gov/northeast-area/beltsville-md-barc/beltsville-agricultural-research-center/sustainable-agricultural-systems-laboratory/people/michel-cavigelli/",
+    "doi": null
+  },
+  {
+    "id": "md-returns",
+    "title": "Cavigelli et al. · Mid-Atlantic cropping system returns",
+    "url": "https://www.ars.usda.gov/research/publications/publication/?seqNo115=221045",
+    "doi": null
+  },
+  {
+    "id": "md-hooks",
+    "title": "University of Maryland · Cerruti Hooks, Department of Entomology",
+    "url": "https://entomology.umd.edu/people/cerruti-hooks",
+    "doi": null
+  },
+  {
+    "id": "md-mulch",
+    "title": "Buchanan & Hooks · Cover crop mulch and arthropods in squash",
+    "url": "https://doi.org/10.1093/ee/nvy004",
+    "doi": "10.1093/ee/nvy004"
+  },
+  {
+    "id": "pa-fst",
+    "title": "Rodale Institute · Farming Systems Trial and staff",
+    "url": "https://rodaleinstitute.org/science/farming-systems-trial/",
+    "doi": null
+  },
+  {
+    "id": "pa-carbon",
+    "title": "Lorenz et al. · Soil carbon and nitrogen after 34 years",
+    "url": "https://doi.org/10.1002/saj2.70000",
+    "doi": "10.1002/saj2.70000"
+  },
+  {
+    "id": "ca-network",
+    "title": "UC Santa Cruz · CAL-CORE project and investigators",
+    "url": "https://calcorenetwork.sites.ucsc.edu/",
+    "doi": null
+  },
+  {
+    "id": "ca-lab",
+    "title": "UC Santa Cruz · Shennan Lab researchers",
+    "url": "https://shennanlab.sites.ucsc.edu/home/people/",
+    "doi": null
+  },
+  {
+    "id": "ca-rotation",
+    "title": "Zavatta et al. · Rotation, strawberry yield and soil management",
+    "url": "https://doi.org/10.17660/ActaHortic.2021.1309.72",
+    "doi": "10.17660/ActaHortic.2021.1309.72"
+  },
+  {
+    "id": "ca-berries",
+    "title": "Reganold et al. · Fruit and soil quality on paired strawberry farms",
+    "url": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0012346",
+    "doi": "10.1371/journal.pone.0012346"
+  },
+  {
+    "id": "ny-grain",
+    "title": "Cornell · Organic Cropping Systems grain experiment",
+    "url": "https://www.hort.cornell.edu/extension/organic/ocs/grain/index.html",
+    "doi": null
+  },
+  {
+    "id": "ny-people",
+    "title": "Cornell CALS · Organic research expertise",
+    "url": "https://cals.cornell.edu/discover/agriculture/organic/experts",
+    "doi": null
+  },
+  {
+    "id": "ny-weeds",
+    "title": "Ball et al. · Weed communities and soybean yields",
+    "url": "https://www.cambridge.org/core/journals/weed-science/article/weed-community-structure-and-soybean-yields-in-a-longterm-organic-cropping-systems-experiment/80874444F4639A6E362D35AFB93923C6",
+    "doi": null
+  },
+  {
+    "id": "nc-unit",
+    "title": "NC State CEFS · Farming Systems Research Unit",
+    "url": "https://cefs.ncsu.edu/field-research/farming-systems-research-unit/",
+    "doi": null
+  },
+  {
+    "id": "nc-faculty",
+    "title": "NC State University · Alex Woodley",
+    "url": "https://provost.ncsu.edu/people/alwoodle/",
+    "doi": null
+  },
+  {
+    "id": "nc-nitrogen",
+    "title": "Franzluebbers et al. · Soil nitrogen mineralization under long-term farming systems",
+    "url": "https://cefs.ncsu.edu/wp-content/uploads/Soil-N-mineralization-a.pdf",
+    "doi": null
+  },
+  {
+    "id": "dok-science-2002",
+    "title": "Mäder et al. · Soil fertility and biodiversity in organic farming (Science)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/12040197/",
+    "doi": "10.1126/science.1071148"
+  },
+  {
+    "id": "fr-cancer-2018",
+    "title": "Baudry et al. · Organic food consumption and cancer risk (JAMA Internal Medicine)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/30422212/",
+    "doi": "10.1001/jamainternmed.2018.4357"
+  },
+  {
+    "id": "md-yields-2008",
+    "title": "Cavigelli et al. · Long-term agronomic performance of organic and conventional systems",
+    "url": "https://doi.org/10.2134/agronj2006.0373",
+    "doi": "10.2134/agronj2006.0373"
+  },
+  {
+    "id": "pa-bioscience-2005",
+    "title": "Pimentel et al. · Environmental, energetic, and economic comparisons (BioScience)",
+    "url": "https://academic.oup.com/bioscience/article-abstract/55/7/573/306755",
+    "doi": "10.1641/0006-3568(2005)055[0573:EEAECO]2.0.CO;2"
+  },
+  {
+    "id": "ca-mb-glenlea",
+    "title": "University of Manitoba · Glenlea Long-Term Rotation",
+    "url": "https://umanitoba.ca/agricultural-food-sciences/long-term-agronomic-studies/glenlea-long-term-rotation",
+    "doi": null
+  },
+  {
+    "id": "ca-mb-cjss-2022",
+    "title": "Long-term research sites and soil health in Canadian agriculture (CJSS)",
+    "url": "https://cdnsciencepub.com/doi/10.1139/cjss-2021-0174",
+    "doi": "10.1139/cjss-2021-0174"
+  },
+  {
+    "id": "uk-nfsc-carbon-2023",
+    "title": "Zani et al. · Diversified crop rotations and organic amendments for UK soil carbon",
+    "url": "https://www.frontiersin.org/journals/environmental-science/articles/10.3389/fenvs.2023.1113026/full",
+    "doi": "10.3389/fenvs.2023.1113026"
+  },
+  {
+    "id": "uk-nfsc-ghg-2011",
+    "title": "Cooper et al. · Life cycle analysis of GHG emissions in Nafferton systems",
+    "url": "https://www.tandfonline.com/doi/full/10.1016/j.njas.2011.05.002",
+    "doi": "10.1016/j.njas.2011.05.002"
+  },
+  {
+    "id": "dk-foulum-leaching-2011",
+    "title": "Askegaard et al. · Nitrate leaching from organic arable crop rotations (12 years)",
+    "url": "https://doi.org/10.1016/j.agee.2011.04.014",
+    "doi": "10.1016/j.agee.2011.04.014"
+  },
+  {
+    "id": "dk-foulum-orgprints",
+    "title": "Organic Eprints · Danish organic arable rotation leaching archive",
+    "url": "https://orgprints.org/18849/",
+    "doi": null
+  },
+  {
+    "id": "de-wiesengut-2024",
+    "title": "Dietrich et al. · Biodynamic compost preparations in a 27-year organic field trial",
+    "url": "https://doi.org/10.1017/S1742170524000218",
+    "doi": "10.1017/S1742170524000218"
+  }
+]

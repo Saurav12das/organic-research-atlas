@@ -1,0 +1,75 @@
+{
+  "id": "russell-ranch",
+  "name": "Russell Ranch Century Experiment",
+  "design": "Long-term field trial",
+  "period": "Monitoring began 1993",
+  "start_year": 1993,
+  "city": "Davis, California",
+  "region": "California",
+  "country": "United States",
+  "lat": 38.5,
+  "lng": -121.7,
+  "location_type": "Trial town",
+  "focus": "Long-running cropping systems allow researchers to measure soil carbon down to two metres under different combinations of compost and cover crops.",
+  "topics": [
+    "Organic agriculture",
+    "Soil health",
+    "Soil carbon"
+  ],
+  "practices": [
+    "Composting",
+    "Cover cropping",
+    "Crop rotation"
+  ],
+  "crops": [
+    "Maize",
+    "Tomato",
+    "Wheat"
+  ],
+  "soil": null,
+  "soil_group": null,
+  "climate": "Mediterranean",
+  "climate_zone": "Mediterranean",
+  "sources": [
+    "ranch-trial",
+    "ranch-team",
+    "ranch-carbon"
+  ],
+  "contributions": [
+    {
+      "researcher_id": "kate-scow",
+      "institution": "University of California, Davis",
+      "role": "Senior author, 2019 soil carbon study",
+      "source_id": "ranch-team"
+    },
+    {
+      "researcher_id": "nicole-tautges",
+      "institution": "University of California, Davis",
+      "role": "Co-first author, 2019 soil carbon study",
+      "source_id": "ranch-team"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "russell-ranch-e1",
+      "source_id": "ranch-carbon",
+      "year": 2019,
+      "outcome_domain": "Soil carbon & quality",
+      "exposure": "Organic maize–tomato with compost and winter cover crops",
+      "comparator": "The same system at baseline",
+      "outcome": "Soil carbon stock to 2 m",
+      "finding": "Soil carbon stock across the sampled profile increased by 12.6% over 19 years in the organic system.",
+      "limitation": "This is a within-system change. A compost-only treatment would be needed to isolate the contribution of compost.",
+      "measure": "Percent change from baseline",
+      "estimate": 12.6,
+      "unit": "%",
+      "ci95_low": null,
+      "ci95_high": null,
+      "sampling_depth_cm": "0–200 cm",
+      "esm_standardized": true,
+      "transition_status": "Mature (>=5 yrs)"
+    }
+  ],
+  "nutrient_source": "Poultry manure compost + winter legume cover crops",
+  "control_arm": "Conventional maize–tomato & wheat–fallow systems"
+}
