@@ -143,10 +143,13 @@ class AtlasBuildTests(unittest.TestCase):
         self.assertIn("Organic Manure", html)
         self.assertIn("Claim institutional stewardship", html)
         self.assertIn("Laurie Drinkwater", html)
-        self.assertIn('id="tp-threads-card"', html)
-        self.assertIn('id="tp-heatmap"', html)
-        self.assertIn('id="tp-term-chart"', html)
-        self.assertIn('id="tp-cmd-trigger"', html)
+        # The page is complete without JavaScript: every archived paper is in the markup.
+        rodale_pubs = [p for p in self.catalog["publications"] if p["project_id"] == "rodale-fst"]
+        self.assertEqual(html.count('<article class="pub"'), len(rodale_pubs))
+        for marker in ('id="trial-map"', 'id="pub-years"', 'id="pub-q"', 'id="pub-list"', 'id="trial-data"'):
+            self.assertIn(marker, html)
+        self.assertIn("../../css/atlas.css", html)
+        self.assertIn("../../js/trial-page.js", html)
 
         with TemporaryDirectory() as tmp:
             tmp_content = Path(tmp) / "content"
@@ -160,6 +163,29 @@ class AtlasBuildTests(unittest.TestCase):
             (tmp_content / "projects" / "rodale-fst.json").write_text(json.dumps(bad_rodale), encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "Unknown stewardship status"):
                 build_data.load_content(tmp_content)
+
+    def test_frontend_files_referenced_by_pages_exist(self):
+        """The site has no bundler, so a renamed file would only fail in the browser."""
+        import re
+
+        root = build_data.ROOT
+        pages = [root / "index.html"] + sorted(root.glob("trials/*/index.html"))
+        self.assertGreater(len(pages), 1)
+        for page in pages:
+            markup = page.read_text(encoding="utf-8")
+            for ref in re.findall(r'(?:href|src)="([^"#?]+\.(?:css|js|svg|woff2))"', markup):
+                if ref.startswith(("http://", "https://")):
+                    continue
+                self.assertTrue((page.parent / ref).resolve().is_file(), f"{page.relative_to(root)} references missing {ref}")
+        modules = sorted((root / "js").rglob("*.js"))
+        self.assertGreater(len(modules), 5)
+        for module in modules:
+            source = module.read_text(encoding="utf-8")
+            for ref in re.findall(r'(?:from|import\()\s*"(\.{1,2}/[^"]+)"', source):
+                self.assertTrue((module.parent / ref).resolve().is_file(), f"{module.relative_to(root)} imports missing {ref}")
+        styles = (root / "css" / "atlas.css").read_text(encoding="utf-8")
+        for ref in re.findall(r'url\("(\.\./[^"]+)"\)', styles):
+            self.assertTrue((root / "css" / ref).resolve().is_file(), f"atlas.css references missing {ref}")
 
 
 if __name__ == "__main__":

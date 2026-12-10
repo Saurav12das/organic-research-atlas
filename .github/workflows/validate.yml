@@ -17,5 +17,11 @@ jobs:
         run: python3 scripts/build_data.py --check
       - name: Run schema and validation tests
         run: python3 -m unittest discover -s scripts -p "test_*.py" -v
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
       - name: Check JavaScript syntax
-        run: node --check js/config.js js/app.js
+        run: |
+          for file in $(find js -name "*.js" | sort); do
+            node --check "$file"
+          done

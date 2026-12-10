@@ -20,6 +20,28 @@ def format_coords(lat, lng):
     return f"{abs(lat):.2f}° {ns}, {abs(lng):.2f}° {ew}"
 
 
+def signed(n):
+    """Explicit plus and a true minus sign, matching the web app."""
+    text = f"{abs(n):g}"
+    return ("−" + text) if n < 0 else ("+" + text if n > 0 else text)
+
+
+def estimate_parts(ev):
+    """(value, detail) for a numeric estimate, or None when the source reports no single number."""
+    est = ev.get("estimate")
+    if est is None:
+        return None
+    measure = ev.get("measure") or ""
+    low, high = ev.get("ci95_low"), ev.get("ci95_high")
+    if ev.get("unit") == "%" or measure.lower().startswith("percent"):
+        ci = f"95% CI {signed(low)} to {signed(high)}%" if low is not None else None
+        value = signed(est) + "%"
+    else:
+        ci = f"95% CI {low:g}–{high:g}" if low is not None else None
+        value = ("HR " if ev.get("unit") == "HR" else "") + f"{est:g}"
+    return value, " · ".join(x for x in (measure, ci) if x)
+
+
 def build_trial_html(project, catalog):
     pid = project["id"]
     profile = project.get("profile") or {}
@@ -42,9 +64,6 @@ def build_trial_html(project, catalog):
 
     cataloged_pubs = [p for p in pub_list if p["status"] != "pending"]
     pending_pubs = [p for p in pub_list if p["status"] == "pending"]
-    journal_cnt = sum(1 for p in pub_list if p["doc_type"] in ("Journal article", "Preprint"))
-    report_cnt = sum(1 for p in pub_list if p["doc_type"] == "Report / synthesis")
-    chapter_cnt = sum(1 for p in pub_list if p["doc_type"] == "Chapter / thesis")
     verified_cnt = sum(1 for p in pub_list if p["status"] == "verified")
     review_cnt = len(pub_list) - verified_cnt
 
@@ -148,209 +167,341 @@ def build_trial_html(project, catalog):
         },
     }
 
-    # Build HTML fragments
-    steward_pill_cls = "steward-pill verified" if is_verified_steward else "steward-pill"
-    steward_label = (
-        f"Institution-stewarded · {host_inst}"
-        if is_verified_steward
-        else f"Atlas-indexed · Open for {host_inst} stewardship"
-    )
-
-    # Metrics strip (color-coded elevated editorial KPI cards)
+    # ---------- Page fragments ----------
+    category = project.get("category") or "field"
+    cat_cls = f"cat-{category if category in ('field', 'diet', 'cohort') else 'field'}"
     treatments = profile.get("treatments") or []
-    metrics_html = (
-        f'<div class="trial-metric"><strong>{age} yrs</strong><span>{escape(project["period"])} – {reviewed_year}</span></div>'
-        if age is not None
-        else f'<div class="trial-metric"><strong>{escape(project["period"])}</strong><span>Study timeframe</span></div>'
-    )
-    metrics_html += (
-        f'<div class="trial-metric m-teal"><strong>{escape(profile.get("plot_count") or "Field scale")}</strong>'
-        f'<span>{escape(profile.get("site_area") or project["design"])}</span></div>'
-        f'<div class="trial-metric m-warm"><strong>{len(cataloged_pubs)}</strong>'
-        f'<span>Indexed papers{f" (+{len(pending_pubs)} pending)" if pending_pubs else ""}</span></div>'
-        f'<div class="trial-metric m-indigo"><strong>{len(treatments) or len(ev_list)}</strong>'
-        f'<span>{"Core cropping systems" if treatments else "Structured findings"}</span></div>'
-    )
-
-    # Treatments cards (color-differentiated per cropping system)
-    treatments_html = ""
-    for tr in treatments:
-        is_conv = tr.get("tone") == "conventional"
-        is_legume = (not is_conv) and ("legume" in (tr.get("name") or "").lower() or (tr.get("code") or "").upper() == "OL")
-        tone_cls = " conventional" if is_conv else (" legume" if is_legume else "")
-        treatments_html += (
-            f'<article class="treatment-card{tone_cls}">'
-            f'<div class="treatment-top"><h3>{escape(tr["name"])}</h3>'
-            f'<span class="treatment-code">{escape(tr["code"])}</span></div>'
-            f'<dl class="treatment-dl">'
-            f'<dt>Fertility &amp; nutrient inputs</dt><dd>{escape(tr["fertility"])}</dd>'
-            f'<dt>Crop rotation</dt><dd>{escape(tr["rotation"])}</dd>'
-            f'<dt>Tillage regime</dt><dd>{escape(tr["tillage"])}</dd>'
-            f'<dt>Weed &amp; pest control</dt><dd>{escape(tr["weed_control"])}</dd>'
-            f'</dl></article>'
-        )
-
-    # Milestones
     milestones = profile.get("milestones") or []
+    datasets = profile.get("datasets") or []
+    official_url = stewardship.get("steward_url") or sources_by_id[project["sources"][0]]["url"]
+    span_text = f"Running since {project['start_year']} · {age} years" if age is not None else project["period"]
+
+    def ext_link(url, label, cls="ext"):
+        return f'<a class="{cls}" href="{escape(url)}" target="_blank" rel="noopener">{label}</a>'
+
+    # At a glance
+    facts = [
+        ("Established", f"{project['start_year']}" if project.get("start_year") else project["period"]),
+        ("Location", escape(place_str) + '<br><span class="muted">' + format_coords(project["lat"], project["lng"]) + ", approximate</span>"),
+        ("Site", escape(profile["site_area"]) if profile.get("site_area") else None),
+        ("Plots", escape(", ".join(x for x in (profile.get("plot_count"), profile.get("replications")) if x)) or None),
+        ("Climate", escape(project.get("climate") or project.get("climate_zone") or "") or None),
+        ("Soil", escape(project.get("soil") or project.get("soil_group") or "") or None),
+        ("Crops", escape(", ".join(project.get("crops") or [])) or None),
+        ("Organic system", escape(project.get("nutrient_source") or "") or None),
+        ("Compared with", escape(project.get("control_arm") or "") or None),
+    ]
+    facts_html = "".join(f"<dt>{label}</dt><dd>{value}</dd>" for label, value in facts if value)
+
+    # Design: one column per cropping system, one row per management factor
+    treatments_html = ""
+    if treatments:
+        head_cells = "".join(
+            f'<th scope="col" class="{"is-control" if tr.get("tone") == "conventional" else cat_cls}">'
+            f'<span class="kicker">{escape(tr["code"])}</span><b>{escape(tr["name"])}</b></th>'
+            for tr in treatments
+        )
+        rows = "".join(
+            f'<tr><th scope="row">{label}</th>' + "".join(f"<td>{escape(tr[key])}</td>" for tr in treatments) + "</tr>"
+            for label, key in (
+                ("Fertility", "fertility"), ("Rotation", "rotation"), ("Tillage", "tillage"), ("Weeds and pests", "weed_control"),
+            )
+        )
+        treatments_html = (
+            '<h3 class="h-sub">Cropping systems compared</h3>'
+            f'<div class="table-scroll"><table class="compare treatments" style="--cols:{len(treatments)}">'
+            f"<thead><tr><td></td>{head_cells}</tr></thead><tbody>{rows}</tbody></table></div>"
+        )
+    measured_html = ""
+    if profile.get("measured_domains"):
+        items = "".join(f"<li>{escape(item)}</li>" for item in profile["measured_domains"])
+        measured_html = f'<h3 class="h-sub">What is measured</h3><ul class="measured">{items}</ul>'
+
     milestones_html = "".join(
-        f'<div class="milestone-card"><span class="milestone-yr">{escape(str(m["year"]))}</span>'
-        f'<strong>{escape(m["title"])}</strong><p>{escape(m["detail"])}</p></div>'
+        f'<li><span class="ms-year num">{escape(str(m["year"]))}</span>'
+        f'<div><b>{escape(m["title"])}</b><p>{escape(m["detail"])}</p></div></li>'
         for m in milestones
     )
 
-    # Structured Atlas-curated Evidence cards
-    ev_cards_html = ""
+    # Findings (same markup as the Evidence view)
+    transition_labels = {
+        "Mature (>=5 yrs)": "Established system, 5+ years",
+        "Conversion (<5 yrs)": "Conversion years",
+        "Transition + established": "Conversion and established years",
+    }
+    findings_html = ""
     for ev in ev_list:
         src = sources_by_id.get(ev["source_id"], {})
-        pills = []
+        chips = []
         if ev.get("sampling_depth_cm"):
-            pills.append(f'<span class="method-pill">Depth: {escape(ev["sampling_depth_cm"])}</span>')
+            chips.append(f'<span class="badge">Depth {escape(ev["sampling_depth_cm"])}</span>')
         if ev.get("esm_standardized") is True:
-            pills.append('<span class="method-pill esm-yes">ESM standardized</span>')
+            chips.append('<span class="badge badge-strong">Equivalent soil mass</span>')
         elif ev.get("esm_standardized") is False:
-            pills.append('<span class="method-pill">Fixed depth (non-ESM)</span>')
-        if ev.get("transition_status") and ev["transition_status"] != "Not applicable":
-            pills.append(f'<span class="method-pill">{escape(ev["transition_status"])}</span>')
-        pills_html = f'<div class="method-strip">{"".join(pills)}</div>' if pills else ""
-        dom_low = ev["outcome_domain"].lower()
-        tone = "warm" if ("yield" in dom_low or "health" in dom_low) else ("indigo" if "economic" in dom_low else "")
-        card_tone_cls = " tone-warm" if tone == "warm" else (" tone-indigo" if tone == "indigo" else "")
-        est_val = ev.get("estimate")
-        pull_metric_html = ""
-        if est_val is not None:
-            unit = ev.get("unit") or ""
-            if unit == "%":
-                est_txt = f"{'+' if est_val > 0 else ''}{est_val:g}%"
-            elif unit == "HR":
-                est_txt = f"HR {est_val:g}"
-            else:
-                est_txt = f"{est_val:g}{(' ' + unit) if unit else ''}"
-            m_cls = " neg" if est_val < 0 else (" indigo" if tone == "indigo" else "")
-            ev_yr_lbl = f" · {ev['year']}" if ev.get("year") else ""
-            m_meta = f"{ev.get('measure') or ev['outcome']}{ev_yr_lbl}"
-            pull_metric_html = (
-                f'<div class="finding-metric-hero{m_cls}">'
-                f'<strong class="finding-metric-val">{escape(est_txt)}</strong>'
-                f'<span class="finding-metric-meta">{escape(m_meta)}</span></div>'
+            chips.append('<span class="badge">Fixed depth</span>')
+        if transition_labels.get(ev.get("transition_status")):
+            chips.append(f'<span class="badge">{transition_labels[ev["transition_status"]]}</span>')
+        est = estimate_parts(ev)
+        estimate_html = (
+            f'<div class="estimate"><strong>{escape(est[0])}</strong><span>{escape(est[1])}</span></div>'
+            if est else '<div class="estimate estimate-none"><span>Reported without a single effect size</span></div>'
+        )
+        foot = (ext_link(src["url"], "Read the source") if src.get("url") else "") + (
+            f'<span class="doi">doi:{escape(src["doi"])}</span>' if src.get("doi") else ""
+        )
+        year_html = f'<span class="num">{ev["year"]}</span>' if ev.get("year") else ""
+        chips_html = f'<div class="method">{"".join(chips)}</div>' if chips else ""
+        caveat_html = f'<p class="caveat"><b>Caveat.</b> {escape(ev["limitation"])}</p>' if ev.get("limitation") else ""
+        findings_html += (
+            f'<article class="finding" id="finding-{escape(ev["id"])}">'
+            f'<div class="finding-meta"><span class="domain">{escape(ev["outcome_domain"])}</span>{year_html}</div>'
+            f'<div class="finding-main"><h4>{escape(ev["outcome"])}</h4>'
+            f'<p class="finding-vs"><b>{escape(ev["exposure"])}</b> <span>compared with</span> <b>{escape(ev["comparator"])}</b></p>'
+            f'<p class="finding-text">{escape(ev["finding"])}</p>{chips_html}{caveat_html}</div>'
+            f'<div class="finding-aside">{estimate_html}<div class="finding-foot">{foot}'
+            f'<span class="cite-links"><button type="button" class="link-btn" data-cite="{escape(ev["id"])}">Copy citation</button>'
+            f'<button type="button" class="link-btn" data-cite-bib="{escape(ev["id"])}">BibTeX</button></span></div></div>'
+            "</article>"
+        )
+
+    # Publication archive: every record is in the HTML; the script only filters it
+    status_labels = {
+        "verified": ("Checked against source", "badge-strong"),
+        "measures_only": ("Measures only", "badge-warn"),
+        "catalog_only": ("Title only", "badge-warn"),
+        "pending": ("Pending details", "badge-warn"),
+    }
+    # Newest first; records still waiting for details go last
+    pubs_sorted = sorted(pub_list, key=lambda x: (x["status"] == "pending", -(x.get("year") or 0), x.get("title") or ""))
+    pubs_html = ""
+    for pub in pubs_sorted:
+        link = f'https://doi.org/{pub["doi"]}' if pub.get("doi") else (pub.get("url") or "")
+        title_html = (
+            ext_link(link, escape(pub["title"]), "pub-title ext") if link else f'<span class="pub-title">{escape(pub["title"])}</span>'
+        )
+        by = escape("; ".join(pub.get("authors") or []))
+        if pub.get("venue"):
+            by += (" · " if by else "") + f'<i>{escape(pub["venue"])}</i>'
+        label, badge_cls = status_labels.get(pub["status"], status_labels["pending"])
+        summary = pub.get("finding") or (f'Measured: {pub["outcome"]}.' if pub.get("outcome") else "")
+        tags = (
+            f'<span class="badge">{escape(pub["doc_type"])}</span>'
+            f'<span class="badge {badge_cls}">{label}</span>'
+            + "".join(f'<span class="tag">{escape(t)}</span>' for t in pub.get("topics") or [])
+        )
+        pubs_html += (
+            f'<article class="pub" id="pub-{escape(pub["id"])}" data-pub="{escape(pub["id"])}" data-year="{pub.get("year") or ""}" '
+            f'data-type="{escape(pub["doc_type"])}" data-status="{escape(pub["status"])}" '
+            f'data-topics="{escape("|".join(pub.get("topics") or []))}">'
+            f'<span class="pub-year num">{pub.get("year") or "n.d."}</span><div class="pub-main">{title_html}'
+            + (f'<p class="pub-by">{by}</p>' if by else "")
+            + (f'<p class="pub-finding">{escape(summary)}</p>' if summary else "")
+            + f'<div class="pub-tags">{tags}</div>'
+            f'<p class="cite-links"><button type="button" class="link-btn" data-cite-pub="{escape(pub["id"])}">Copy citation</button>'
+            f'<button type="button" class="link-btn" data-cite-pub-bib="{escape(pub["id"])}">BibTeX</button></p>'
+            "</div></article>"
+        )
+
+    year_counts = Counter(p["year"] for p in pub_list if p.get("year"))
+    yearbars_html = ""
+    year_axis_html = ""
+    if year_counts:
+        first_year, last_year = min(year_counts), max(max(year_counts), reviewed_year)
+        peak = max(year_counts.values())
+        n_years = last_year - first_year + 1
+        for year in range(first_year, last_year + 1):
+            n = year_counts.get(year, 0)
+            yearbars_html += (
+                f'<button type="button" class="yb" data-year="{year}" data-n="{n}" aria-pressed="false" '
+                f'aria-label="{year}: {n} {"paper" if n == 1 else "papers"}"{" disabled" if not n else ""}>'
+                f'<i style="height:{(n / peak * 100):.1f}%"><b style="height:100%"></b></i></button>'
             )
-        doi_html = f'<span class="doi-tag">doi:{escape(src["doi"])}</span>' if src.get("doi") else ""
-        ev_yr_suffix = f" · {ev['year']}" if ev.get("year") else ""
-        src_link = (
-            f'<a href="{escape(src["url"])}" target="_blank" rel="noopener">Primary study{ev_yr_suffix} ↗</a>'
-            if src.get("url") else ""
+        year_axis_html = "".join(
+            f'<span style="left:{((year - first_year + 0.5) / n_years * 100):.2f}%">{year}</span>'
+            for year in range(first_year, last_year + 1) if year % 5 == 0
         )
-        ev_cards_html += (
-            f'<article class="compare-card{card_tone_cls}">'
-            f'<div class="compare-card-top"><div>'
-            f'<h3 style="font-size:1.38rem">{escape(ev["outcome"])}</h3>'
-            f'<div class="meta">{escape(src.get("title") or project["name"])}</div></div>'
-            f'<span class="domain-pill {tone}">{escape(ev["outcome_domain"])}</span></div>'
-            f'{pull_metric_html}'
-            f'{pills_html}'
-            f'<dl><dt>Exposure</dt><dd>{escape(ev["exposure"])}</dd>'
-            f'<dt>Comparator</dt><dd>{escape(ev["comparator"])}</dd></dl>'
-            f'<p class="finding-prose">{escape(ev["finding"])}</p>'
-            f'<p class="limits"><strong>Limits.</strong> {escape(ev["limitation"])}</p>'
-            f'<div class="evidence-foot">{src_link}{doi_html}'
-            f'<div class="foot-right">'
-            f'<button type="button" class="copy-btn" data-copy-ev-apa="{escape(ev["id"])}">Copy APA</button>'
-            f'<button type="button" class="copy-btn" data-copy-ev-bib="{escape(ev["id"])}">Copy BibTeX</button>'
-            f'</div></div></article>'
-        )
+    else:
+        peak = 0
 
-    # Initial SSR HTML for publications (seo-friendly fallback before JS hydrates)
-    ssr_parts = []
-    for pub in sorted(cataloged_pubs, key=lambda x: -(x.get("year") or 0))[:12]:
-        auth_html = (
-            f'<div class="trial-pub-authors">{escape("; ".join(pub["authors"]))}</div>'
-            if pub.get("authors") else ""
-        )
-        venue_html = f'<div class="trial-pub-venue">{escape(pub["venue"])}</div>' if pub.get("venue") else ""
-        find_html = f'<p class="trial-pub-finding">{escape(pub["finding"])}</p>' if pub.get("finding") else ""
-        ssr_parts.append(
-            f'<article class="trial-pub-card">'
-            f'<div class="trial-pub-card-top"><span class="pub-year-badge">{escape(str(pub.get("year") or "—"))}</span>'
-            f'<span class="pub-type-badge">{escape(pub["doc_type"])}</span></div>'
-            f'<div class="trial-pub-title">{escape(pub["title"])}</div>'
-            f'{auth_html}{venue_html}{find_html}</article>'
-        )
-    ssr_pubs_html = "".join(ssr_parts)
+    topic_counts = Counter(t for p in pub_list for t in (p.get("topics") or []))
+    topic_options = "".join(
+        f'<option value="{escape(t)}">{escape(t)} ({n})</option>' for t, n in sorted(topic_counts.items(), key=lambda x: (-x[1], x[0]))
+    )
+    type_counts = Counter(p["doc_type"] for p in pub_list)
+    type_options = "".join(
+        f'<option value="{escape(t)}">{escape(t)} ({n})</option>' for t, n in sorted(type_counts.items(), key=lambda x: (-x[1], x[0]))
+    )
+    coauthors_html = "".join(
+        f'<button type="button" class="chip" data-author="{escape(name)}" aria-pressed="false">{escape(name)}<span class="n">{cnt}</span></button>'
+        for name, cnt in top_coauthors[:10]
+    )
+    pub_years = sorted(year_counts)
+    archive_summary = (
+        f"{len(pub_list)} papers, reports and theses from {pub_years[0]} to {pub_years[-1]}. "
+        f"{verified_cnt} have a summary checked against the source, {review_cnt - len(pending_pubs)} are listed by title or measures only"
+        + (f", and {len(pending_pubs)} are waiting for details." if pending_pubs else ".")
+    ) if pub_list else ""
 
-    # Team & Cross-Trial Bridges HTML
-    team_items_html = ""
+    # People
+    team_html = ""
     for c in team:
         person = people_by_id[c["researcher_id"]]
         src = sources_by_id.get(c["source_id"], {})
-        orcid_html = (
-            f'<a class="orcid-badge" href="https://orcid.org/{escape(person["orcid"])}" target="_blank" rel="noopener">ORCID {escape(person["orcid"])} ↗</a>'
-            if person.get("orcid") else ""
+        links = []
+        if person.get("orcid"):
+            links.append(ext_link(f'https://orcid.org/{person["orcid"]}', "ORCID"))
+        if src.get("url"):
+            links.append(ext_link(src["url"], "Credit source"))
+        team_html += (
+            f'<li class="person"><a class="person-name" href="../../?view=network&amp;person={escape(person["id"])}">{escape(person["name"])}</a>'
+            f'<span class="person-role">{escape(c["role"])}, {escape(c["institution"])}</span>'
+            f'<span class="person-links">{" ".join(links)}</span></li>'
         )
-        role_src = f' · <a href="{escape(src["url"])}" target="_blank" rel="noopener">Source ↗</a>' if src.get("url") else ""
-        team_items_html += (
-            f'<div class="team-item"><div><strong>{escape(person["name"])}</strong>'
-            f'<small>{escape(c["role"])} · {escape(c["institution"])}{role_src}</small></div>'
-            f'{orcid_html}</div>'
-        )
-
     bridges_html = ""
     for b in bridges:
         person = b["person"]
         other_names = ", ".join(projects_by_id[c["project_id"]]["name"] for c in b["credits"])
         other_insts = ", ".join(sorted({c["institution"] for c in b["credits"]}))
-        yr_span = f"{min(b['years'])}–{max(b['years'])}" if len(set(b["years"])) > 1 else (str(b["years"][0]) if b["years"] else "")
-        orcid_html = (
-            f'<a class="orcid-badge" href="https://orcid.org/{escape(person["orcid"])}" target="_blank" rel="noopener">ORCID ↗</a>'
-            if person.get("orcid") else ""
-        )
+        years = sorted(set(b["years"]))
+        yr_span = f", {years[0]} to {years[-1]}" if len(years) > 1 else (f", {years[0]}" if years else "")
+        surname = person["name"].split()[-1]
         bridges_html += (
-            f'<div class="team-item"><div><strong>{escape(person["name"])}</strong>'
-            f'<small>{escape(other_insts)} · Credited on <strong>{escape(other_names)}</strong></small>'
-            f'<small>Co-authored {b["pub_count"]} indexed {project["name"]} {"paper" if b["pub_count"] == 1 else "papers"}{f" ({yr_span})" if yr_span else ""}.</small></div>'
-            f'{orcid_html}</div>'
+            f'<li class="person"><a class="person-name" href="../../?view=network&amp;person={escape(person["id"])}">{escape(person["name"])}</a>'
+            f'<span class="person-role">{escape(other_insts)}. Credited at {escape(other_names)}.</span>'
+            f'<span class="person-links"><button type="button" class="link-btn" data-author="{escape(surname)}">'
+            f'{b["pub_count"]} {"paper" if b["pub_count"] == 1 else "papers"} here{yr_span}</button></span></li>'
         )
 
-    coauthors_html = "".join(
-        f'<button type="button" class="coauthor-chip" data-tp-author="{escape(name)}">'
-        f'{escape(name)}<span>{cnt}</span></button>'
-        for name, cnt in top_coauthors
-    )
-
-    # Open Datasets & SQL snippet
-    datasets = profile.get("datasets") or []
+    # Data and stewardship
     datasets_html = "".join(
-        f'<div class="dataset-row"><div class="dataset-row-top">'
-        f'<a href="{escape(ds["url"])}" target="_blank" rel="noopener">{escape(ds["title"])} ↗</a>'
-        f'<span class="method-pill">{escape(ds["kind"])}</span></div>'
-        f'<p>{escape(ds["note"])}</p></div>'
+        f'<li>{ext_link(ds["url"], escape(ds["title"]))}<span class="badge">{escape(ds["kind"])}</span>'
+        f'<p>{escape(ds["note"])}</p></li>'
         for ds in datasets
     )
-
     sql_snippet = (
-        f"SELECT year, doc_type, authors, title, doi\n"
-        f"FROM publications\n"
+        "SELECT year, doc_type, authors, title, doi\n"
+        "FROM publications\n"
         f"WHERE project_id = '{pid}' AND status = 'verified'\n"
-        f"ORDER BY year DESC;"
+        "ORDER BY year DESC;"
     )
+    sample_archive = stewardship.get("sample_archive") or ""
+    steward_status = (
+        f"This page is maintained by {escape(host_inst)}."
+        if is_verified_steward
+        else f"This page is compiled by the atlas from public sources. {escape(host_inst)} has not yet reviewed it."
+    )
+    steward_person = ""
+    if stewardship.get("steward_name"):
+        steward_person = (
+            f'<p class="note-line">Trial contact: {escape(stewardship["steward_name"])}'
+            + (f', {escape(stewardship["steward_role"])}' if stewardship.get("steward_role") else "")
+            + f'. Last checked {escape(stewardship.get("last_verified") or reviewed_on)}.</p>'
+        )
 
-    # Embedded client payload (only sources needed by this trial)
+    # Data the page script needs for citations and the site map
     trial_source_ids = set(project["sources"]) | {c["source_id"] for c in team} | {e["source_id"] for e in ev_list}
     client_payload = {
         "project": {
-            "id": pid,
-            "name": project["name"],
-            "city": project["city"],
-            "country": project["country"],
-            "lat": project["lat"],
-            "lng": project["lng"],
-            "period": project["period"],
+            "id": pid, "name": project["name"], "city": project["city"], "country": project["country"],
+            "lat": project["lat"], "lng": project["lng"], "period": project["period"], "category": category,
         },
+        "team": [people_by_id[c["researcher_id"]]["name"] for c in team],
         "evidence": ev_list,
         "publications": pub_list,
         "sources": [sources_by_id[sid] for sid in sorted(trial_source_ids) if sid in sources_by_id],
     }
 
-    measured_li = "".join(f"<li>{escape(item)}</li>" for item in (profile.get("measured_domains") or []))
-    sample_archive = stewardship.get("sample_archive") or ""
+    nav_items = [("design", "Design", None)]
+    if milestones:
+        nav_items.append(("milestones", "Milestones", None))
+    if ev_list:
+        nav_items.append(("findings", "Findings", len(ev_list)))
+    if pub_list:
+        nav_items.append(("publications", "Publications", len(pub_list)))
+    nav_items.append(("people", "People", len(team) + len(bridges)))
+    nav_items.append(("stewardship", "Data and stewardship", None))
+    subnav_html = "".join(
+        f'<a href="#{anchor}">{label}' + (f' <span class="n">{count}</span>' if count is not None else "") + "</a>"
+        for anchor, label, count in nav_items
+    )
+
+    design_html = "".join(
+        f'<p class="prose">{escape(profile[key])}</p>' for key in ("experimental_design", "established_context") if profile.get(key)
+    ) or f'<p class="prose">{escape(project["focus"])}</p>'
+    milestones_section = (
+        f'<section class="block" id="milestones"><div class="block-head"><div><h2>Milestones</h2></div></div>'
+        f'<ol class="milestones">{milestones_html}</ol></section>'
+    ) if milestones else ""
+    findings_section = (
+        f'<section class="block" id="findings"><div class="block-head"><div><h2>Findings</h2>'
+        f'<p>{len(ev_list)} published {"comparison" if len(ev_list) == 1 else "comparisons"} indexed from this trial, each with its main caveat. '
+        f'<a href="../../?view=evidence">See findings from every study</a>.</p></div></div>'
+        f'<div class="findings-wide">{findings_html}</div></section>'
+    ) if ev_list else ""
+    publications_section = (
+        f'<section class="block" id="publications"><div class="block-head"><div><h2>Publication archive</h2>'
+        f'<p>{archive_summary}</p></div>'
+        f'<div class="block-tools"><a class="btn" href="../../data/publications.csv" download>Download as CSV</a></div></div>'
+        f'<figure class="chart panel yearchart"><figcaption><h3>Papers per year</h3>'
+        f'<p>Select a year to see its papers. Tallest bar: {peak} papers.</p></figcaption>'
+        f'<div class="yearbars" id="pub-years">{yearbars_html}</div>'
+        f'<div class="yearaxis" aria-hidden="true">{year_axis_html}</div></figure>'
+        '<div class="filterbar" id="pub-filters">'
+        '<label class="search-field"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="m10.6 10.6 3.2 3.2"/></svg>'
+        '<span class="sr-only">Search this archive</span>'
+        '<input class="field" id="pub-q" type="search" placeholder="Search titles, authors and findings" autocomplete="off"></label>'
+        f'<label><span class="sr-only">Topic</span><select class="select" id="pub-topic"><option value="">All topics</option>{topic_options}</select></label>'
+        f'<label><span class="sr-only">Type</span><select class="select" id="pub-type"><option value="">All types</option>{type_options}</select></label>'
+        '<label class="check"><input type="checkbox" id="pub-verified">Checked summaries only</label>'
+        '<span class="filterbar-count" id="pub-count" aria-live="polite"></span>'
+        '<button type="button" class="btn btn-ghost btn-sm" id="pub-clear" hidden>Clear filters</button></div>'
+        f'<div class="chips pub-authors" id="pub-authors"><span class="chips-label">Frequent authors</span>{coauthors_html}</div>'
+        f'<div class="pub-list" id="pub-list">{pubs_html}</div>'
+        '<div class="empty panel" id="pub-empty" hidden><strong>No papers match.</strong>Try a broader search or clear the filters.</div>'
+        '<p class="pub-more"><button type="button" class="btn" id="pub-more" hidden></button></p>'
+        "</section>"
+    ) if pub_list else ""
+    bridges_block = (
+        f'<div><h3 class="h-sub">Researchers from other studies who publish here</h3><ul class="people-list">{bridges_html}</ul></div>'
+    ) if bridges else ""
+    datasets_block = (
+        f'<div><h3 class="h-sub">Datasets and reports</h3><ul class="dataset-list">{datasets_html}</ul></div>'
+    ) if datasets else ""
+    samples_block = (
+        f'<div><h3 class="h-sub">Sample archive</h3><p class="prose">{escape(sample_archive)}</p></div>'
+    ) if sample_archive else ""
+
+    brand_svg = (
+        '<svg viewBox="0 0 32 32" aria-hidden="true">'
+        '<rect x="3" y="3" width="8" height="8" rx="1" fill="#076941"/><rect x="12" y="3" width="8" height="8" rx="1" fill="#9cc9b2"/><rect x="21" y="3" width="8" height="8" rx="1" fill="#076941"/>'
+        '<rect x="3" y="12" width="8" height="8" rx="1" fill="#9cc9b2"/><rect x="12" y="12" width="8" height="8" rx="1" fill="#c32e85"/><rect x="21" y="12" width="8" height="8" rx="1" fill="#9cc9b2"/>'
+        '<rect x="3" y="21" width="8" height="8" rx="1" fill="#076941"/><rect x="12" y="21" width="8" height="8" rx="1" fill="#9cc9b2"/><rect x="21" y="21" width="8" height="8" rx="1" fill="#076941"/>'
+        "</svg>"
+    )
+    search_svg = (
+        '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">'
+        '<circle cx="7" cy="7" r="4.6"/><path d="m10.6 10.6 3.2 3.2"/></svg>'
+    )
+    tab_icons = {
+        "map": '<path d="M8 14s4.5-4.1 4.5-7.5a4.5 4.5 0 0 0-9 0C3.5 9.9 8 14 8 14Z"/><circle cx="8" cy="6.5" r="1.6"/>',
+        "evidence": '<path d="M2.5 13.5h11M4.5 11V7.5M8 11V3.5M11.5 11V6"/>',
+        "trials": '<path d="M2.5 4h7M5.5 8h8M3.5 12h6"/>',
+        "people": '<circle cx="6" cy="5.5" r="2.2"/><path d="M2 13c.4-2.2 2-3.4 4-3.4s3.600 1.200 4 3.400"/><circle cx="11.5" cy="6.2" r="1.7"/><path d="M11.3 9.6c1.5.1 2.500 1.100 2.800 2.900"/>',
+        "data": '<ellipse cx="8" cy="4.2" rx="5" ry="1.9"/><path d="M3 4.2v7.6c0 1 2.200 1.900 5 1.900s5-.9 5-1.900V4.2M3 8c0 1 2.200 1.900 5 1.900s5-.9 5-1.900"/>',
+    }
+    nav_links = [
+        ("map", "Map", "../../"), ("evidence", "Evidence", "../../?view=evidence"), ("trials", "Trials", "../../?view=trials"),
+        ("people", "People", "../../?view=network"), ("data", "Data", "../../?view=data"),
+    ]
+    current = ' aria-current="page"'
+    topnav_html = "".join(
+        f'<a href="{href}"{current if key == "trials" else ""}>{label}</a>' for key, label, href in nav_links
+    )
+    tabbar_html = "".join(
+        f'<a href="{href}"{current if key == "trials" else ""}>'
+        f'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{tab_icons[key]}</svg>{label}</a>'
+        for key, label, href in nav_links
+    )
 
     return f"""<!doctype html>
 <html lang="en">
@@ -366,406 +517,109 @@ def build_trial_html(project, catalog):
   <meta property="og:description" content="{escape(meta_desc)}">
   <meta property="og:url" content="{escape(canonical_url)}">
   <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../../assets/fonts/libre-franklin-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../assets/fonts/besley-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../../vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="../../css/style.css">
-  <link rel="stylesheet" href="../../css/trial-page.css">
+  <link rel="stylesheet" href="../../css/atlas.css">
   <script type="application/ld+json">{safe_json_script(json_ld)}</script>
 </head>
-<body id="top">
-  <a class="skip" href="#trial-main">Skip to trial profile</a>
+<body class="trial-page">
+  <a class="skip-link" href="#main">Skip to content</a>
 
-  <header class="app-header">
-    <div class="header-left">
-      <a class="brand" href="../../">
-        <svg class="brand-mark" viewBox="0 0 28 28" aria-hidden="true">
-          <rect width="28" height="28" rx="7" fill="#1d4ed8"/>
-          <circle cx="14" cy="14" r="8.5" fill="none" stroke="#ffffff" stroke-width="1.5" opacity="0.9"/>
-          <ellipse cx="14" cy="14" rx="4.2" ry="8.5" fill="none" stroke="#ffffff" stroke-width="1.25" opacity="0.72"/>
-          <line x1="5.5" y1="14" x2="22.5" y2="14" stroke="#ffffff" stroke-width="1.25" opacity="0.72"/>
-          <circle cx="14" cy="14" r="2.1" fill="#fb923c"/>
-        </svg>
-        <span>Organic Research Atlas</span>
-      </a>
-      <span class="header-counts">Long-Term Trial Profile</span>
-    </div>
-
-    <nav class="trial-header-links" aria-label="Atlas workspace views">
-      <a href="../../">Atlas</a>
-      <a href="../../?view=evidence">Evidence</a>
-      <a href="../../?view=trials" class="active">Trials &amp; Timeline</a>
-      <a href="../../?view=network">Network</a>
-      <a href="../../?view=data">Data &amp; Submit</a>
-    </nav>
-
-    <div class="header-right">
-      <button type="button" id="tp-cmd-trigger" class="cmd-trigger-btn" title="Jump to publication archive search (press /)" aria-label="Search trial archive">
-        <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m10.5 10.5 3.3 3.3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-        <span class="cmd-trigger-lbl">Search archive</span>
-        <kbd>/</kbd>
-      </button>
-      <a class="compare-tray-btn" href="{escape(compare_href)}" style="text-decoration:none">Compare</a>
-      <a class="contribute-btn" href="#stewardship">Manage trial</a>
+  <header class="topbar">
+    <a class="brand" href="../../" aria-label="Organic Research Atlas, home">{brand_svg}<span>Organic Research Atlas</span></a>
+    <nav class="nav" aria-label="Sections">{topnav_html}</nav>
+    <div class="topbar-tools">
+      <button type="button" class="search-trigger" id="archive-search-open">{search_svg}<span>Search this trial's papers</span><kbd>/</kbd></button>
+      <a class="btn" href="../../?view=contribute" id="contribute-link" aria-label="Add a study">Add<span class="hide-narrow">a study</span></a>
     </div>
   </header>
 
-  <main id="trial-main" class="trial-shell">
-    <div class="trial-hero-band">
-      <div class="trial-wrap">
-        <div class="trial-topbar">
-          <nav class="trial-crumb" aria-label="Breadcrumb">
-            <a href="../../">Atlas</a>
-            <span aria-hidden="true">/</span>
-            <a href="../../?view=trials">Long-term trials</a>
-            <span aria-hidden="true">/</span>
-            <span>{escape(project["name"])}</span>
-          </nav>
-          <div class="steward-badge-row">
-            <span class="{steward_pill_cls}"><i class="steward-dot" aria-hidden="true"></i>{escape(steward_label)}</span>
-            <a class="steward-link" href="#stewardship">Claim or update →</a>
-          </div>
-        </div>
+  <main id="main" class="page">
+    <nav class="crumb" aria-label="Breadcrumb"><a href="../../?view=trials">Trials</a><span aria-hidden="true">/</span><span>{escape(project["name"])}</span></nav>
 
-        <section class="trial-hero" aria-label="Trial summary">
-          <div>
-            <p class="trial-eyebrow">{escape(project["design"])} · {escape(project["period"])}{f" · {age} years running" if age is not None else ""}</p>
-            <h1>{escape(project["name"])}</h1>
-            <p class="trial-loc">
-              <span>{escape(place_str)}</span>
-              <span>·</span>
-              <span>Host: <strong>{escape(host_inst)}</strong></span>
-              <code>{escape(format_coords(project["lat"], project["lng"]))}</code>
-            </p>
-            <p class="trial-tagline">{escape(tagline)}</p>
+    <header class="trial-head">
+      <p class="detail-kicker"><i class="dot {cat_cls}"></i><span class="kicker">{escape(project["design"])}</span><span class="badge">{escape(span_text)}</span></p>
+      <h1>{escape(project["name"])}</h1>
+      <p class="trial-lead">{escape(tagline)}</p>
+      <div class="detail-actions">
+        <a class="btn btn-primary" href="{escape(compare_href)}">Compare with other trials</a>
+        <a class="btn" href="../../?trial={escape(pid)}">Open on the map</a>
+        {ext_link(official_url, "Official trial site", "btn ext")}
+      </div>
+    </header>
 
-            <div class="trial-metrics" aria-label="Key trial specifications">
-              {metrics_html}
-            </div>
+    <nav class="subnav" aria-label="On this page">{subnav_html}</nav>
 
-            <div class="trial-hero-actions">
-              <a class="solid-link" href="../../?view=network&amp;trial={escape(pid)}">Explore in Knowledge Graph ↗</a>
-              <a class="ghost-link" href="{escape(compare_href)}">Compare with DOK &amp; WICST</a>
-              <button type="button" id="tp-hero-csv" class="ghost-link">Download publications CSV ↓</button>
-              <a class="ghost-link" href="../../#trial={escape(pid)}">View on World Map</a>
-            </div>
-          </div>
-
-          <aside class="site-map-card" aria-label="Trial site map and pedoclimate profile">
-            <div class="site-map-head">
-              <span class="site-map-title">Site location &amp; pedoclimate</span>
-              <div class="mini-bm-switch" role="group" aria-label="Mini map basemap">
-                <button type="button" data-mini-bm="clean" aria-pressed="true">Clean</button>
-                <button type="button" data-mini-bm="satellite" aria-pressed="false">Satellite</button>
-              </div>
-            </div>
-            <div id="trial-mini-map" class="trial-mini-map" role="region" aria-label="Map of {escape(project['name'])}"></div>
-            <dl class="site-facts">
-              <dt>Soil</dt><dd>{escape(project.get("soil") or project.get("soil_group") or "Not documented")}</dd>
-              <dt>Climate</dt><dd>{escape(project.get("climate") or project.get("climate_zone") or "Not documented")}</dd>
-              <dt>Plot design</dt><dd>{escape(f"{profile.get('plot_count', '')} · {profile.get('replications', '')}".strip(" ·") or project["design"])}</dd>
-              <dt>Crops</dt><dd>{escape(", ".join(project.get("crops") or []))}</dd>
-              <dt>Practices</dt><dd>{escape(", ".join(project.get("practices") or []))}</dd>
-            </dl>
-          </aside>
+    <div class="trial-layout">
+      <div class="trial-main">
+        <section class="block block-flush" id="design">
+          <div class="block-head"><div><h2>Design</h2></div></div>
+          {design_html}
+          {treatments_html}
+          {measured_html}
         </section>
 
-        <div class="guide-steps trial-guide-strip" aria-label="Quick guide to this trial profile">
-          <div class="guide-step"><span class="guide-num">01</span><div><strong>Inspect the 3 cropping systems</strong><span>Compare manure, legume, and conventional protocols plus the 2008 split-plot expansion.</span></div></div>
-          <div class="guide-step"><span class="guide-num warm">02</span><div><strong>Play {age or 45} years of studies</strong><span>Step through {len(cataloged_pubs)} cataloged papers, explore the theme heatmap, and track custom terms.</span></div></div>
-          <div class="guide-step"><span class="guide-num indigo">03</span><div><strong>Follow cross-trial bridges</strong><span>Trace researchers linking {escape(project["name"])} to Cornell OCS &amp; USDA-ARS Beltsville.</span></div></div>
-        </div>
+        {milestones_section}
+
+        {findings_section}
+
+        {publications_section}
+
+        <section class="block" id="people">
+          <div class="block-head"><div><h2>People</h2></div></div>
+          <div class="cols-2">
+            <div><h3 class="h-sub">Credited at this trial</h3><ul class="people-list">{team_html}</ul></div>
+            {bridges_block}
+          </div>
+        </section>
+
+        <section class="block" id="stewardship">
+          <div class="block-head"><div><h2>Data and stewardship</h2></div></div>
+          <div class="cols-2">
+            {datasets_block}
+            <div>
+              {samples_block}
+              <h3 class="h-sub">Query this trial's papers</h3>
+              <pre class="code"><code>{escape(sql_snippet)}</code></pre>
+              <p class="note-line">Run it against <a href="../../data/atlas.sqlite" download>atlas.sqlite</a>, or see <a href="../../?view=data">all downloads</a>.</p>
+            </div>
+          </div>
+          <div class="steward panel">
+            <div>
+              <h3 class="h-sub">Who maintains this page</h3>
+              <p>{steward_status} Trial staff can take it over, correct it or add papers. Every change is reviewed in the open on GitHub.</p>
+              {steward_person}
+            </div>
+            <div class="btn-row">
+              {ext_link(gh_claim_url, "Claim institutional stewardship", "btn btn-primary ext")}
+              {ext_link(gh_add_pub_url, "Submit papers", "btn ext")}
+              {ext_link(gh_edit_url, "View the record on GitHub", "btn ext")}
+            </div>
+          </div>
+        </section>
       </div>
+
+      <aside class="trial-aside" aria-label="At a glance">
+        <div class="trial-map" id="trial-map" role="img" aria-label="Map showing the approximate location of the trial in {escape(place_str)}"></div>
+        <dl class="facts">{facts_html}</dl>
+        <p class="note-line">Sources reviewed {escape(reviewed_on)}. Schema version {catalog["schema_version"]}.</p>
+      </aside>
     </div>
-
-    <nav class="trial-subnav" aria-label="Trial profile sections">
-      <div class="trial-subnav-inner">
-        <a href="#design" class="active"><span class="subnav-idx">01</span>Design &amp; treatments <span class="nav-num">{len(treatments)}</span></a>
-        <a href="#evidence"><span class="subnav-idx">02</span>Atlas evidence <span class="nav-num">{len(ev_list)}</span></a>
-        <a href="#publications"><span class="subnav-idx">03</span>Publication archive <span class="nav-num">{len(cataloged_pubs)}</span></a>
-        <a href="#team"><span class="subnav-idx">04</span>Team &amp; bridges <span class="nav-num">{len(team) + len(bridges)}</span></a>
-        <a href="#stewardship"><span class="subnav-idx">05</span>Data &amp; stewardship</a>
-      </div>
-    </nav>
-
-    <section id="design" class="trial-sec band-white">
-      <div class="trial-wrap">
-        <div class="trial-sec-head">
-          <div>
-            <p class="chapter-kicker"><span class="chapter-num">01</span>Experimental architecture</p>
-            <h2>Experimental Design &amp; <span class="hl-cobalt">Cropping Systems</span></h2>
-            <p class="trial-sec-sub">{escape(profile.get("experimental_design") or project["focus"])}</p>
-          </div>
-        </div>
-
-        <div class="design-overview">
-          <div class="design-prose">
-            <p>{escape(profile.get("established_context") or project["focus"])}</p>
-            <p><strong>Nutrient strategy:</strong> {escape(project.get("nutrient_source") or "Documented per system arm")}. <strong>Control arm:</strong> {escape(project.get("control_arm") or "Conventional reference rotation")}.</p>
-          </div>
-          <div class="design-box">
-            <h3>Core measured domains</h3>
-            <ul class="domain-checklist">{measured_li}</ul>
-          </div>
-        </div>
-
-        <div class="treatment-grid">
-          {treatments_html}
-        </div>
-
-        {f'<div class="milestone-strip" aria-label="Trial evolution milestones">{milestones_html}</div>' if milestones_html else ''}
-      </div>
-    </section>
-
-    <section id="evidence" class="trial-sec band-cool">
-      <div class="trial-wrap">
-        <div class="trial-sec-head">
-          <div>
-            <p class="chapter-kicker teal"><span class="chapter-num">02</span>Central comparative synthesis</p>
-            <h2>Atlas-Curated <span class="hl-teal">Comparative Evidence</span></h2>
-            <p class="trial-sec-sub">Standardized findings feeding the cross-trial Evidence workbench, retaining native measurement scales, sampling depth, equivalent soil mass (ESM) status, and explicit limitations.</p>
-          </div>
-          <a class="ghost-link" href="../../?view=evidence">Open global Evidence workbench ↗</a>
-        </div>
-
-        <div class="provenance-note">
-          <span><strong>Governance boundary:</strong> Comparative findings below are centrally reviewed by Organic Research Atlas editors (reviewed {escape(reviewed_on)}) and kept distinct from the trial bibliography archive.</span>
-        </div>
-
-        <div class="trial-evidence-grid">
-          {ev_cards_html}
-        </div>
-      </div>
-    </section>
-
-    <section id="publications" class="trial-sec band-warm">
-      <div class="trial-wrap">
-        <div class="trial-sec-head">
-          <div>
-            <p class="chapter-kicker warm"><span class="chapter-num">03</span>Longitudinal bibliography · {min((p["year"] for p in cataloged_pubs if p.get("year")), default=1981)}–{max((p["year"] for p in cataloged_pubs if p.get("year")), default=reviewed_year)}</p>
-            <h2>Publication Archive <span class="hl-warm">({len(cataloged_pubs)} cataloged{f" · {len(pending_pubs)} pending" if pending_pubs else ""})</span></h2>
-            <p class="trial-sec-sub">Watch {age or 45} years of published studies accumulate across themes, inspect the theme × year heatmap, track custom agronomy terms over time, or filter the archive with synonym-aware search.</p>
-          </div>
-          <span id="trial-pub-count" class="count-chip">{len(pub_list)} records</span>
-        </div>
-
-        <!-- Playable 45-Year Publication Corpus Threads Scrubber -->
-        <div id="tp-threads-card" class="threads-card" aria-label="Playable chronological publication threads">
-          <div class="threads-head">
-            <h3>Every cataloged study, chronologically ({len(cataloged_pubs)} studies)</h3>
-            <div class="term-mode-switch" role="group" aria-label="Color threads by">
-              <button type="button" class="term-mode-btn" data-tp-color="theme" aria-pressed="true">Color by theme</button>
-              <button type="button" class="term-mode-btn" data-tp-color="status" aria-pressed="false">Color by verification</button>
-            </div>
-          </div>
-          <div id="tp-threads-grid" class="threads-grid" role="group" aria-label="Cataloged study blocks"></div>
-          <div id="tp-threads-preview" class="threads-preview">Hover or click any block above to preview that paper, or press Play to step through 1981–{reviewed_year}.</div>
-          <div id="tp-threads-hist" class="threads-hist" aria-hidden="true"></div>
-          <div class="threads-scrubber">
-            <button type="button" id="tp-threads-play" class="threads-play-btn" aria-pressed="false">▶ Play {age or 45} years</button>
-            <strong id="tp-threads-year" class="threads-year-readout">{reviewed_year}</strong>
-            <input type="range" id="tp-threads-slider" class="threads-slider" min="{project.get('start_year') or 1981}" max="{reviewed_year}" value="{reviewed_year}" aria-label="Filter corpus threads through year">
-            <span id="tp-threads-summary" class="threads-summary"></span>
-          </div>
-          <div id="tp-threads-legend" class="threads-legend"></div>
-        </div>
-
-        <!-- Theme x Year Heatmap + Track Terms Over Time -->
-        <div class="trends-grid" style="margin-bottom:18px">
-          <div class="trend-card">
-            <div class="trend-card-head">
-              <h3>Theme × year activity heatmap</h3>
-              <span class="meta">Click any row or cell to filter</span>
-            </div>
-            <div id="tp-heatmap" class="hm-wrap"></div>
-          </div>
-          <div class="trend-card">
-            <div class="trend-card-head">
-              <h3>Track terms over time</h3>
-              <div class="term-mode-switch" role="group" aria-label="Term chart scale">
-                <button type="button" class="term-mode-btn" data-tp-term-mode="cumulative" aria-pressed="true">Cumulative</button>
-                <button type="button" class="term-mode-btn" data-tp-term-mode="annual" aria-pressed="false">Per year</button>
-              </div>
-            </div>
-            <div class="term-controls">
-              <form id="tp-term-form" class="term-add-form">
-                <label class="sr" for="tp-term-input">Add a term to track in this archive</label>
-                <input type="search" id="tp-term-input" placeholder="Track term (e.g. AMF, drought, nitrate, oats)…">
-                <button type="submit" class="copy-btn">+ Track</button>
-              </form>
-              <div id="tp-term-chips" class="term-chips"></div>
-            </div>
-            <div id="tp-term-chart" class="term-chart-wrap"></div>
-          </div>
-        </div>
-
-        <div class="trial-pub-toolbar">
-          <div class="ev-search-row">
-            <label class="ev-search-input-wrap">
-              <span class="sr">Search {escape(project["name"])} publications</span>
-              <input type="search" id="tp-search" placeholder="Search titles, authors, DOIs, crops or findings — e.g. AMF, microbes, SOC, tillage, weeds, drought, oats…">
-            </label>
-            <button type="button" id="tp-search-clear" class="text-btn" hidden>Clear</button>
-            <button type="button" id="tp-download-csv" class="ghost-link" style="padding:7px 12px;font-size:.8rem">Export CSV ↓</button>
-          </div>
-
-          <div class="ev-quick-chips" role="group" aria-label="Quick topic searches">
-            <span class="ev-chips-lbl">Quick search:</span>
-            <button type="button" class="ev-qchip" data-tp-qchip="AMF">AMF / mycorrhizae</button>
-            <button type="button" class="ev-qchip" data-tp-qchip="microbes">Microbes &amp; microbiome</button>
-            <button type="button" class="ev-qchip" data-tp-qchip="soil carbon">Soil carbon (SOC)</button>
-            <button type="button" class="ev-qchip" data-tp-qchip="nitrogen">Nitrogen &amp; leaching</button>
-            <button type="button" class="ev-qchip" data-tp-qchip="tillage">Tillage &amp; roller-crimper</button>
-            <button type="button" class="ev-qchip" data-tp-qchip="weeds">Weeds</button>
-            <button type="button" class="ev-qchip" data-tp-qchip="drought">Drought &amp; water</button>
-            <button type="button" class="ev-qchip" data-tp-qchip="grain quality">Grain nutrition</button>
-            <button type="button" class="ev-qchip" data-tp-qchip="economics">Economics &amp; energy</button>
-          </div>
-
-          <div class="trial-pub-filters-row">
-            <div class="pub-filter-pills" role="group" aria-label="Filter by document type">
-              <button type="button" class="pub-pill" data-tp-type="all" aria-pressed="true">All ({len(pub_list)})</button>
-              <button type="button" class="pub-pill" data-tp-type="journal" aria-pressed="false">Journal &amp; preprint ({journal_cnt})</button>
-              <button type="button" class="pub-pill" data-tp-type="report" aria-pressed="false">Reports ({report_cnt})</button>
-              <button type="button" class="pub-pill" data-tp-type="chapter" aria-pressed="false">Chapters &amp; theses ({chapter_cnt})</button>
-              {f'<button type="button" class="pub-pill" data-tp-type="pending" aria-pressed="false">Pending ({len(pending_pubs)})</button>' if pending_pubs else ''}
-            </div>
-            <label>
-              <span class="sr">Verification status</span>
-              <select id="tp-status-filter" class="trial-pub-status-select">
-                <option value="all">All verification statuses ({len(pub_list)})</option>
-                <option value="verified">Verified findings only ({verified_cnt})</option>
-                <option value="review">Needs verification / pending ({review_cnt})</option>
-              </select>
-            </label>
-          </div>
-
-          <div id="tp-search-note" class="ev-search-note" hidden aria-live="polite"></div>
-          <div id="tp-active-banner" class="active-filter-banner" hidden>
-            <span id="tp-active-banner-text"></span>
-            <button type="button" id="tp-clear-facets" class="text-btn">Clear facet filter</button>
-          </div>
-        </div>
-
-        <div id="trial-pub-list" class="trial-pub-list" aria-live="polite">
-          {ssr_pubs_html}
-        </div>
-      </div>
-    </section>
-
-    <section id="team" class="trial-sec band-cool">
-      <div class="trial-wrap">
-        <div class="trial-sec-head">
-          <div>
-            <p class="chapter-kicker indigo"><span class="chapter-num">04</span>People &amp; network connections</p>
-            <h2>Trial Leadership, Co-Authors &amp; <span class="hl-indigo">Cross-Trial Bridges</span></h2>
-            <p class="trial-sec-sub">Indexed researchers credited on {escape(project["name"])} alongside documented co-authorship bridges connecting this trial to other long-term experiments in the Atlas.</p>
-          </div>
-          <a class="ghost-link" href="../../?view=network&amp;trial={escape(pid)}">Inspect in Knowledge Graph ↗</a>
-        </div>
-
-        <div class="team-grid">
-          <div class="team-panel">
-            <h3>Credited leadership &amp; investigators</h3>
-            {team_items_html}
-          </div>
-          <div class="team-panel">
-            <h3>Cross-trial publication bridges</h3>
-            {bridges_html or '<p class="meta">No cross-trial publication bridges indexed yet.</p>'}
-          </div>
-        </div>
-
-        <div class="coauthor-bar">
-          <div class="coauthor-bar-head">
-            <h3>Most frequent archive authors ({len(top_coauthors)} shown)</h3>
-            <span class="meta">Click any author to filter the publication archive above</span>
-          </div>
-          <div class="coauthor-chips">
-            {coauthors_html}
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="stewardship" class="trial-sec band-white">
-      <div class="trial-wrap">
-        <div class="trial-sec-head">
-          <div>
-            <p class="chapter-kicker slate"><span class="chapter-num">05</span>Open science &amp; institutional stewardship</p>
-            <h2>Datasets, Soil Archives &amp; Institutional Access</h2>
-            <p class="trial-sec-sub">Every long-term trial in Organic Research Atlas lives in its own version-controlled source file (<code>{escape(repo_file)}</code>) so host institutions can review, maintain, and expand their page cleanly.</p>
-          </div>
-        </div>
-
-        <div class="steward-grid">
-          <article class="steward-card">
-            <h3>Open resources &amp; sample archive</h3>
-            <div class="dataset-list">{datasets_html}</div>
-            {f'<div class="sample-archive-box"><strong>Soil &amp; plant sample archive</strong>{escape(sample_archive)}</div>' if sample_archive else ''}
-            <div>
-              <div class="card-head-inline">
-                <span class="meta" style="font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:.7rem">Query this trial in SQLite</span>
-                <button type="button" class="copy-btn" data-copy-sql="tp-sql">Copy SQL</button>
-              </div>
-              <pre id="tp-sql" class="code-block">{escape(sql_snippet)}</pre>
-            </div>
-          </article>
-
-          <article class="steward-card featured">
-            <div>
-              <span class="{steward_pill_cls}" style="margin-bottom:10px"><i class="steward-dot" aria-hidden="true"></i>{escape(steward_label)}</span>
-              <h3>Manage &amp; maintain this trial page</h3>
-            </div>
-            <p class="steward-lead">
-              Are you part of the <strong>{escape(host_inst)}</strong> research team or trial leadership? Claim institutional stewardship to receive direct <code>CODEOWNERS</code> review authority over <code>{escape(repo_file)}</code>, submit new DOIs or bibliography sheets, and publish dataset or soil-archive links — automatically validated by CI on every update.
-            </p>
-
-            <div class="governance-split">
-              <div class="gov-col">
-                <strong>Institution-stewarded</strong>
-                <ul>
-                  <li>Experimental design &amp; treatments</li>
-                  <li>Leadership, staff &amp; ORCIDs</li>
-                  <li>Full publication bibliography</li>
-                  <li>Open datasets &amp; sample archives</li>
-                </ul>
-              </div>
-              <div class="gov-col atlas">
-                <strong>Atlas-curated synthesis</strong>
-                <ul>
-                  <li>Cross-trial quantitative effect sizes</li>
-                  <li>Sampling depth &amp; ESM flags</li>
-                  <li>Standardized study limitations</li>
-                  <li>Global Evidence workbench parity</li>
-                </ul>
-              </div>
-            </div>
-
-            <div class="steward-actions">
-              <a class="solid-link" href="{escape(gh_claim_url)}" target="_blank" rel="noopener">Claim institutional stewardship ↗</a>
-              <a class="ghost-link" href="{escape(gh_add_pub_url)}" target="_blank" rel="noopener">Submit papers / spreadsheet ↗</a>
-              <a class="ghost-link" href="{escape(gh_edit_url)}" target="_blank" rel="noopener">Edit JSON on GitHub ↗</a>
-            </div>
-            <p class="meta" style="color:#94a3b8">Source file: <code style="color:#cbd5e1">{escape(repo_file)}</code> · Last Atlas verification: {escape(stewardship.get("last_verified") or reviewed_on)}. Roadmap: ORCID-authenticated web portal for zero-Git institutional updates.</p>
-          </article>
-        </div>
-
-        <footer class="data-footer">
-          <div>
-            <strong>Organic Research Atlas</strong>
-            <span> · Canonical trial profile · Schema v{catalog["schema_version"]} · Reviewed {escape(reviewed_on)}</span>
-          </div>
-          <div>
-            <a href="../../">Back to World Atlas</a> ·
-            <a href="../../data/atlas.json">atlas.json</a> ·
-            <a href="../../data/publications.csv">publications.csv</a>
-          </div>
-        </footer>
-      </div>
-    </section>
   </main>
+
+  <footer class="site-foot">
+    <span>Organic Research Atlas</span>
+    <span><a href="../../">Map</a> · <a href="../../?view=trials">All trials</a> · <a href="../../data/atlas.json">atlas.json</a> · <a href="../../data/publications.csv">publications.csv</a></span>
+  </footer>
+
+  <nav class="tabbar" aria-label="Sections">{tabbar_html}</nav>
+  <div class="tooltip" id="tooltip" role="tooltip" hidden></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script id="trial-data" type="application/json">{safe_json_script(client_payload)}</script>
   <script src="../../vendor/leaflet/leaflet.js"></script>
-  <script src="../../js/trial-page.js"></script>
+  <script type="module" src="../../js/trial-page.js"></script>
 </body>
 </html>
 """
