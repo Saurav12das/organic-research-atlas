@@ -1428,16 +1428,36 @@
       const est = formatEstimate(e);
       const neg = e.estimate != null && e.estimate < 0;
       const pinned = pinnedCompare.includes(p.id);
-      return '<article class="compare-card">' +
+      const dTone = domainTone(e.outcome_domain);
+      const isCohort = category(p) === "cohort";
+      const cardTone = dTone === "warm" ? " tone-warm"
+        : (dTone === "indigo" || isCohort) ? " tone-indigo"
+        : /biology|biodiversity|food/i.test(e.outcome_domain || "") ? " tone-teal" : "";
+      let pullMetricHtml = "";
+      if (e.estimate != null) {
+        const u = e.unit || "";
+        const valTxt = u === "%"
+          ? (e.estimate > 0 ? "+" : "") + e.estimate + "%"
+          : u === "HR"
+            ? "HR " + e.estimate
+            : e.estimate + (u ? " " + u : "");
+        const ciTxt = e.ci95_low != null && e.ci95_high != null ? "95% CI " + e.ci95_low + "–" + e.ci95_high : "";
+        const metaParts = [ciTxt, e.measure || e.outcome, e.year].filter(Boolean);
+        const metricTone = neg ? " neg" : (dTone === "indigo" || isCohort) ? " indigo" : /biology|biodiversity|food/i.test(e.outcome_domain || "") ? " teal" : "";
+        pullMetricHtml = '<div class="finding-metric-hero' + metricTone + '">' +
+          '<strong class="finding-metric-val">' + esc(valTxt) + "</strong>" +
+          '<span class="finding-metric-meta">' + esc(metaParts.join(" · ")) + "</span></div>";
+      }
+      return '<article class="compare-card' + cardTone + '">' +
         '<div class="compare-card-top"><div>' +
         '<button type="button" class="compare-project-btn" data-jump-atlas="' + esc(p.id) + '">' + highlightAgHtml(p.name, parsed) + "</button>" +
         '<div class="meta">' + esc(p.design + " · " + p.country + (e.year ? " · " + e.year : "")) + "</div></div>" +
-        '<span class="domain-pill ' + domainTone(e.outcome_domain) + '">' + esc(e.outcome_domain) + "</span></div>" +
+        '<span class="domain-pill ' + dTone + '">' + esc(e.outcome_domain) + "</span></div>" +
+        pullMetricHtml +
         methodPillsHtml(e) +
         "<dl><dt>Exposure</dt><dd>" + highlightAgHtml(e.exposure, parsed) + "</dd>" +
         "<dt>Comparator</dt><dd>" + highlightAgHtml(e.comparator, parsed) + "</dd>" +
         "<dt>Outcome</dt><dd>" + highlightAgHtml(e.outcome, parsed) + "</dd>" +
-        (est ? '<dt>Estimate</dt><dd><span class="estimate-badge' + (neg ? " neg" : "") + '">' + esc(est) + "</span></dd>" : "") +
         '</dl><p class="finding-prose">' + highlightAgHtml(e.finding, parsed) + "</p>" +
         '<p class="limits"><strong>Limits.</strong> ' + highlightAgHtml(e.limitation, parsed) + "</p>" +
         '<div class="evidence-foot">' +
@@ -5382,6 +5402,31 @@
       const row = visible.find((r) => r.researcher_id === deepLink.get("r"));
       if (row) openDossier(row.project.id, true);
     }
+
+    // Sticky chapter guide bars (.view-subnav): smooth jump + scroll-spy without clobbering view routing
+    document.querySelectorAll(".view-subnav").forEach((nav) => {
+      const links = [...nav.querySelectorAll('a[href^="#"]')];
+      links.forEach((link) => {
+        link.addEventListener("click", (e) => {
+          const target = document.getElementById(link.getAttribute("href").slice(1));
+          if (!target) return;
+          e.preventDefault();
+          links.forEach((l) => l.classList.toggle("active", l === link));
+          target.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      });
+      if ("IntersectionObserver" in window) {
+        const targets = links.map((l) => document.getElementById(l.getAttribute("href").slice(1))).filter(Boolean);
+        const obs = new IntersectionObserver((entries) => {
+          const vis = entries.filter((en) => en.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+          if (vis.length) {
+            const id = "#" + vis[0].target.id;
+            links.forEach((l) => l.classList.toggle("active", l.getAttribute("href") === id));
+          }
+        }, { rootMargin: "-120px 0px -58% 0px", threshold: 0.01 });
+        targets.forEach((t) => obs.observe(t));
+      }
+    });
   }
 
   init().catch((err) => {
