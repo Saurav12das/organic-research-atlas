@@ -44,7 +44,12 @@
     </nav>
 
     <div class="header-right">
-      <a class="compare-tray-btn" href="../../?view=trials&amp;compare=rodale-fst,dok,russell-ranch,wicst" style="text-decoration:none">Compare side by side</a>
+      <button type="button" id="tp-cmd-trigger" class="cmd-trigger-btn" title="Jump to publication archive search (press /)" aria-label="Search trial archive">
+        <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m10.5 10.5 3.3 3.3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        <span class="cmd-trigger-lbl">Search archive</span>
+        <kbd>/</kbd>
+      </button>
+      <a class="compare-tray-btn" href="../../?view=trials&amp;compare=rodale-fst,dok,russell-ranch,wicst" style="text-decoration:none">Compare</a>
       <a class="contribute-btn" href="#stewardship">Manage trial</a>
     </div>
   </header>
@@ -168,29 +173,58 @@
         <div>
           <p class="trial-sec-kicker">Longitudinal bibliography · 1983–2026</p>
           <h2>Publication Archive (69 cataloged · 2 pending)</h2>
-          <p class="trial-sec-sub">Search with agronomy synonym awareness (e.g., AMF ↔ VAM / mycorrhizae, microbes ↔ soil microbiome / biota), click any decade or topic bar to filter, or export filtered citations.</p>
+          <p class="trial-sec-sub">Watch 45 years of published studies accumulate across themes, inspect the theme × year heatmap, track custom agronomy terms over time, or filter the archive with synonym-aware search.</p>
         </div>
         <span id="trial-pub-count" class="count-chip">71 records</span>
       </div>
 
-      <div class="pub-visuals-grid">
-        <div class="pub-chart-card">
-          <div class="pub-chart-head">
-            <h3>Publications by decade</h3>
-            <span class="pub-chart-hint">Click a bar to filter</span>
-          </div>
-          <div class="decade-bars" role="group" aria-label="Filter publications by decade">
-            <button type="button" class="decade-col" data-tp-decade="1981–90" data-y0="1981" data-y1="1990" aria-pressed="false"><span class="decade-val">8</span><span class="decade-bar-wrap"><span class="decade-bar" style="height:40%"></span></span><span class="decade-lbl">1981–90</span></button><button type="button" class="decade-col" data-tp-decade="1991–00" data-y0="1991" data-y1="2000" aria-pressed="false"><span class="decade-val">20</span><span class="decade-bar-wrap"><span class="decade-bar" style="height:100%"></span></span><span class="decade-lbl">1991–00</span></button><button type="button" class="decade-col" data-tp-decade="2001–10" data-y0="2001" data-y1="2010" aria-pressed="false"><span class="decade-val">14</span><span class="decade-bar-wrap"><span class="decade-bar" style="height:70%"></span></span><span class="decade-lbl">2001–10</span></button><button type="button" class="decade-col" data-tp-decade="2011–20" data-y0="2011" data-y1="2020" aria-pressed="false"><span class="decade-val">10</span><span class="decade-bar-wrap"><span class="decade-bar" style="height:50%"></span></span><span class="decade-lbl">2011–20</span></button><button type="button" class="decade-col" data-tp-decade="2021–26" data-y0="2021" data-y1="2026" aria-pressed="false"><span class="decade-val">17</span><span class="decade-bar-wrap"><span class="decade-bar" style="height:85%"></span></span><span class="decade-lbl">2021–26</span></button>
+      <!-- Playable 45-Year Publication Corpus Threads Scrubber -->
+      <div id="tp-threads-card" class="threads-card" aria-label="Playable chronological publication threads">
+        <div class="threads-head">
+          <h3>Every cataloged study, chronologically (69 studies)</h3>
+          <div class="term-mode-switch" role="group" aria-label="Color threads by">
+            <button type="button" class="term-mode-btn" data-tp-color="theme" aria-pressed="true">Color by theme</button>
+            <button type="button" class="term-mode-btn" data-tp-color="status" aria-pressed="false">Color by verification</button>
           </div>
         </div>
-        <div class="pub-chart-card">
-          <div class="pub-chart-head">
-            <h3>Most-studied research themes</h3>
-            <span class="pub-chart-hint">Click a theme to filter</span>
+        <div id="tp-threads-grid" class="threads-grid" role="group" aria-label="Cataloged study blocks"></div>
+        <div id="tp-threads-preview" class="threads-preview">Hover or click any block above to preview that paper, or press Play to step through 1981–2026.</div>
+        <div id="tp-threads-hist" class="threads-hist" aria-hidden="true"></div>
+        <div class="threads-scrubber">
+          <button type="button" id="tp-threads-play" class="threads-play-btn" aria-pressed="false">▶ Play 45 years</button>
+          <strong id="tp-threads-year" class="threads-year-readout">2026</strong>
+          <input type="range" id="tp-threads-slider" class="threads-slider" min="1981" max="2026" value="2026" aria-label="Filter corpus threads through year">
+          <span id="tp-threads-summary" class="threads-summary"></span>
+        </div>
+        <div id="tp-threads-legend" class="threads-legend"></div>
+      </div>
+
+      <!-- Theme x Year Heatmap + Track Terms Over Time -->
+      <div class="trends-grid" style="margin-bottom:18px">
+        <div class="trend-card">
+          <div class="trend-card-head">
+            <h3>Theme × year activity heatmap</h3>
+            <span class="meta">Click any row or cell to filter</span>
           </div>
-          <div class="topic-bars" role="group" aria-label="Filter publications by research theme">
-            <button type="button" class="topic-bar-btn" data-tp-topic="Soil health" aria-pressed="false"><span>Soil health</span><span class="topic-bar-track"><span class="topic-bar-fill" style="width:100%"></span></span><span class="topic-bar-num">23</span></button><button type="button" class="topic-bar-btn" data-tp-topic="Farming systems overview" aria-pressed="false"><span>Farming systems overview</span><span class="topic-bar-track"><span class="topic-bar-fill" style="width:57%"></span></span><span class="topic-bar-num">13</span></button><button type="button" class="topic-bar-btn" data-tp-topic="Soil biology" aria-pressed="false"><span>Soil biology</span><span class="topic-bar-track"><span class="topic-bar-fill" style="width:48%"></span></span><span class="topic-bar-num">11</span></button><button type="button" class="topic-bar-btn" data-tp-topic="Carbon cycling" aria-pressed="false"><span>Carbon cycling</span><span class="topic-bar-track"><span class="topic-bar-fill" style="width:39%"></span></span><span class="topic-bar-num">9</span></button><button type="button" class="topic-bar-btn" data-tp-topic="Nitrogen" aria-pressed="false"><span>Nitrogen</span><span class="topic-bar-track"><span class="topic-bar-fill" style="width:35%"></span></span><span class="topic-bar-num">8</span></button><button type="button" class="topic-bar-btn" data-tp-topic="Economics" aria-pressed="false"><span>Economics</span><span class="topic-bar-track"><span class="topic-bar-fill" style="width:30%"></span></span><span class="topic-bar-num">7</span></button>
+          <div id="tp-heatmap" class="hm-wrap"></div>
+        </div>
+        <div class="trend-card">
+          <div class="trend-card-head">
+            <h3>Track terms over time</h3>
+            <div class="term-mode-switch" role="group" aria-label="Term chart scale">
+              <button type="button" class="term-mode-btn" data-tp-term-mode="cumulative" aria-pressed="true">Cumulative</button>
+              <button type="button" class="term-mode-btn" data-tp-term-mode="annual" aria-pressed="false">Per year</button>
+            </div>
           </div>
+          <div class="term-controls">
+            <form id="tp-term-form" class="term-add-form">
+              <label class="sr" for="tp-term-input">Add a term to track in this archive</label>
+              <input type="search" id="tp-term-input" placeholder="Track term (e.g. AMF, drought, nitrate, oats)…">
+              <button type="submit" class="copy-btn">+ Track</button>
+            </form>
+            <div id="tp-term-chips" class="term-chips"></div>
+          </div>
+          <div id="tp-term-chart" class="term-chart-wrap"></div>
         </div>
       </div>
 

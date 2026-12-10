@@ -40,6 +40,11 @@
     </nav>
 
     <div class="header-right">
+      <button type="button" id="cmd-open-btn" class="cmd-trigger-btn" title="Quick search trials, papers, researchers & topics (press / or Ctrl+K)" aria-label="Open global search">
+        <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m10.5 10.5 3.3 3.3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        <span class="cmd-trigger-lbl">Search</span>
+        <kbd>/</kbd>
+      </button>
       <button type="button" id="compare-tray-btn" class="compare-tray-btn" title="Open side-by-side trial comparator">
         Compare <span id="compare-count" class="count-pill">0</span>
       </button>
@@ -281,6 +286,64 @@
           <div id="compare-list" class="compare-list" aria-live="polite"></div>
         </section>
 
+        <!-- Bipartite Practice -> Outcome Flow Diagram + Synchronized Evidence Reader -->
+        <section class="panel-block" id="ev-flow-block" aria-labelledby="ev-flow-title">
+          <div class="block-head">
+            <div>
+              <h2 id="ev-flow-title">Practice → outcome evidence flow</h2>
+              <p class="block-sub">Curved ribbons connect management practices on the left to measured outcomes on the right (width reflects study coverage). Click any practice, outcome, or ribbon to read its source-linked records.</p>
+            </div>
+            <div class="flow-head-right">
+              <div class="flow-legend" aria-hidden="true">
+                <span><i class="flow-sw structured"></i>Structured findings</span>
+                <span><i class="flow-sw archive"></i>Archive coverage</span>
+              </div>
+              <button type="button" id="ev-flow-reset" class="text-btn" hidden>Reset selection</button>
+            </div>
+          </div>
+          <div class="ev-flow-stage">
+            <div class="ev-flow-canvas" id="ev-flow-svg" role="region" aria-label="Interactive practice to outcome flow diagram"></div>
+            <aside class="ev-flow-reader" id="ev-flow-reader" aria-live="polite" aria-label="Matching evidence reader"></aside>
+          </div>
+        </section>
+
+        <!-- Atlas Theme x Year Heatmap + Track Research Terms Over Time -->
+        <section class="panel-block" id="ev-trends-block" aria-labelledby="ev-trends-title">
+          <div class="block-head">
+            <div>
+              <h2 id="ev-trends-title">Research themes &amp; term trajectories over time (1983–2026)</h2>
+              <p class="block-sub">Every row is a research theme and every column is a year — darker cells indicate higher publication activity. Click any theme or cell to filter the Evidence view, or track custom agronomy terms side by side.</p>
+            </div>
+          </div>
+          <div class="trends-grid">
+            <div class="trend-card">
+              <div class="trend-card-head">
+                <h3>Theme × year activity heatmap</h3>
+                <span class="meta">Click any row or cell to search</span>
+              </div>
+              <div id="ev-heatmap" class="hm-wrap"></div>
+            </div>
+            <div class="trend-card">
+              <div class="trend-card-head">
+                <h3>Track terms over time</h3>
+                <div class="term-mode-switch" role="group" aria-label="Sparkline scale">
+                  <button type="button" class="term-mode-btn" data-ev-term-mode="cumulative" aria-pressed="true">Cumulative</button>
+                  <button type="button" class="term-mode-btn" data-ev-term-mode="annual" aria-pressed="false">Per year</button>
+                </div>
+              </div>
+              <div class="term-controls">
+                <form id="ev-term-form" class="term-add-form">
+                  <label class="sr" for="ev-term-input">Add a term to track over time</label>
+                  <input type="search" id="ev-term-input" placeholder="Track term (e.g. AMF, drought, nitrate, weeds)…">
+                  <button type="submit" class="copy-btn">+ Track</button>
+                </form>
+                <div id="ev-term-chips" class="term-chips"></div>
+              </div>
+              <div id="ev-term-chart" class="term-chart-wrap"></div>
+            </div>
+          </div>
+        </section>
+
         <!-- Interactive Evidence & Gap Map -->
         <section class="panel-block" aria-labelledby="gap-map-title">
           <div class="block-head">
@@ -317,7 +380,7 @@
           <div>
             <p class="eyebrow">Longitudinal Perspective</p>
             <h1>Trials Timeline &amp; Protocol Comparator</h1>
-            <p class="lead">Track when landmark trials began, inspect multi-decade publication arcs, and compare up to 4 trials across nutrient sources, control arms, sampling depth, ESM standardization, and outcomes.</p>
+            <p class="lead">Track when landmark trials began, inspect multi-decade management phases and publication arcs, and compare up to 4 trials across nutrient sources, control arms, sampling depth, ESM standardization, and outcomes.</p>
           </div>
         </div>
 
@@ -340,18 +403,36 @@
           <div id="comparator-body" class="comparator-body"></div>
         </section>
 
-        <!-- Box-Shaped Longitudinal Trial Lifespan Timeline (1978 -> 2026) -->
+        <!-- Phase-Segmented Longitudinal Trial Lifespan Matrix (1978 -> 2026) -->
         <section class="panel-block" aria-labelledby="timeline-title">
           <div class="block-head">
             <div>
-              <h2 id="timeline-title">Trial lifespan timeline (1978–2026)</h2>
-              <p class="block-sub">Solid rectangular bars mark ongoing long-term trials; outlined bars mark fixed study windows. Square markers show indexed publication years along each trial's arc.</p>
+              <h2 id="timeline-title">Every trial, every phase (1978–2026)</h2>
+              <p class="block-sub">Each row tracks a trial from establishment to today, segmented by organic transition (first 5 yrs), mature management, and documented protocol expansions. Amber ticks mark archived papers; squares mark structured findings.</p>
             </div>
-            <div class="tl-filter-pills" role="group" aria-label="Filter timeline by category">
+            <div class="tl-controls-right">
+              <label class="tl-search-wrap">
+                <span class="sr">Find trial in timeline</span>
+                <input type="search" id="tl-search" placeholder="Find trial, country, soil…">
+              </label>
+            </div>
+          </div>
+          <div class="tl-subbar">
+            <div class="tl-filter-pills" role="group" aria-label="Filter timeline">
               <button type="button" class="tl-pill" data-tl-cat="all" aria-pressed="true">All</button>
               <button type="button" class="tl-pill" data-tl-cat="field" aria-pressed="false">Field trials</button>
-              <button type="button" class="tl-pill" data-tl-cat="diet" aria-pressed="false">Diet trials</button>
-              <button type="button" class="tl-pill" data-tl-cat="cohort" aria-pressed="false">Observational</button>
+              <button type="button" class="tl-pill" data-tl-cat="diet" aria-pressed="false">Diet RCTs</button>
+              <button type="button" class="tl-pill" data-tl-cat="cohort" aria-pressed="false">Cohorts</button>
+              <button type="button" class="tl-pill" data-tl-cat="20plus" aria-pressed="false">20+ yrs</button>
+              <button type="button" class="tl-pill" data-tl-cat="esm" aria-pressed="false">Has ESM SOC</button>
+              <button type="button" class="tl-pill" data-tl-cat="archive" aria-pressed="false">Has archive</button>
+              <button type="button" class="tl-pill" data-tl-cat="page" aria-pressed="false">Full page</button>
+            </div>
+            <div class="tl-phase-legend" aria-hidden="true">
+              <span><i class="tl-sw transition"></i>Transition (yrs 1–5)</span>
+              <span><i class="tl-sw mature"></i>Mature phase</span>
+              <span><i class="tl-sw expanded"></i>Protocol expansion</span>
+              <span><i class="tl-sw diet"></i>Diet / Cohort</span>
             </div>
           </div>
           <div id="timeline-chart" class="timeline-chart"></div>
@@ -710,6 +791,22 @@ python3 scripts/build_data.py</pre>
       </div>
     </section>
   </main>
+
+  <!-- Global Command Search Palette (/ or Ctrl+K) -->
+  <div id="cmd-palette" class="cmd-backdrop" hidden role="dialog" aria-modal="true" aria-label="Global Atlas search">
+    <div class="cmd-modal">
+      <div class="cmd-input-row">
+        <svg class="cmd-search-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m10.5 10.5 3.3 3.3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        <input type="search" id="cmd-input" autocomplete="off" placeholder="Jump to any trial, researcher, finding, or archived paper — try AMF, microbes, Drinkwater, DOK…">
+        <button type="button" id="cmd-close" class="cmd-esc-btn" aria-label="Close search"><kbd>Esc</kbd></button>
+      </div>
+      <div id="cmd-results" class="cmd-results" role="listbox" aria-label="Search results"></div>
+      <div class="cmd-foot">
+        <span><kbd>↑</kbd><kbd>↓</kbd> navigate · <kbd>Enter</kbd> open · <kbd>Esc</kbd> close</span>
+        <span>Agronomy synonym search active (AMF, microbes, SOC, tillage…)</span>
+      </div>
+    </div>
+  </div>
 
   <script src="vendor/leaflet/leaflet.js"></script>
   <script src="js/config.js"></script>

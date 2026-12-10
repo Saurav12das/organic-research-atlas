@@ -1452,7 +1452,449 @@
       ? '<p class="empty">No structured quantitative evidence cards match "' + esc(rawQ) + '" yet — see the ' + countLabel(archMatches.length, "matching archived trial paper") + " above.</p>"
       : '<p class="empty">No findings or archived publications match the current filters.</p>');
 
+    renderEvidenceFlow(items, archMatches);
+    renderEvidenceTrends();
     renderMatrix();
+  }
+
+  // =========================================================
+  // BIPARTITE PRACTICE -> OUTCOME FLOW + SYNCHRONIZED READER
+  // =========================================================
+  const evFlowState = { selected: null }; // { kind: "practice"|"outcome"|"edge", practice?, outcome? }
+
+  function mapPracticeBuckets(text, project) {
+    const out = new Set();
+    const t = fold(text || "");
+    const pList = project?.practices || [];
+    if (project && category(project) !== "field") {
+      out.add("Organic diet & cohorts");
+      return [...out];
+    }
+    if (pList.includes("Crop rotation") || /rotat|diversif/.test(t)) out.add("Crop rotation");
+    if (pList.includes("Cover cropping") || /cover crop|vetch|clover|legume|green manure/.test(t)) out.add("Cover crops & legumes");
+    if (pList.includes("Manure management") || /manure|compost|slurry/.test(t)) out.add("Manure & compost");
+    if (/till|no-till|notill|roller|crimper|plow/.test(t)) out.add("Reduced tillage");
+    if (!out.size) out.add("Organic grain systems");
+    return [...out];
+  }
+
+  function mapOutcomeBucket(domain, text, project) {
+    const d = fold(domain || "");
+    const t = fold(text || "");
+    if (/human health|biomarker/.test(d) || (project && category(project) !== "field") || /cancer|urine|urinary|metabolic|dietary/.test(t)) return "Human health";
+    if (/food composition/.test(d) || /nutrient density|grain quality|protein|amino acid|vitamin|ergothioneine/.test(t)) return "Grain & food quality";
+    if (/soil biology|biodiversity/.test(d) || /microb|mycorrhiz|amf|vam|biota|earthworm|nematode|arthropod|fungi/.test(t)) return "Soil biology & AMF";
+    if (/soil carbon/.test(d) || /carbon|organic matter|\bsoc\b|\bsom\b|soil health/.test(t)) return "Soil carbon & SOM";
+    if (/crop yield/.test(d) || /yield|productivity|drought/.test(t)) return "Crop yield";
+    if (/nutrient/.test(d) || /nitrogen|nitrate|leach|phosphorus|water|infiltrat|compaction/.test(t)) return "Nutrients & water";
+    if (/pest|weed/.test(d) || /weed|seedbank|pest|herbicide|pesticide/.test(t)) return "Weeds & pests";
+    if (/economic/.test(d) || /profit|cost|energy|labor|emission|footprint|climate/.test(t)) return "Economics & energy";
+    return "Soil carbon & SOM";
+  }
+
+  function renderEvidenceFlow(structuredItems, archiveItems) {
+    const svgWrap = $("ev-flow-svg");
+    const readerEl = $("ev-flow-reader");
+    const resetBtn = $("ev-flow-reset");
+    if (!svgWrap || !readerEl) return;
+
+    // Build unified flow items (always show full visible archive context when search is empty)
+    const rawQ = ($("evidence-search")?.value || "").trim();
+    const visiblePids = new Set(visible.map((r) => r.project.id));
+    const domainFilter = $("outcome").value;
+    const archPool = rawQ
+      ? archiveItems
+      : (atlas.publications || []).filter((pub) => {
+          if (pub.status === "pending" || !visiblePids.has(pub.project_id)) return false;
+          if (domainFilter && !(pub.topics || []).map(bridgeTopic).includes(domainFilter)) return false;
+          return true;
+        });
+
+    const recordsList = [];
+    for (const ev of structuredItems) {
+      const p = projects.get(ev.project_id);
+      const s = sources.get(ev.source_id);
+      const text = [ev.exposure, ev.comparator, ev.outcome, ev.finding, ...(p?.practices || [])].join(" ");
+      recordsList.push({
+        isArchive: false,
+        id: ev.id,
+        project: p,
+        year: ev.year,
+        title: ev.outcome,
+        subtitle: p.name + (ev.year ? " · " + ev.year : ""),
+        prose: ev.finding,
+        badge: formatEstimate(ev) || ev.outcome_domain,
+        url: s?.url || "",
+        practices: mapPracticeBuckets(text, p),
+        outcome: mapOutcomeBucket(ev.outcome_domain, text, p),
+      });
+    }
+    for (const pub of archPool) {
+      if (pub.evidence_id) continue; // avoid double counting structured findings
+      const p = projects.get(pub.project_id);
+      const text = [pub.title, pub.outcome, pub.finding, ...(pub.topics || [])].join(" ");
+      recordsList.push({
+        isArchive: true,
+        id: pub.id,
+        project: p,
+        year: pub.year,
+        title: pub.title,
+        subtitle: p.name + (pub.year ? " · " + pub.year : "") + (pub.venue ? " · " + trimText(pub.venue, 32) : ""),
+        prose: pub.finding || (pub.outcome ? "Measured: " + pub.outcome : "Indexed trial archive record."),
+        badge: pub.doc_type,
+        url: pub.url || "",
+        practices: mapPracticeBuckets(text, p),
+        outcome: mapOutcomeBucket((pub.topics || [])[0] || "", text, p),
+      });
+    }
+
+    if (!recordsList.length) {
+      svgWrap.innerHTML = '<p class="empty" style="width:100%">No practice-to-outcome links match the current filters.</p>';
+      readerEl.innerHTML = '<p class="meta">Adjust search or filters to inspect practice → outcome evidence.</p>';
+      if (resetBtn) resetBtn.hidden = true;
+      return;
+    }
+
+    const pCounts = new Map(), oCounts = new Map(), edgeMap = new Map();
+    for (const rec of recordsList) {
+      oCounts.set(rec.outcome, (oCounts.get(rec.outcome) || 0) + 1);
+      for (const pr of rec.practices) {
+        pCounts.set(pr, (pCounts.get(pr) || 0) + 1);
+        const key = pr + "||" + rec.outcome;
+        if (!edgeMap.has(key)) edgeMap.set(key, { practice: pr, outcome: rec.outcome, structured: 0, archive: 0, records: [] });
+        const e = edgeMap.get(key);
+        if (rec.isArchive) e.archive++;
+        else e.structured++;
+        e.records.push(rec);
+      }
+    }
+
+    const leftNodes = [...pCounts.entries()].sort((a, b) => b[1] - a[1]);
+    const rightNodes = [...oCounts.entries()].sort((a, b) => b[1] - a[1]);
+    const edges = [...edgeMap.values()].sort((a, b) => (b.structured + b.archive) - (a.structured + a.archive));
+
+    // Clear stale selection if no longer present
+    const sel = evFlowState.selected;
+    if (sel) {
+      const valid =
+        (sel.kind === "practice" && pCounts.has(sel.practice)) ||
+        (sel.kind === "outcome" && oCounts.has(sel.outcome)) ||
+        (sel.kind === "edge" && edgeMap.has(sel.practice + "||" + sel.outcome));
+      if (!valid) evFlowState.selected = null;
+    }
+    const activeSel = evFlowState.selected;
+    if (resetBtn) resetBtn.hidden = !activeSel;
+
+    // SVG layout coordinates
+    const W = 648, padT = 18, padB = 18;
+    const nodeH = 30, nodeGap = 11;
+    const leftCount = leftNodes.length, rightCount = rightNodes.length;
+    const H = Math.max(300, padT + padB + Math.max(leftCount, rightCount) * (nodeH + nodeGap));
+    const leftX = 10, leftW = 192, rightW = 178, rightX = W - rightW - 10;
+
+    const placeCol = (list, x, w) => {
+      const totalH = list.length * nodeH + Math.max(0, list.length - 1) * nodeGap;
+      const startY = (H - totalH) / 2;
+      const map = new Map();
+      list.forEach(([name, count], idx) => {
+        const y = startY + idx * (nodeH + nodeGap);
+        map.set(name, { name, count, x, y, w, h: nodeH, cy: y + nodeH / 2 });
+      });
+      return map;
+    };
+    const leftMap = placeCol(leftNodes, leftX, leftW);
+    const rightMap = placeCol(rightNodes, rightX, rightW);
+    const maxEdge = Math.max(1, ...edges.map((e) => e.structured + e.archive));
+
+    const isEdgeHighlighted = (e) => {
+      if (!activeSel) return true;
+      if (activeSel.kind === "practice") return e.practice === activeSel.practice;
+      if (activeSel.kind === "outcome") return e.outcome === activeSel.outcome;
+      return e.practice === activeSel.practice && e.outcome === activeSel.outcome;
+    };
+
+    const x1 = leftX + leftW, x2 = rightX, mx = (x1 + x2) / 2;
+    const ribbonsSvg = edges.map((e) => {
+      const a = leftMap.get(e.practice), b = rightMap.get(e.outcome);
+      if (!a || !b) return "";
+      const tot = e.structured + e.archive;
+      const sw = Math.max(1.8, Math.min(13, 1.8 + (tot / maxEdge) * 11));
+      const hi = isEdgeHighlighted(e);
+      const color = e.structured > 0 ? "#2563eb" : "#d97706";
+      const opacity = activeSel ? (hi ? 0.78 : 0.08) : (e.structured > 0 ? 0.34 : 0.24);
+      const d = `M ${x1} ${a.cy.toFixed(1)} C ${mx.toFixed(1)} ${a.cy.toFixed(1)}, ${mx.toFixed(1)} ${b.cy.toFixed(1)}, ${x2} ${b.cy.toFixed(1)}`;
+      return '<path class="flow-ribbon" d="' + d + '" stroke="' + color + '" stroke-width="' + sw.toFixed(1) +
+        '" stroke-opacity="' + opacity + '" data-flow-edge="' + esc(e.practice + "||" + e.outcome) + '">' +
+        "<title>" + esc(e.practice + " → " + e.outcome + ": " + countLabel(tot, "record") + " (" + e.structured + " structured, " + e.archive + " archived)") + "</title></path>";
+    }).join("");
+
+    const drawNode = (node, side) => {
+      const isSelected = activeSel && (
+        (side === "left" && activeSel.kind === "practice" && activeSel.practice === node.name) ||
+        (side === "right" && activeSel.kind === "outcome" && activeSel.outcome === node.name) ||
+        (activeSel.kind === "edge" && (activeSel.practice === node.name || activeSel.outcome === node.name))
+      );
+      const fill = isSelected ? "#1d4ed8" : "#f8fafc";
+      const stroke = isSelected ? "#1d4ed8" : "#cbd5e1";
+      const txtFill = isSelected ? "#ffffff" : "#0f172a";
+      const countFill = isSelected ? "#dbeafe" : "#64748b";
+      const attr = side === "left" ? 'data-flow-practice="' + esc(node.name) + '"' : 'data-flow-outcome="' + esc(node.name) + '"';
+      return '<g class="flow-node" ' + attr + ' tabindex="0" role="button" aria-label="' + esc(node.name + ", " + node.count + " records") + '">' +
+        '<rect x="' + node.x + '" y="' + node.y.toFixed(1) + '" width="' + node.w + '" height="' + node.h + '" rx="6" fill="' + fill + '" stroke="' + stroke + '" stroke-width="1.2"/>' +
+        '<text x="' + (node.x + 10) + '" y="' + (node.cy + 4).toFixed(1) + '" font-size="11.3" font-weight="600" fill="' + txtFill + '">' + esc(trimText(node.name, 26)) + "</text>" +
+        '<text x="' + (node.x + node.w - 9) + '" y="' + (node.cy + 4).toFixed(1) + '" font-size="10.5" font-weight="700" text-anchor="end" fill="' + countFill + '">' + node.count + "</text></g>";
+    };
+
+    svgWrap.innerHTML =
+      '<svg viewBox="0 0 ' + W + " " + H + '" aria-label="Practice to outcome bipartite flow">' +
+      '<text x="' + (leftX + 2) + '" y="12" font-size="9.5" font-weight="700" fill="#64748b" letter-spacing="0.06em">MANAGEMENT PRACTICE</text>' +
+      '<text x="' + (rightX + rightW - 2) + '" y="12" font-size="9.5" font-weight="700" text-anchor="end" fill="#64748b" letter-spacing="0.06em">MEASURED OUTCOME</text>' +
+      ribbonsSvg +
+      [...leftMap.values()].map((n) => drawNode(n, "left")).join("") +
+      [...rightMap.values()].map((n) => drawNode(n, "right")).join("") +
+      "</svg>";
+
+    // Bind clicks on SVG nodes & ribbons
+    svgWrap.querySelectorAll("[data-flow-practice]").forEach((el) => {
+      const activate = () => {
+        const name = el.dataset.flowPractice;
+        evFlowState.selected = (evFlowState.selected?.kind === "practice" && evFlowState.selected.practice === name)
+          ? null : { kind: "practice", practice: name };
+        renderEvidenceFlow(structuredItems, archiveItems);
+      };
+      el.addEventListener("click", activate);
+      el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); activate(); } });
+    });
+    svgWrap.querySelectorAll("[data-flow-outcome]").forEach((el) => {
+      const activate = () => {
+        const name = el.dataset.flowOutcome;
+        evFlowState.selected = (evFlowState.selected?.kind === "outcome" && evFlowState.selected.outcome === name)
+          ? null : { kind: "outcome", outcome: name };
+        renderEvidenceFlow(structuredItems, archiveItems);
+      };
+      el.addEventListener("click", activate);
+      el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); activate(); } });
+    });
+    svgWrap.querySelectorAll("[data-flow-edge]").forEach((el) => {
+      el.addEventListener("click", () => {
+        const [practice, outcome] = el.dataset.flowEdge.split("||");
+        evFlowState.selected = (evFlowState.selected?.kind === "edge" && evFlowState.selected.practice === practice && evFlowState.selected.outcome === outcome)
+          ? null : { kind: "edge", practice, outcome };
+        renderEvidenceFlow(structuredItems, archiveItems);
+      });
+    });
+
+    // Synchronized right-hand evidence reader
+    let matched = [];
+    let readerTitle = "All practice → outcome links";
+    let readerSub = countLabel(recordsList.length, "indexed record") + " across " + leftNodes.length + " practices & " + rightNodes.length + " outcome domains · Click any node or ribbon to focus";
+    if (!activeSel) {
+      matched = [...recordsList].sort((a, b) => Number(a.isArchive) - Number(b.isArchive) || (b.year || 0) - (a.year || 0));
+    } else if (activeSel.kind === "practice") {
+      matched = recordsList.filter((r) => r.practices.includes(activeSel.practice));
+      readerTitle = activeSel.practice;
+      readerSub = countLabel(matched.length, "matching record") + " across " + unique(matched.map((m) => m.outcome)).length + " outcome domains";
+    } else if (activeSel.kind === "outcome") {
+      matched = recordsList.filter((r) => r.outcome === activeSel.outcome);
+      readerTitle = activeSel.outcome;
+      readerSub = countLabel(matched.length, "matching record") + " linked from management practices";
+    } else {
+      matched = edgeMap.get(activeSel.practice + "||" + activeSel.outcome)?.records || [];
+      readerTitle = activeSel.practice + " → " + activeSel.outcome;
+      readerSub = countLabel(matched.length, "matching record");
+    }
+    matched.sort((a, b) => Number(a.isArchive) - Number(b.isArchive) || (b.year || 0) - (a.year || 0));
+
+    readerEl.innerHTML =
+      '<div class="flow-reader-head"><strong>' + esc(readerTitle) + "</strong><span>" + esc(readerSub) + "</span></div>" +
+      matched.slice(0, 16).map((rec) =>
+        '<article class="flow-card">' +
+        '<div class="flow-card-top"><span class="pub-status-badge ' + (rec.isArchive ? "pending" : "verified") + '" style="margin-left:0">' +
+        (rec.isArchive ? "Archive paper" : "Structured finding") + "</span>" +
+        '<span class="meta" style="font-family:var(--mono)">' + esc(rec.year || "—") + "</span></div>" +
+        '<div class="flow-card-title">' + esc(trimText(rec.title, 110)) + "</div>" +
+        '<div class="meta">' + esc(rec.subtitle) + "</div>" +
+        '<p class="flow-card-prose">' + esc(trimText(rec.prose, 170)) + "</p>" +
+        '<div class="flow-card-foot">' +
+        '<button type="button" class="trial-jump-chip" data-jump-atlas="' + esc(rec.project.id) + '">Open trial</button>' +
+        (rec.url ? '<a href="' + safeUrl(rec.url) + '" target="_blank" rel="noopener">Source ↗</a>' : "") +
+        "</div></article>"
+      ).join("") +
+      (matched.length > 16 ? '<p class="meta" style="text-align:center">Showing 16 of ' + matched.length + " matching records — use the Evidence search bar above to explore all.</p>" : "");
+  }
+
+  // =========================================================
+  // THEME x YEAR HEATMAP + TRACK TERMS OVER TIME (EVIDENCE)
+  // =========================================================
+  const TERM_COLORS = ["#1d4ed8", "#0f766e", "#d94e28", "#5b5bd6", "#b45309"];
+  const evTrendsState = {
+    mode: "cumulative", // "cumulative" | "annual"
+    terms: ["Soil carbon", "Microbes", "Tillage"],
+  };
+
+  function getDatedCorpusRecords() {
+    const out = [];
+    for (const ev of atlas.evidence) {
+      if (!ev.year) continue;
+      const p = projects.get(ev.project_id);
+      out.push({
+        year: ev.year,
+        themes: [ev.outcome_domain],
+        haystack: fold([p?.name, ev.outcome_domain, ev.exposure, ev.outcome, ev.finding, ...(p?.topics || []), ...(p?.practices || [])].join(" ")),
+      });
+    }
+    for (const pub of (atlas.publications || [])) {
+      if (pub.status === "pending" || !pub.year || pub.evidence_id) continue;
+      out.push({
+        year: pub.year,
+        themes: pub.topics?.length ? pub.topics : ["Farming systems overview"],
+        haystack: fold([pub.title, pub.outcome, pub.finding, ...(pub.topics || []), ...(pub.crops || [])].join(" ")),
+      });
+    }
+    return out;
+  }
+
+  function renderEvidenceTrends() {
+    renderEvidenceHeatmap();
+    renderEvidenceTermTracker();
+  }
+
+  function renderEvidenceHeatmap() {
+    const wrap = $("ev-heatmap");
+    if (!wrap) return;
+    const corpus = getDatedCorpusRecords();
+    if (!corpus.length) { wrap.innerHTML = ""; return; }
+
+    const startYr = 1983, endYr = reviewedYear;
+    const years = [];
+    for (let y = startYr; y <= endYr; y++) years.push(y);
+
+    const themeBuckets = [
+      { label: "Soil health & SOC", query: "soil carbon", test: (r) => /soil carbon|soil health|carbon cycling|organic matter/.test(r.haystack) },
+      { label: "Soil biology & AMF", query: "microbes", test: (r) => /microb|mycorrhiz|amf|vam|soil biology|soil biota|earthworm|nematode|biodiversity/.test(r.haystack) },
+      { label: "Nitrogen & water", query: "nitrogen", test: (r) => /nitrogen|nitrate|leach|water|infiltrat|compaction|nutrient/.test(r.haystack) },
+      { label: "Tillage & no-till", query: "tillage", test: (r) => /tillage|no-till|notill|roller|crimper/.test(r.haystack) },
+      { label: "Crop yield & drought", query: "drought", test: (r) => /yield|productivity|drought/.test(r.haystack) },
+      { label: "Weeds & ecology", query: "weeds", test: (r) => /weed|seedbank|pest/.test(r.haystack) },
+      { label: "Grain & human health", query: "pesticide", test: (r) => /grain quality|nutrient density|food composition|human health|pesticide|vitamin|protein/.test(r.haystack) },
+      { label: "Economics & emissions", query: "profitability", test: (r) => /economic|profit|cost|energy|emission|footprint|climate/.test(r.haystack) },
+    ];
+
+    const gridRows = themeBuckets.map((tb) => {
+      const byYr = new Map();
+      let total = 0;
+      for (const rec of corpus) {
+        if (rec.year < startYr || rec.year > endYr) continue;
+        if (tb.test(rec)) {
+          byYr.set(rec.year, (byYr.get(rec.year) || 0) + 1);
+          total++;
+        }
+      }
+      return { ...tb, byYr, total };
+    });
+    const maxTotal = Math.max(1, ...gridRows.map((r) => r.total));
+    const axisTicks = [1985, 1990, 2000, 2010, 2020, endYr];
+    const activeQ = fold(($("evidence-search")?.value || "").trim());
+
+    wrap.innerHTML =
+      '<div class="hm-table">' +
+      '<div class="hm-axis-row"><span class="meta" style="font-size:.69rem">Theme</span>' +
+      '<div class="hm-axis-years">' + axisTicks.map((y) => '<span style="left:' + (((y - startYr) / (endYr - startYr)) * 100).toFixed(1) + '%">' + y + "</span>").join("") + "</div>" +
+      '<span class="meta" style="font-size:.69rem;text-align:right">Total</span></div>' +
+      gridRows.map((row) => {
+        const cellsHtml = years.map((yr) => {
+          const c = row.byYr.get(yr) || 0;
+          const lvl = c === 0 ? "" : c === 1 ? " has l1" : c === 2 ? " has l2" : c === 3 ? " has l3" : " has l4";
+          const tip = yr + " · " + row.label + ": " + countLabel(c, "indexed study");
+          return '<button type="button" class="hm-cell' + lvl + '" data-hm-query="' + esc(c ? row.query + " " + yr : row.query) + '" title="' + esc(tip) + '" aria-label="' + esc(tip) + '"></button>';
+        }).join("");
+        const pct = Math.max(4, Math.round((row.total / maxTotal) * 100));
+        return '<div class="hm-row">' +
+          '<button type="button" class="hm-row-label" data-hm-query="' + esc(row.query) + '" aria-pressed="' + String(activeQ === fold(row.query)) + '">' + esc(row.label) + "</button>" +
+          '<div class="hm-cells" style="grid-template-columns:repeat(' + years.length + ',minmax(0,1fr))">' + cellsHtml + "</div>" +
+          '<div class="hm-total"><span class="hm-total-track"><span class="hm-total-bar" style="width:' + pct + '%"></span></span><span class="hm-total-num">' + row.total + "</span></div></div>";
+      }).join("") + "</div>";
+
+    wrap.querySelectorAll("[data-hm-query]").forEach((btn) =>
+      btn.addEventListener("click", () => {
+        const q = btn.dataset.hmQuery || "";
+        const cur = fold(($("evidence-search")?.value || "").trim());
+        const nextQ = cur === fold(q) ? "" : q;
+        $("evidence-search").value = nextQ;
+        renderEvidenceView();
+        syncURL();
+        if (nextQ && btn.classList.contains("hm-cell")) {
+          $("evidence-search")?.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      })
+    );
+  }
+
+  function renderEvidenceTermTracker() {
+    const chipsEl = $("ev-term-chips");
+    const chartEl = $("ev-term-chart");
+    if (!chipsEl || !chartEl) return;
+
+    const corpus = getDatedCorpusRecords();
+    const startYr = 1983, endYr = reviewedYear;
+    const years = [];
+    for (let y = startYr; y <= endYr; y++) years.push(y);
+
+    const series = evTrendsState.terms.map((term, idx) => {
+      const parsed = expandAgQuery(term);
+      const color = TERM_COLORS[idx % TERM_COLORS.length];
+      let cum = 0;
+      const pts = years.map((yr) => {
+        const ann = corpus.filter((r) => r.year === yr && matchesAgQuery(r.haystack, parsed)).length;
+        cum += ann;
+        return { year: yr, annual: ann, cumulative: cum };
+      });
+      return { term, color, pts, total: cum };
+    });
+
+    chipsEl.innerHTML = series.map((s) =>
+      '<span class="term-chip"><i style="background:' + s.color + '"></i>' + esc(s.term) +
+      ' <span class="meta" style="font-family:var(--mono);font-size:.7rem">' + s.total + "</span>" +
+      (series.length > 1 ? '<button type="button" data-ev-term-rm="' + esc(s.term) + '" aria-label="Remove ' + esc(s.term) + '">×</button>' : "") +
+      "</span>"
+    ).join("");
+
+    chipsEl.querySelectorAll("[data-ev-term-rm]").forEach((btn) =>
+      btn.addEventListener("click", () => {
+        evTrendsState.terms = evTrendsState.terms.filter((t) => t !== btn.dataset.evTermRm);
+        renderEvidenceTermTracker();
+      })
+    );
+
+    const mode = evTrendsState.mode;
+    const maxVal = Math.max(2, ...series.flatMap((s) => s.pts.map((p) => p[mode])));
+    const W = 440, H = 205, pL = 34, pR = 26, pT = 16, pB = 26;
+    const plotW = W - pL - pR, plotH = H - pT - pB;
+    const toX = (yr) => pL + ((yr - startYr) / (endYr - startYr)) * plotW;
+    const toY = (v) => pT + plotH - (v / maxVal) * plotH;
+
+    const yTicks = [0, Math.round(maxVal / 2), maxVal];
+    const xTicks = [1985, 1995, 2005, 2015, endYr];
+    const gridSvg =
+      yTicks.map((v) =>
+        '<line x1="' + pL + '" y1="' + toY(v).toFixed(1) + '" x2="' + (W - pR) + '" y2="' + toY(v).toFixed(1) + '" stroke="#e2e8f0" stroke-width="1"/>' +
+        '<text x="' + (pL - 6) + '" y="' + (toY(v) + 3.5).toFixed(1) + '" text-anchor="end" font-size="9.5" fill="#64748b" font-family="ui-monospace,monospace">' + v + "</text>"
+      ).join("") +
+      xTicks.map((yr) =>
+        '<text x="' + toX(yr).toFixed(1) + '" y="' + (H - 7) + '" text-anchor="middle" font-size="9.5" fill="#64748b" font-family="ui-monospace,monospace">' + yr + "</text>"
+      ).join("");
+
+    const linesSvg = series.map((s) => {
+      const pathD = s.pts.map((p, i) => (i === 0 ? "M" : "L") + toX(p.year).toFixed(1) + "," + toY(p[mode]).toFixed(1)).join(" ");
+      const last = s.pts[s.pts.length - 1];
+      return '<path d="' + pathD + '" fill="none" stroke="' + s.color + '" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>' +
+        '<circle cx="' + toX(last.year).toFixed(1) + '" cy="' + toY(last[mode]).toFixed(1) + '" r="3.4" fill="' + s.color + '"/>' +
+        '<text x="' + (toX(last.year) + 6).toFixed(1) + '" y="' + (toY(last[mode]) + 3.5).toFixed(1) + '" font-size="9.5" font-weight="700" fill="' + s.color + '" font-family="ui-monospace,monospace">' + last[mode] + "</text>";
+    }).join("");
+
+    chartEl.innerHTML =
+      '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Tracked research terms from 1983 to ' + endYr + '">' +
+      gridSvg + linesSvg + "</svg>";
   }
 
   function renderMatrix() {
@@ -1543,17 +1985,40 @@
       ).join("") + "</tbody></table></div>";
   }
 
+  const TRIAL_EXPANSIONS = {
+    "rodale-fst": { year: 2008, label: "2008 Split-Plot Reduced-Tillage Expansion (FT vs. RT)" },
+  };
+
   function renderTimeline() {
     const startMin = 1975, endMax = reviewedYear;
     const span = endMax - startMin;
     const toPct = (yr) => Math.max(0, Math.min(100, ((yr - startMin) / span) * 100));
     const ticks = [1980, 1990, 2000, 2010, 2020, endMax];
+    const parsedTl = expandAgQuery($("tl-search")?.value || "");
+
     const sorted = [...atlas.projects]
-      .filter((p) => timelineCat === "all" || category(p) === timelineCat)
+      .filter((p) => {
+        const evs = atlas.evidence.filter((e) => e.project_id === p.id);
+        const archPubs = (publicationsByProject.get(p.id) || []).filter((x) => x.status !== "pending");
+        const age = trialAge(p) || 0;
+        if (timelineCat === "field" && category(p) !== "field") return false;
+        if (timelineCat === "diet" && category(p) !== "diet") return false;
+        if (timelineCat === "cohort" && category(p) !== "cohort") return false;
+        if (timelineCat === "20plus" && age < 20) return false;
+        if (timelineCat === "esm" && !evs.some((e) => e.esm_standardized === true)) return false;
+        if (timelineCat === "archive" && !archPubs.length) return false;
+        if (timelineCat === "page" && !p.page_url) return false;
+        if (parsedTl.groups.length) {
+          const hay = fold([p.name, p.city, p.country, p.region, p.design, p.soil, p.soil_group, p.climate_zone, ...(p.crops || []), ...(p.practices || [])].join(" "));
+          if (!matchesAgQuery(hay, parsedTl)) return false;
+        }
+        return true;
+      })
       .sort((a, b) => (a.start_year || 9999) - (b.start_year || 9999));
 
     const header = '<div class="tl-axis-row"><span class="meta"><strong>Trial / Study (' + sorted.length + ')</strong></span>' +
       '<div class="tl-axis-labels">' + ticks.map((t) => '<span class="' + (t === endMax ? "now-tick" : "") + '" style="left:' + toPct(t) + '%">' + t + "</span>").join("") + "</div>" +
+      '<div class="tl-nums-head"><span>Yrs</span><span>Fnd</span><span>Pubs</span><span>ESM</span></div>' +
       '<span class="meta" style="text-align:right">Compare</span></div>';
 
     const rows = sorted.map((p) => {
@@ -1565,9 +2030,35 @@
       const endYr = isOngoing ? endMax : Math.min(endMax, maxEvYr);
       const left = toPct(sYr), width = Math.max(2, toPct(endYr) - left);
       const age = trialAge(p);
+      const hasEsm = evs.some((e) => e.esm_standardized === true);
       const color = categoryColor(p);
       const pinned = pinnedCompare.includes(p.id);
       const grids = ticks.map((t) => '<div class="tl-gridline' + (t === endMax ? " now-line" : "") + '" style="left:' + toPct(t) + '%"></div>').join("");
+
+      // Phase-segmented bar for ongoing long-term field trials: Transition (yrs 1-5) -> Mature -> Documented protocol expansion
+      let barInner = "";
+      let barTitle = p.period;
+      if (isOngoing && endYr > sYr) {
+        const dur = endYr - sYr;
+        const transEnd = Math.min(endYr, sYr + 5);
+        const transW = ((transEnd - sYr) / dur) * 100;
+        const exp = TRIAL_EXPANSIONS[p.id];
+        if (exp && exp.year > transEnd && exp.year < endYr) {
+          const matW = ((exp.year - transEnd) / dur) * 100;
+          const expW = ((endYr - exp.year) / dur) * 100;
+          barInner =
+            '<span class="tl-bar-seg transition" style="left:0;width:' + transW.toFixed(2) + '%"></span>' +
+            '<span class="tl-bar-seg mature" style="left:' + transW.toFixed(2) + "%;width:" + matW.toFixed(2) + '%"></span>' +
+            '<span class="tl-bar-seg expanded" style="left:' + (transW + matW).toFixed(2) + "%;width:" + expW.toFixed(2) + '%"></span>';
+          barTitle = p.period + " · Transition (" + sYr + "–" + transEnd + ") · Mature (" + transEnd + "–" + exp.year + ") · " + exp.label;
+        } else {
+          const matW = Math.max(0, 100 - transW);
+          barInner =
+            '<span class="tl-bar-seg transition" style="left:0;width:' + transW.toFixed(2) + '%"></span>' +
+            (matW > 0 ? '<span class="tl-bar-seg mature" style="left:' + transW.toFixed(2) + "%;width:" + matW.toFixed(2) + '%"></span>' : "");
+          barTitle = p.period + " · Transition (" + sYr + "–" + transEnd + ") · Mature (" + transEnd + "–" + endYr + ")";
+        }
+      }
 
       // Subtle vertical amber barcode ticks for each year with cataloged trial archive publications
       const pubsByYear = new Map();
@@ -1581,7 +2072,6 @@
         return '<button type="button" class="tl-pub-tick" data-open-net-trial="' + esc(p.id) + '" style="left:' + toPct(yr) + '%" title="' + esc(tip) + '" aria-label="' + esc(tip) + '"></button>';
       }).join("");
 
-      // Subtle horizontal separation if two findings fall within 1 year (e.g., Beltsville 2008 & 2009)
       const datedEvs = evs.filter((e) => e.year);
       const dots = datedEvs.map((e, idx) => {
         let pct = toPct(e.year);
@@ -1593,23 +2083,27 @@
           '" aria-label="View ' + esc(e.outcome_domain) + " finding from " + esc(e.year) + '"></button>';
       }).join("");
 
-      const paperNote = archPubs.length
-        ? " · " + archPubs.length + " archived papers"
-        : (evs.length > 1 ? " · " + evs.length + " papers" : "");
+      const totalPubCount = archPubs.length || evs.length;
 
       return '<div class="tl-row">' +
         '<div><button type="button" class="tl-name-btn" data-jump-atlas="' + esc(p.id) + '"><strong>' + esc(p.name) + "</strong><small>" +
-        esc(p.country + " · " + p.period + (age ? " · " + age + " yrs" : "") + paperNote) + "</small></button>" +
+        esc(p.country + " · " + (p.soil_group || p.climate_zone || p.design)) + "</small></button>" +
         (p.page_url ? '<a class="trial-page-mini-link" href="' + esc(p.page_url) + '">Full trial page ↗</a>' : "") + "</div>" +
         '<div class="tl-track">' + grids +
         '<span class="tl-start-tag" style="left:' + left + '%">' + esc(sYr) + "</span>" +
-        '<div class="tl-bar' + (isOngoing ? "" : " fixed") + '" style="left:' + left + "%;width:" + width + "%;background:" + color + ";color:" + color + '" title="' + esc(p.period) + '"></div>' +
+        '<div class="tl-bar' + (isOngoing ? "" : " fixed") + '" style="left:' + left + "%;width:" + width + "%;background:" + (isOngoing ? "#2563eb" : color) + ";color:" + color + '" title="' + esc(barTitle) + '">' + barInner + "</div>" +
         pubTicks + dots + "</div>" +
+        '<div class="tl-nums">' +
+        '<span title="Years running">' + (age != null ? age + "y" : '<span class="num-zero">—</span>') + "</span>" +
+        '<span title="Structured findings">' + evs.length + "</span>" +
+        '<span title="Indexed papers">' + totalPubCount + "</span>" +
+        '<span title="' + (hasEsm ? "Has ESM-standardized soil carbon finding" : "No ESM soil carbon finding indexed") + '">' + (hasEsm ? '<span class="esm-ok">✓</span>' : '<span class="num-zero">—</span>') + "</span>" +
+        "</div>" +
         '<div class="tl-actions"><button type="button" class="pin-mini-btn' + (pinned ? " pinned" : "") + '" data-pin-compare="' + esc(p.id) + '">' +
         (pinned ? "Pinned ✓" : "+ Compare") + "</button></div></div>";
     }).join("");
 
-    $("timeline-chart").innerHTML = header + (rows || '<p class="empty">No trials in this category.</p>');
+    $("timeline-chart").innerHTML = header + (rows || '<p class="empty">No trials match this timeline filter.</p>');
   }
 
   // =========================================================
@@ -2599,7 +3093,7 @@
       const r = Math.max(3.2, n.baseR * nodeScale * Math.min(1.45, Math.max(0.65, netState.scale * 0.92)));
       const sy = toScreenY(n.y) + r + 5;
       const fontSize = (isFocus || isOnPath) ? 12 : (n.kind === "trial" || n.kind === "tag" ? 11.2 : 10.2);
-      ctx.font = `${(isFocus || isOnPath || n.kind === "trial" || n.kind === "tag") ? 600 : 500} ${fontSize}px system-ui, -apple-system, sans-serif`;
+      ctx.font = `${(isFocus || isOnPath || n.kind === "trial" || n.kind === "tag") ? 600 : 500} ${fontSize}px "Anek Latin", -apple-system, sans-serif`;
       const tw = ctx.measureText(n.shortLabel).width;
       const padX = visNodes.length > 140 ? 8 : 5;
       const padY = visNodes.length > 140 ? 4 : 2;
@@ -4366,6 +4860,201 @@
         renderTimeline();
       });
     });
+    $("tl-search")?.addEventListener("input", debounce(renderTimeline, 140));
+
+    // Evidence Flow & Term Tracker controls
+    $("ev-flow-reset")?.addEventListener("click", () => {
+      evFlowState.selected = null;
+      renderEvidenceView();
+    });
+    document.querySelectorAll("[data-ev-term-mode]").forEach((btn) =>
+      btn.addEventListener("click", () => {
+        evTrendsState.mode = btn.dataset.evTermMode;
+        document.querySelectorAll("[data-ev-term-mode]").forEach((b) =>
+          b.setAttribute("aria-pressed", String(b === btn))
+        );
+        renderEvidenceTermTracker();
+      })
+    );
+    $("ev-term-form")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const val = ($("ev-term-input")?.value || "").trim();
+      if (!val) return;
+      if (!evTrendsState.terms.some((t) => fold(t) === fold(val))) {
+        if (evTrendsState.terms.length >= 5) evTrendsState.terms.shift();
+        evTrendsState.terms.push(val);
+      }
+      $("ev-term-input").value = "";
+      renderEvidenceTermTracker();
+    });
+
+    // Global Command Search Palette (/ or Ctrl+K)
+    const cmdState = { items: [], activeIdx: 0 };
+    const openCmdPalette = () => {
+      const pal = $("cmd-palette");
+      if (!pal) return;
+      pal.hidden = false;
+      $("cmd-input").value = "";
+      cmdState.activeIdx = 0;
+      renderCmdResults("");
+      requestAnimationFrame(() => $("cmd-input").focus());
+    };
+    const closeCmdPalette = () => {
+      const pal = $("cmd-palette");
+      if (pal) pal.hidden = true;
+    };
+    const activateCmdItem = (item) => {
+      if (!item) return;
+      closeCmdPalette();
+      if (item.action === "page") {
+        location.href = item.href;
+      } else if (item.action === "trial") {
+        openDossier(item.id, true);
+      } else if (item.action === "researcher") {
+        $("network-search").value = "";
+        $("net-trial").value = "";
+        $("net-topic").value = "";
+        if ($("net-era")) $("net-era").value = "";
+        $("net-country").value = "";
+        netState.orcidOnly = false;
+        $("net-orcid-only").setAttribute("aria-pressed", "false");
+        setActiveRecipeUI("full");
+        setNetLens("knowledge", false);
+        switchView("network", true);
+        renderNetworkView();
+        selectNetNode("r:" + item.id, true);
+      } else if (item.action === "evidence") {
+        $("evidence-search").value = item.query;
+        switchView("evidence", true);
+        renderEvidenceView();
+      } else if (item.action === "pub") {
+        $("evidence-search").value = item.query;
+        switchView("evidence", true);
+        renderEvidenceView();
+      }
+    };
+    const renderCmdResults = (raw) => {
+      const box = $("cmd-results");
+      if (!box) return;
+      const q = (raw || "").trim();
+      if (!q) {
+        const featured = [];
+        const rodale = projects.get("rodale-fst");
+        if (rodale?.page_url) {
+          featured.push({ group: "Featured trial pages", title: rodale.name, sub: "Dedicated trial page · treatments, 45-yr archive & stewardship", badge: "Full page →", action: "page", href: rodale.page_url });
+        }
+        featured.push(
+          { group: "Quick agronomy searches", title: "AMF / arbuscular mycorrhizal fungi", sub: "Searches VAM, mycorrhizal & AM fungi findings and papers", badge: "Evidence", action: "evidence", query: "AMF" },
+          { group: "Quick agronomy searches", title: "Soil microbes & microbiomes", sub: "Searches microbial biomass, fungi, earthworms & soil biota", badge: "Evidence", action: "evidence", query: "microbes" },
+          { group: "Quick agronomy searches", title: "Soil organic carbon (SOC) & ESM", sub: "Compare depth-stratified carbon studies across trials", badge: "Evidence", action: "evidence", query: "soil carbon" },
+          { group: "Quick agronomy searches", title: "Laurie Drinkwater (Cross-trial bridge)", sub: "Cornell University · Rodale FST & Cornell OCS", badge: "Graph", action: "researcher", id: "laurie-drinkwater" }
+        );
+        cmdState.items = featured;
+        cmdState.activeIdx = 0;
+        renderCmdMarkup(box, featured);
+        return;
+      }
+
+      const parsed = expandAgQuery(q);
+      const found = [];
+
+      // 1. Trials
+      for (const p of atlas.projects) {
+        const hay = fold([p.name, p.city, p.region, p.country, p.design, p.soil, p.soil_group, p.climate_zone, ...(p.crops || []), ...(p.practices || []), ...(p.topics || [])].join(" "));
+        if (matchesAgQuery(hay, parsed)) {
+          if (p.page_url) {
+            found.push({ group: "Trials & studies", title: p.name, sub: p.city + ", " + p.country + " · Dedicated trial profile", badge: "Full page →", action: "page", href: p.page_url });
+          } else {
+            found.push({ group: "Trials & studies", title: p.name, sub: p.city + ", " + p.country + " · " + p.period, badge: "Atlas dossier", action: "trial", id: p.id });
+          }
+        }
+      }
+
+      // 2. Researchers
+      for (const r of atlas.researchers) {
+        const creds = atlas.contributions.filter((c) => c.researcher_id === r.id);
+        const insts = unique(creds.map((c) => c.institution)).join(" · ");
+        const hay = fold([r.name, r.orcid, insts, ...creds.map((c) => projects.get(c.project_id)?.name || "")].join(" "));
+        if (matchesAgQuery(hay, parsed)) {
+          found.push({ group: "Researchers", title: r.name, sub: insts + (r.orcid ? " · ORCID" : ""), badge: "Knowledge Graph", action: "researcher", id: r.id });
+        }
+      }
+
+      // 3. Structured findings
+      for (const ev of atlas.evidence) {
+        const p = projects.get(ev.project_id);
+        const hay = fold([p?.name, ev.year, ev.outcome_domain, ev.outcome, ev.finding, ev.exposure, ev.comparator].join(" "));
+        if (matchesAgQuery(hay, parsed)) {
+          found.push({ group: "Structured evidence findings", title: ev.outcome, sub: (p?.name || "") + (ev.year ? " · " + ev.year : "") + " · " + trimText(ev.finding, 65), badge: ev.outcome_domain, action: "evidence", query: q });
+        }
+      }
+
+      // 4. Archived publications (capped cleanly to top 8)
+      let pubHits = 0;
+      for (const pub of (atlas.publications || [])) {
+        if (pubHits >= 8) break;
+        const p = projects.get(pub.project_id);
+        const hay = fold([pub.year, pub.title, (pub.authors || []).join(" "), pub.venue, pub.doi, ...(pub.topics || []), pub.outcome, pub.finding].join(" "));
+        if (matchesAgQuery(hay, parsed)) {
+          pubHits++;
+          found.push({ group: "Archived trial publications", title: trimText(pub.title, 86), sub: (pub.year || "—") + " · " + (p?.name || "") + (pub.authors?.length ? " · " + pub.authors[0] : ""), badge: pub.doc_type, action: "pub", query: q });
+        }
+      }
+
+      cmdState.items = found.slice(0, 20);
+      cmdState.activeIdx = 0;
+      if (!cmdState.items.length) {
+        box.innerHTML = '<div class="cmd-empty-hints"><p>No trials, researchers, findings, or archived papers matched "<strong>' + esc(q) + '</strong>". Try terms like <code>AMF</code>, <code>microbes</code>, <code>SOC</code>, <code>tillage</code>, or <code>DOK</code>.</p></div>';
+        return;
+      }
+      renderCmdMarkup(box, cmdState.items);
+    };
+    const renderCmdMarkup = (box, items) => {
+      const grouped = new Map();
+      items.forEach((it, idx) => {
+        if (!grouped.has(it.group)) grouped.set(it.group, []);
+        grouped.get(it.group).push({ ...it, idx });
+      });
+      box.innerHTML = [...grouped.entries()].map(([gName, rows]) =>
+        '<div><div class="cmd-group-head">' + esc(gName) + '</div><div class="cmd-list">' +
+        rows.map((it) =>
+          '<button type="button" class="cmd-row' + (it.idx === cmdState.activeIdx ? " active" : "") + '" role="option" data-cmd-idx="' + it.idx + '">' +
+          '<span class="cmd-row-main"><span class="cmd-row-title">' + esc(it.title) + '</span>' +
+          '<span class="cmd-row-sub">' + esc(it.sub) + "</span></span>" +
+          '<span class="cmd-row-badge">' + esc(it.badge) + "</span></button>"
+        ).join("") + "</div></div>"
+      ).join("");
+      box.querySelectorAll("[data-cmd-idx]").forEach((btn) => {
+        btn.addEventListener("click", () => activateCmdItem(cmdState.items[Number(btn.dataset.cmdIdx)]));
+        btn.addEventListener("mouseenter", () => {
+          cmdState.activeIdx = Number(btn.dataset.cmdIdx);
+          box.querySelectorAll(".cmd-row").forEach((r) => r.classList.toggle("active", Number(r.dataset.cmdIdx) === cmdState.activeIdx));
+        });
+      });
+    };
+
+    $("cmd-open-btn")?.addEventListener("click", openCmdPalette);
+    $("cmd-close")?.addEventListener("click", closeCmdPalette);
+    $("cmd-palette")?.addEventListener("click", (e) => { if (e.target === $("cmd-palette")) closeCmdPalette(); });
+    $("cmd-input")?.addEventListener("input", (e) => renderCmdResults(e.target.value));
+    $("cmd-input")?.addEventListener("keydown", (e) => {
+      if (!cmdState.items.length) return;
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        cmdState.activeIdx = (cmdState.activeIdx + 1) % cmdState.items.length;
+        renderCmdMarkup($("cmd-results"), cmdState.items);
+        $("cmd-results").querySelector(".cmd-row.active")?.scrollIntoView({ block: "nearest" });
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        cmdState.activeIdx = (cmdState.activeIdx - 1 + cmdState.items.length) % cmdState.items.length;
+        renderCmdMarkup($("cmd-results"), cmdState.items);
+        $("cmd-results").querySelector(".cmd-row.active")?.scrollIntoView({ block: "nearest" });
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        activateCmdItem(cmdState.items[cmdState.activeIdx]);
+      }
+    });
+
     document.querySelectorAll("[data-preset]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const ids = COMPARE_PRESETS[btn.dataset.preset];
@@ -4541,6 +5230,17 @@
 
     document.addEventListener("keydown", (e) => {
       const inField = /INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName || "");
+      if ((e.key === "k" || e.key === "K") && (e.metaKey || e.ctrlKey)) {
+        e.preventDefault();
+        if ($("cmd-palette")?.hidden) openCmdPalette();
+        else closeCmdPalette();
+        return;
+      }
+      if (e.key === "/" && !inField && $("cmd-palette")?.hidden) {
+        e.preventDefault();
+        openCmdPalette();
+        return;
+      }
       if (e.key === "[" && !inField && activeView === "atlas") {
         e.preventDefault();
         setRailOpen(!railOpen);
@@ -4552,6 +5252,7 @@
         return;
       }
       if (e.key === "Escape") {
+        if ($("cmd-palette") && !$("cmd-palette").hidden) { closeCmdPalette(); return; }
         if (!$("layers-panel").hidden) { toggleLayersPanel(false); $("layers-toggle").focus(); return; }
         if (!$("net-controls-panel").hidden) { $("net-controls-panel").hidden = true; $("net-controls-toggle").setAttribute("aria-expanded", "false"); return; }
         if (!$("dossier").hidden) { closeDossier(); return; }

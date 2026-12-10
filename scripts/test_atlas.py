@@ -143,6 +143,10 @@ class AtlasBuildTests(unittest.TestCase):
         self.assertIn("Organic Manure", html)
         self.assertIn("Claim institutional stewardship", html)
         self.assertIn("Laurie Drinkwater", html)
+        self.assertIn('id="tp-threads-card"', html)
+        self.assertIn('id="tp-heatmap"', html)
+        self.assertIn('id="tp-term-chart"', html)
+        self.assertIn('id="tp-cmd-trigger"', html)
 
         with TemporaryDirectory() as tmp:
             tmp_content = Path(tmp) / "content"

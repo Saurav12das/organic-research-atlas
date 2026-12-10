@@ -444,12 +444,77 @@
 
 .steward-actions { display:flex; flex-wrap:wrap; gap:9px; }
 
+/* Playable 45-Year Publication Corpus Threads Scrubber (LeanVidhan-inspired) */
+.threads-card {
+  background:#ffffff; border:1px solid var(--line); border-radius:var(--radius-md);
+  padding:18px 20px 20px; box-shadow:var(--shadow-sm); display:grid; gap:14px;
+  margin-bottom:18px;
+}
+.threads-head {
+  display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
+}
+.threads-head h3 {
+  font:700 .76rem var(--ui); text-transform:uppercase; letter-spacing:.07em; color:var(--ink-soft);
+}
+.threads-grid {
+  display:grid; grid-template-columns:repeat(23, minmax(0,1fr)); gap:4px;
+}
+.thread-tile {
+  height:14px; border-radius:3px; padding:0; border:0; min-width:0;
+  transition:transform .12s, opacity .18s, box-shadow .12s;
+  position:relative;
+}
+.thread-tile.future { opacity:.14 !important; }
+.thread-tile:hover, .thread-tile.active {
+  transform:scaleY(1.38) scaleX(1.1);
+  box-shadow:0 0 0 1.5px #0f172a;
+  z-index:2;
+}
+.threads-preview {
+  min-height:22px; font-size:.82rem; color:var(--ink-soft);
+  padding:8px 12px; border-radius:7px; background:var(--subtle); border:1px solid var(--line);
+  display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
+}
+.threads-preview strong { color:var(--ink); }
+.threads-hist {
+  display:grid; gap:2px; align-items:end; height:42px; padding-top:4px;
+  border-bottom:1px solid var(--line);
+}
+.hist-bar {
+  border-radius:2px 2px 0 0; min-height:2px; background:#cbd5e1;
+  transition:background .15s, opacity .15s;
+}
+.hist-bar.active { background:var(--primary); }
+.hist-bar.future { opacity:.22; }
+.threads-scrubber {
+  display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+}
+.threads-play-btn {
+  display:inline-flex; align-items:center; gap:7px;
+  padding:7px 14px; border-radius:99px;
+  background:var(--ink); color:#ffffff; font-size:.8rem; font-weight:600;
+  transition:background .14s;
+}
+.threads-play-btn:hover { background:var(--primary); }
+.threads-year-readout {
+  font:1.5rem/1 var(--display); color:var(--ink); min-width:54px;
+}
+.threads-slider { flex:1; min-width:180px; accent-color:var(--primary); cursor:pointer; }
+.threads-summary { font-size:.82rem; color:var(--muted); }
+.threads-legend {
+  display:flex; flex-wrap:wrap; gap:8px 14px; font-size:.73rem; color:var(--muted);
+  padding-top:4px; border-top:1px solid var(--line);
+}
+.threads-legend span { display:inline-flex; align-items:center; gap:5px; }
+.threads-legend i { width:11px; height:7px; border-radius:2px; display:inline-block; }
+
 @media (max-width:1060px) {
   .trial-hero { grid-template-columns:1fr; gap:24px; }
   .design-overview, .pub-visuals-grid, .trial-evidence-grid, .team-grid, .steward-grid {
     grid-template-columns:1fr;
   }
   .treatment-grid, .milestone-strip { grid-template-columns:1fr; }
+  .threads-grid { grid-template-columns:repeat(14, minmax(0,1fr)); }
 }
 @media (max-width:860px) {
   .trial-shell { padding:18px 16px 64px; }
@@ -458,4 +523,5 @@
   .trial-pub-list { grid-template-columns:1fr; }
   .governance-split { grid-template-columns:1fr; }
   .trial-header-links { grid-column:1/-1; order:3; width:100%; overflow-x:auto; justify-content:space-between; }
+  .threads-grid { grid-template-columns:repeat(10, minmax(0,1fr)); }
 }

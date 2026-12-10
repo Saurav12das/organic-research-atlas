@@ -20,28 +20,6 @@ def format_coords(lat, lng):
     return f"{abs(lat):.2f}° {ns}, {abs(lng):.2f}° {ew}"
 
 
-def build_decade_bins(pubs, start_year, reviewed_year):
-    years = [p["year"] for p in pubs if p.get("year")]
-    if not years:
-        return []
-    first_decade = ((start_year or min(years)) // 10) * 10
-    bins = []
-    y = first_decade + 1
-    while y <= reviewed_year:
-        y_end = min(y + 9, reviewed_year)
-        if y == first_decade + 1:
-            y_start = min(y, min(years))
-        else:
-            y_start = y
-        cnt = sum(1 for yr in years if y_start <= yr <= y_end)
-        bins.append((y_start, y_end, f"{y_start}–{str(y_end)[2:]}", cnt))
-        y = y_end + 1
-    # Merge leading empty decade if any
-    while len(bins) > 1 and bins[0][3] == 0:
-        bins.pop(0)
-    return bins[-5:]
-
-
 def build_trial_html(project, catalog):
     pid = project["id"]
     profile = project.get("profile") or {}
@@ -98,12 +76,6 @@ def build_trial_html(project, catalog):
         author for pub in cataloged_pubs for author in (pub.get("authors") or [])
     )
     top_coauthors = coauthor_counts.most_common(14)
-
-    # Decade & topic distributions for interactive charts
-    decade_bins = build_decade_bins(cataloged_pubs, project.get("start_year"), reviewed_year)
-    max_decade = max((b[3] for b in decade_bins), default=1) or 1
-    top_topics = Counter(t for pub in cataloged_pubs for t in (pub.get("topics") or [])).most_common(6)
-    max_topic = max((c for _, c in top_topics), default=1) or 1
 
     # Compare URL (pin this trial plus 3 landmark counterparts)
     compare_ids = [pid]
@@ -263,22 +235,6 @@ def build_trial_html(project, catalog):
             f'</div></div></article>'
         )
 
-    # Interactive Publication Visuals (Decades & Top Topics)
-    decade_bars_html = "".join(
-        f'<button type="button" class="decade-col" data-tp-decade="{escape(lbl)}" data-y0="{y0}" data-y1="{y1}" aria-pressed="false">'
-        f'<span class="decade-val">{cnt}</span>'
-        f'<span class="decade-bar-wrap"><span class="decade-bar" style="height:{max(10, round((cnt / max_decade) * 100))}%"></span></span>'
-        f'<span class="decade-lbl">{escape(lbl)}</span></button>'
-        for y0, y1, lbl, cnt in decade_bins
-    )
-    topic_bars_html = "".join(
-        f'<button type="button" class="topic-bar-btn" data-tp-topic="{escape(topic)}" aria-pressed="false">'
-        f'<span>{escape(topic)}</span>'
-        f'<span class="topic-bar-track"><span class="topic-bar-fill" style="width:{max(8, round((cnt / max_topic) * 100))}%"></span></span>'
-        f'<span class="topic-bar-num">{cnt}</span></button>'
-        for topic, cnt in top_topics
-    )
-
     # Initial SSR HTML for publications (seo-friendly fallback before JS hydrates)
     ssr_parts = []
     for pub in sorted(cataloged_pubs, key=lambda x: -(x.get("year") or 0))[:12]:
@@ -419,7 +375,12 @@ def build_trial_html(project, catalog):
     </nav>
 
     <div class="header-right">
-      <a class="compare-tray-btn" href="{escape(compare_href)}" style="text-decoration:none">Compare side by side</a>
+      <button type="button" id="tp-cmd-trigger" class="cmd-trigger-btn" title="Jump to publication archive search (press /)" aria-label="Search trial archive">
+        <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m10.5 10.5 3.3 3.3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        <span class="cmd-trigger-lbl">Search archive</span>
+        <kbd>/</kbd>
+      </button>
+      <a class="compare-tray-btn" href="{escape(compare_href)}" style="text-decoration:none">Compare</a>
       <a class="contribute-btn" href="#stewardship">Manage trial</a>
     </div>
   </header>
@@ -543,29 +504,58 @@ def build_trial_html(project, catalog):
         <div>
           <p class="trial-sec-kicker">Longitudinal bibliography · {min((p["year"] for p in cataloged_pubs if p.get("year")), default=1981)}–{max((p["year"] for p in cataloged_pubs if p.get("year")), default=reviewed_year)}</p>
           <h2>Publication Archive ({len(cataloged_pubs)} cataloged{f" · {len(pending_pubs)} pending" if pending_pubs else ""})</h2>
-          <p class="trial-sec-sub">Search with agronomy synonym awareness (e.g., AMF ↔ VAM / mycorrhizae, microbes ↔ soil microbiome / biota), click any decade or topic bar to filter, or export filtered citations.</p>
+          <p class="trial-sec-sub">Watch 45 years of published studies accumulate across themes, inspect the theme × year heatmap, track custom agronomy terms over time, or filter the archive with synonym-aware search.</p>
         </div>
         <span id="trial-pub-count" class="count-chip">{len(pub_list)} records</span>
       </div>
 
-      <div class="pub-visuals-grid">
-        <div class="pub-chart-card">
-          <div class="pub-chart-head">
-            <h3>Publications by decade</h3>
-            <span class="pub-chart-hint">Click a bar to filter</span>
-          </div>
-          <div class="decade-bars" role="group" aria-label="Filter publications by decade">
-            {decade_bars_html}
+      <!-- Playable 45-Year Publication Corpus Threads Scrubber -->
+      <div id="tp-threads-card" class="threads-card" aria-label="Playable chronological publication threads">
+        <div class="threads-head">
+          <h3>Every cataloged study, chronologically ({len(cataloged_pubs)} studies)</h3>
+          <div class="term-mode-switch" role="group" aria-label="Color threads by">
+            <button type="button" class="term-mode-btn" data-tp-color="theme" aria-pressed="true">Color by theme</button>
+            <button type="button" class="term-mode-btn" data-tp-color="status" aria-pressed="false">Color by verification</button>
           </div>
         </div>
-        <div class="pub-chart-card">
-          <div class="pub-chart-head">
-            <h3>Most-studied research themes</h3>
-            <span class="pub-chart-hint">Click a theme to filter</span>
+        <div id="tp-threads-grid" class="threads-grid" role="group" aria-label="Cataloged study blocks"></div>
+        <div id="tp-threads-preview" class="threads-preview">Hover or click any block above to preview that paper, or press Play to step through 1981–{reviewed_year}.</div>
+        <div id="tp-threads-hist" class="threads-hist" aria-hidden="true"></div>
+        <div class="threads-scrubber">
+          <button type="button" id="tp-threads-play" class="threads-play-btn" aria-pressed="false">▶ Play {age or 45} years</button>
+          <strong id="tp-threads-year" class="threads-year-readout">{reviewed_year}</strong>
+          <input type="range" id="tp-threads-slider" class="threads-slider" min="{project.get('start_year') or 1981}" max="{reviewed_year}" value="{reviewed_year}" aria-label="Filter corpus threads through year">
+          <span id="tp-threads-summary" class="threads-summary"></span>
+        </div>
+        <div id="tp-threads-legend" class="threads-legend"></div>
+      </div>
+
+      <!-- Theme x Year Heatmap + Track Terms Over Time -->
+      <div class="trends-grid" style="margin-bottom:18px">
+        <div class="trend-card">
+          <div class="trend-card-head">
+            <h3>Theme × year activity heatmap</h3>
+            <span class="meta">Click any row or cell to filter</span>
           </div>
-          <div class="topic-bars" role="group" aria-label="Filter publications by research theme">
-            {topic_bars_html}
+          <div id="tp-heatmap" class="hm-wrap"></div>
+        </div>
+        <div class="trend-card">
+          <div class="trend-card-head">
+            <h3>Track terms over time</h3>
+            <div class="term-mode-switch" role="group" aria-label="Term chart scale">
+              <button type="button" class="term-mode-btn" data-tp-term-mode="cumulative" aria-pressed="true">Cumulative</button>
+              <button type="button" class="term-mode-btn" data-tp-term-mode="annual" aria-pressed="false">Per year</button>
+            </div>
           </div>
+          <div class="term-controls">
+            <form id="tp-term-form" class="term-add-form">
+              <label class="sr" for="tp-term-input">Add a term to track in this archive</label>
+              <input type="search" id="tp-term-input" placeholder="Track term (e.g. AMF, drought, nitrate, oats)…">
+              <button type="submit" class="copy-btn">+ Track</button>
+            </form>
+            <div id="tp-term-chips" class="term-chips"></div>
+          </div>
+          <div id="tp-term-chart" class="term-chart-wrap"></div>
         </div>
       </div>
 
