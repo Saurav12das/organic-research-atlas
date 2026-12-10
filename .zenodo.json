@@ -1,0 +1,15 @@
+{
+  "title": "Organic Research Atlas",
+  "upload_type": "dataset",
+  "description": "An open index of long-term organic farming trials and organic diet and health studies: where each study is, how it is designed, who works on it, and what it has published. Each finding is kept on the scale its authors reported and linked to its source.",
+  "creators": [
+    { "name": "Organic Research Atlas contributors" }
+  ],
+  "license": "CC-BY-4.0",
+  "access_right": "open",
+  "version": "1.0.0",
+  "keywords": ["organic agriculture", "long-term field experiments", "soil carbon", "crop yield", "evidence synthesis", "open data"],
+  "related_identifiers": [
+    { "relation": "isSupplementTo", "identifier": "https://github.com/Saurav12das/organic-research-atlas", "scheme": "url" }
+  ]
+}

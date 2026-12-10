@@ -1,0 +1,61 @@
+# Changelog
+
+Every released version of the dataset and the site is listed here, newest first.
+Version numbers follow [semantic versioning](https://semver.org/): the first
+number changes when existing tables or columns change meaning, the second when
+records or tables are added, the third for corrections.
+
+The current version is recorded in `content/metadata.json` and copied into
+`data/atlas.json` and the `metadata` table of `data/atlas.sqlite`.
+
+## 1.0.0 (2026-12-10)
+
+The first versioned release. Schema version 4.
+
+### Dataset
+
+- 20 studies, 24 findings, 33 researchers, 54 sources and 71 archived papers,
+  with sources last reviewed on 2026-12-07.
+- **New: results by system.** A `series` block on a study records one measure
+  for each management system over one or more periods, with the paper it was
+  read from. Eight series (18 values) across three trials are included, all
+  taken from records already checked in this atlas. They are exported to
+  `data/series.csv` and to three new SQLite tables: `series`, `series_systems`
+  and `series_points`.
+- The dataset now states its licence: CC BY 4.0 for the data, MIT for the code
+  (`LICENSE`, `LICENSE-DATA.md`).
+- `CITATION.cff` and `.zenodo.json` describe how to cite the atlas.
+- `metadata` gains `version`, `released_on`, `data_license` and `code_license`.
+
+### Site
+
+- A new look: a dark-green top bar, a coloured header band on every view with
+  its headline numbers, charts and records in cards, and colour used for
+  meaning (study type, management system, direction of a difference).
+- Evidence: charts redrawn. Findings by outcome split into "with an effect
+  size" and "described in words"; one dot per finding on a publication-year
+  axis; percent differences coloured by direction and tagged by conversion
+  phase; ratios with 95% intervals against a marked "no difference" line.
+- Evidence, trial pages and the map's study panel show **results by system**,
+  with a switch between measured values and the difference from the reference
+  system. One period draws as bars, several as lines over time.
+- A finding or a result series opens in place from any chart, timeline ring or
+  comparison table. Terms such as "confidence interval" and "equivalent soil
+  mass" explain themselves when selected.
+- Trials: a chart of how many studies were under way in each year, a filter by
+  region, and results by system in the side-by-side comparison.
+- People: researchers by country (select to filter) and a chart of how each
+  researcher is documented.
+- Trial pages: headline numbers, which years each result covers, and a
+  topic-by-decade view of the publication archive that filters it.
+- Data page: licence, version, citation in plain text and BibTeX, how complete
+  the records are by field and by study, and the new tables documented.
+- Every page footer states the version and licences.
+- Visitor counting is off unless a site owner switches it on in
+  `js/config.js`. It uses no cookies and respects "Do Not Track".
+
+### Before 1.0.0
+
+Earlier work was not versioned. It built the study index, the Rodale Institute
+Farming Systems Trial archive, the monthly link check and literature watch, and
+the first version of this front end.

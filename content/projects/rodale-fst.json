@@ -2292,5 +2292,275 @@
       "status": "pending",
       "evidence_id": null
     }
+  ],
+  "series": [
+    {
+      "id": "rodale-fst-s1",
+      "measure": "Whole-farm profit, base case",
+      "unit": "US$ per year",
+      "outcome_domain": "Farm economics",
+      "kind": "value",
+      "reference": "CNV",
+      "basis": "text",
+      "publication_id": "rodale-fst-p05",
+      "note": "A representative-farm budget built on the trial's yields, not a plot measurement. The 1990 paper calls the trial's non-chemical rotations low-input; cash operating expenses were 26% lower there.",
+      "systems": [
+        {
+          "key": "LOW",
+          "label": "Low-input rotation",
+          "tone": "organic"
+        },
+        {
+          "key": "CNV",
+          "label": "Conventional",
+          "tone": "conventional"
+        }
+      ],
+      "points": [
+        {
+          "system": "LOW",
+          "year_start": 1981,
+          "year_end": 1989,
+          "time_basis": "measured",
+          "value": 27614
+        },
+        {
+          "system": "CNV",
+          "year_start": 1981,
+          "year_end": 1989,
+          "time_basis": "measured",
+          "value": 29891
+        }
+      ]
+    },
+    {
+      "id": "rodale-fst-s2",
+      "measure": "Applied nitrogen recovered by crops",
+      "unit": "% of applied N",
+      "outcome_domain": "Nutrient cycling",
+      "kind": "value",
+      "reference": "FERT",
+      "basis": "text",
+      "publication_id": "rodale-fst-p07",
+      "note": "Nitrogen-15 tracer followed for two years. The atlas record does not carry the study years, so the value sits at its publication year.",
+      "systems": [
+        {
+          "key": "CLOV",
+          "label": "Clover nitrogen",
+          "tone": "organic"
+        },
+        {
+          "key": "FERT",
+          "label": "Fertilizer nitrogen",
+          "tone": "conventional"
+        }
+      ],
+      "points": [
+        {
+          "system": "CLOV",
+          "year_start": 1994,
+          "year_end": 1994,
+          "time_basis": "reported",
+          "value": 17,
+          "period_label": "Two-year tracer study"
+        },
+        {
+          "system": "FERT",
+          "year_start": 1994,
+          "year_end": 1994,
+          "time_basis": "reported",
+          "value": 40,
+          "period_label": "Two-year tracer study"
+        }
+      ]
+    },
+    {
+      "id": "rodale-fst-s3",
+      "measure": "Applied nitrogen retained in soil",
+      "unit": "% of applied N",
+      "outcome_domain": "Nutrient cycling",
+      "kind": "value",
+      "reference": "FERT",
+      "basis": "text",
+      "publication_id": "rodale-fst-p07",
+      "note": "Same tracer study as the crop recovery figures. Estimated total nitrogen loss was similar for the two sources.",
+      "systems": [
+        {
+          "key": "CLOV",
+          "label": "Clover nitrogen",
+          "tone": "organic"
+        },
+        {
+          "key": "FERT",
+          "label": "Fertilizer nitrogen",
+          "tone": "conventional"
+        }
+      ],
+      "points": [
+        {
+          "system": "CLOV",
+          "year_start": 1994,
+          "year_end": 1994,
+          "time_basis": "reported",
+          "value": 47,
+          "period_label": "Two-year tracer study"
+        },
+        {
+          "system": "FERT",
+          "year_start": 1994,
+          "year_end": 1994,
+          "time_basis": "reported",
+          "value": 17,
+          "period_label": "Two-year tracer study"
+        }
+      ]
+    },
+    {
+      "id": "rodale-fst-s4",
+      "measure": "Corn yield in the 1999 drought",
+      "unit": "% difference from conventional",
+      "outcome_domain": "Crop yield",
+      "kind": "relative",
+      "reference": "CNV",
+      "basis": "text",
+      "publication_id": "rodale-fst-p22",
+      "note": "One drought year. Weed competition limited the legume-based system that season.",
+      "systems": [
+        {
+          "key": "MNR",
+          "label": "Organic manure",
+          "tone": "organic"
+        },
+        {
+          "key": "LEG",
+          "label": "Organic legume",
+          "tone": "organic"
+        },
+        {
+          "key": "CNV",
+          "label": "Conventional",
+          "tone": "conventional"
+        }
+      ],
+      "points": [
+        {
+          "system": "MNR",
+          "year_start": 1999,
+          "year_end": 1999,
+          "time_basis": "measured",
+          "value": 37
+        },
+        {
+          "system": "LEG",
+          "year_start": 1999,
+          "year_end": 1999,
+          "time_basis": "measured",
+          "value": -62
+        }
+      ]
+    },
+    {
+      "id": "rodale-fst-s5",
+      "measure": "Soil organic matter, tilled plots",
+      "unit": "%",
+      "outcome_domain": "Soil carbon & quality",
+      "kind": "value",
+      "reference": "CNV",
+      "basis": "text",
+      "publication_id": "rodale-fst-p65",
+      "note": "From the trial fact sheet. The atlas record does not carry the sampling year, so the value sits at its publication year.",
+      "systems": [
+        {
+          "key": "MNR",
+          "label": "Organic manure",
+          "tone": "organic"
+        },
+        {
+          "key": "LEG",
+          "label": "Organic legume",
+          "tone": "organic"
+        },
+        {
+          "key": "CNV",
+          "label": "Conventional",
+          "tone": "conventional"
+        }
+      ],
+      "points": [
+        {
+          "system": "MNR",
+          "year_start": 2018,
+          "year_end": 2018,
+          "time_basis": "reported",
+          "value": 4.5
+        },
+        {
+          "system": "LEG",
+          "year_start": 2018,
+          "year_end": 2018,
+          "time_basis": "reported",
+          "value": 3.9
+        },
+        {
+          "system": "CNV",
+          "year_start": 2018,
+          "year_end": 2018,
+          "time_basis": "reported",
+          "value": 3.6
+        }
+      ]
+    },
+    {
+      "id": "rodale-fst-s6",
+      "measure": "Soil carbon stock, top metre",
+      "unit": "Mg C per hectare",
+      "outcome_domain": "Soil carbon & quality",
+      "kind": "value",
+      "reference": "CNV",
+      "basis": "text",
+      "depth_cm": "0–100 cm",
+      "publication_id": "rodale-fst-p43",
+      "note": "Estimated stocks from a preprint that has not finished peer review. Placed at the preprint year.",
+      "systems": [
+        {
+          "key": "MNR",
+          "label": "Organic manure",
+          "tone": "organic"
+        },
+        {
+          "key": "LEG",
+          "label": "Organic legume",
+          "tone": "organic"
+        },
+        {
+          "key": "CNV",
+          "label": "Conventional",
+          "tone": "conventional"
+        }
+      ],
+      "points": [
+        {
+          "system": "MNR",
+          "year_start": 2026,
+          "year_end": 2026,
+          "time_basis": "reported",
+          "value": 119.0
+        },
+        {
+          "system": "LEG",
+          "year_start": 2026,
+          "year_end": 2026,
+          "time_basis": "reported",
+          "value": 108.9
+        },
+        {
+          "system": "CNV",
+          "year_start": 2026,
+          "year_end": 2026,
+          "time_basis": "reported",
+          "value": 92.9
+        }
+      ]
+    }
   ]
 }

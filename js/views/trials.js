@@ -1,7 +1,9 @@
 // Trials view: every study on one time axis, and up to four compared side by side.
 import { $, $$, html, setHTML, plural, bindTips, copyText, toast, uniq } from "../lib/util.js";
 import { CATEGORIES } from "../lib/store.js";
-import { estimateParts } from "../lib/present.js";
+import { estimateParts, hero, siteFoot } from "../lib/present.js";
+import { rankBars, stepArea } from "../lib/charts.js";
+import { formatValue } from "../lib/series.js";
 
 const MAX_COMPARE = 4;
 const DEFAULT_COMPARE = ["dok", "rodale-fst", "russell-ranch", "wicst"];
@@ -30,7 +32,7 @@ function similarTo(p, all, n = 3) {
 
 export function mount({ atlas, route, root }) {
   const el = $("#trials-root", root);
-  const state = { compare: [...DEFAULT_COMPARE], sort: "start", like: null };
+  const state = { compare: [...DEFAULT_COMPARE], sort: "start", like: null, region: "" };
   const axisMin = Math.floor((atlas.axis.min - 1) / 2) * 2;
   const axisMax = atlas.axis.max + 1;
   const pos = (year) => ((year - axisMin) / (axisMax - axisMin)) * 100;
@@ -38,13 +40,55 @@ export function mount({ atlas, route, root }) {
   for (let y = Math.ceil(axisMin / 10) * 10; y <= axisMax; y += 10) decades.push(y);
   const findingById = new Map(atlas.evidence.map((e) => [e.id, e]));
 
-  setHTML(el, html`
-    <header class="page-head">
-      <h1>Trials</h1>
-      <p class="page-sub">Every study on one time axis. Tick up to four to compare how they were designed and what they measured.</p>
-    </header>
+  // How many studies were under way in each year, by study type.
+  const years = [];
+  for (let y = atlas.axis.min; y <= atlas.axis.max; y++) years.push(y);
+  const active = (p, y) => p.span.start <= y && y <= (p.span.ongoing ? atlas.axis.max : p.span.end);
+  const layers = Object.entries(CATEGORIES).map(([key, c]) => ({
+    key, label: c.label, cls: c.cls, values: years.map((y) => atlas.projectList.filter((p) => p.cat === key && active(p, y)).length),
+  }));
+  const regions = [...new Set(atlas.projectList.map((p) => p.continent))]
+    .map((name) => ({ key: name, label: name, n: atlas.projectList.filter((p) => p.continent === name).length }))
+    .sort((a, b) => b.n - a.n || a.label.localeCompare(b.label));
+  const longest = [...atlas.projectList].sort((a, b) => (b.span.end - b.span.start) - (a.span.end - a.span.start))[0];
+  const ongoing = atlas.projectList.filter((p) => p.span.ongoing).length;
+  const decadeRows = years.filter((y) => y % 10 === 0 || y === atlas.axis.max);
 
-    <section class="block block-flush">
+  setHTML(el, html`
+    ${hero({
+      kind: "trials",
+      kicker: "Trials",
+      title: "Every study on one time axis",
+      lead: "See when each study ran and when its findings were published. Tick up to four to compare how they were designed and what they measured.",
+      stats: [
+        { value: atlas.projectList.length, label: "studies indexed", tone: "field" },
+        { value: atlas.axis.min, label: "the oldest study began", tone: "sun" },
+        { value: longest.span.end - longest.span.start, unit: "yr", label: `longest record, ${longest.short}`, tone: "straw" },
+        { value: ongoing, label: "still running", tone: "cool" },
+        { value: atlas.countries.length, label: "countries", tone: "clover" },
+      ],
+    })}
+    <div class="page">
+    <div class="cards">
+      <figure class="chart span-7">
+        <figcaption><h3>Studies under way each year</h3><p>Counted from a study's first year to its last recorded year. Move over the chart to read a year.</p></figcaption>
+        ${stepArea({ years, layers })}
+        <div class="legend-inline">${layers.map((l) => html`<span><i class="dot ${l.cls}"></i>${l.label}</span>`)}</div>
+        <details class="sr-table"><summary>Show as a table</summary>
+          <div class="table-scroll"><table class="plain sr-data">
+            <thead><tr><th scope="col">Year</th>${layers.map((l) => html`<th scope="col" class="r">${l.label}</th>`)}<th scope="col" class="r">All</th></tr></thead>
+            <tbody>${decadeRows.map((y) => { const i = years.indexOf(y); return html`<tr><th scope="row">${y}</th>
+              ${layers.map((l) => html`<td class="r num">${l.values[i]}</td>`)}<td class="r num">${layers.reduce((n, l) => n + l.values[i], 0)}</td></tr>`; })}</tbody>
+          </table></div>
+        </details>
+      </figure>
+      <figure class="chart span-5">
+        <figcaption><h3>Studies by region</h3><p>Select a region to narrow the timeline.</p></figcaption>
+        <div id="tl-regions"></div>
+      </figure>
+    </div>
+
+    <section class="block">
       <div class="block-head">
         <div><h2>Timeline, ${atlas.axis.min} to ${atlas.axis.max}</h2>
         <p>A bar spans the years a study covers. A ring marks the year one of its findings was published.</p></div>
@@ -53,6 +97,7 @@ export function mount({ atlas, route, root }) {
             ${Object.values(CATEGORIES).map((c) => html`<span><i class="dot ${c.cls}"></i>${c.label}</span>`)}
             <span><i class="tl-ring"></i>Finding</span>
           </div>
+          <span class="chips" id="tl-active"></span>
           <label><span class="sr-only">Sort studies</span>
             <select class="select" id="tl-sort">${Object.entries(SORTS).map(([k, v]) => html`<option value="${k}">${v.label}</option>`)}</select>
           </label>
@@ -79,11 +124,16 @@ export function mount({ atlas, route, root }) {
     <div class="tray" id="compare-tray" hidden>
       <span id="tray-text"></span>
       <button type="button" class="btn btn-primary btn-sm" id="tray-go">See comparison</button>
-    </div>`);
+    </div>
+    </div>
+    ${siteFoot(atlas)}`);
 
   function renderTimeline() {
-    const list = [...atlas.projectList].sort(SORTS[state.sort].fn);
+    const list = atlas.projectList.filter((p) => !state.region || p.continent === state.region).sort(SORTS[state.sort].fn);
     const full = state.compare.length >= MAX_COMPARE;
+    setHTML($("#tl-regions"), rankBars(regions, { active: state.region, attr: "data-region", inline: true }));
+    setHTML($("#tl-active"), state.region
+      ? html`<button type="button" class="chip" aria-pressed="true" data-clear-region>${state.region}: ${plural(list.length, "study", "studies")} ×</button>` : "");
     setHTML($("#timeline"), html`
       <div class="tl-row tl-head" aria-hidden="true">
         <span></span><span>Study</span>
@@ -103,7 +153,7 @@ export function mount({ atlas, route, root }) {
           <span class="tl-track">
             ${decades.map((y) => html`<i class="tl-grid" style="left:${pos(y).toFixed(2)}%"></i>`)}
             <i class="tl-bar${p.span.ongoing ? " is-ongoing" : ""}" style="left:${left.toFixed(2)}%;width:${width.toFixed(2)}%"></i>
-            ${p.findings.filter((f) => f.year).map((f) => html`<button type="button" class="tl-dot" style="left:${pos(f.year + 0.5).toFixed(2)}%" data-finding-dot="${f.id}" aria-label="${f.year}: ${f.outcome}"></button>`)}
+            ${p.findings.filter((f) => f.year).map((f) => html`<button type="button" class="tl-dot" style="left:${pos(f.year + 0.5).toFixed(2)}%" data-open-finding="${f.id}" aria-label="${f.year}: ${f.outcome}"></button>`)}
           </span>
           <span class="tl-len num">${p.span.label}</span>
         </div>`;
@@ -166,9 +216,16 @@ export function mount({ atlas, route, root }) {
         ${row("Soil sampling", picked.map((p) => cellText(sampling(p))))}
         ${row("Findings", picked.map((p) => html`<td>${p.findings.length ? html`<ul class="compare-findings">${p.findings.map((f) => {
           const est = estimateParts(f);
-          return html`<li><a href="?view=evidence&finding=${f.id}" data-finding-link="${f.id}">${f.outcome}</a>
+          return html`<li><a href="?view=evidence&finding=${f.id}" data-open-finding="${f.id}">${f.outcome}</a>
             <span>${est ? html`<b class="num">${est.value}</b> · ` : ""}${f.outcome_domain} · ${f.year || "n.d."}</span></li>`;
         })}</ul>` : html`<span class="none">None indexed</span>`}</td>`))}
+        ${picked.some((p) => p.series.length) ? row("Results by system", picked.map((p) => html`<td>${p.series.length ? html`<ul class="compare-series">${p.series.map((sr) => {
+          const period = sr.periods.at(-1);
+          return html`<li><button type="button" class="link-btn" data-open-series="${sr.id}">${sr.measure}</button>
+            <span class="cs-meta">${sr.kind === "relative" ? `% vs ${sr.referenceLabel.toLowerCase()}` : sr.unit} · ${period.text}</span>
+            ${sr.systems.filter((sys) => sr.value(sys.key, period.key) != null).map((sys) => html`<span class="cs-val"><i class="sr-key ${sys.slot}"></i><b class="num">${
+              sr.kind === "relative" ? (sr.value(sys.key, period.key) > 0 ? "+" : "") + formatValue(sr.value(sys.key, period.key), "%") : formatValue(sr.value(sys.key, period.key), sr.unit)}</b>${sys.label}</span>`)}</li>`;
+        })}</ul>` : html`<span class="none">None indexed</span>`}</td>`)) : ""}
         ${row("People", picked.map((p) => html`<td>${p.team.map((t, i) => html`${i ? ", " : ""}<a href="?view=network&person=${t.person.id}" data-person="${t.person.id}">${t.person.name}</a>`)}</td>`))}
         ${row("Sources", picked.map((p) => html`<td><a href="?trial=${p.id}" data-trial="${p.id}">${plural(p.sourceList.length, "source")}</a>${p.pubs.length ? html`, <a href="${p.page_url || ""}#publications">${plural(p.pubs.length, "archived paper")}</a>` : ""}</td>`))}
       </tbody>
@@ -191,6 +248,7 @@ export function mount({ atlas, route, root }) {
   const sync = () => route.sync({
     compare: isDefault() ? "" : state.compare.length ? state.compare : "none",
     sort: state.sort !== "start" ? state.sort : "",
+    region: state.region,
   });
   function update() { renderTimeline(); renderCompare(); updateTray(); sync(); }
 
@@ -215,13 +273,18 @@ export function mount({ atlas, route, root }) {
       return copyText(location.origin + location.pathname + "?view=trials&compare=" + state.compare.join(",")).then((ok) => toast(ok ? "Link copied" : "Could not copy the link"));
     }
     if (e.target.closest("#tray-go")) return $("#compare-block").scrollIntoView({ behavior: "smooth", block: "start" });
-    const dot = e.target.closest("[data-finding-dot]");
-    if (dot) return route.go("evidence", { finding: dot.dataset.findingDot });
-    const link = e.target.closest("[data-finding-link]");
-    if (link && !e.metaKey && !e.ctrlKey) { e.preventDefault(); route.go("evidence", { finding: link.dataset.findingLink }); }
+    const region = e.target.closest("[data-region]");
+    if (region) { state.region = state.region === region.dataset.region ? "" : region.dataset.region; renderTimeline(); sync(); return; }
+    if (e.target.closest("[data-clear-region]")) { state.region = ""; renderTimeline(); sync(); }
   });
-  bindTips(el, "[data-finding-dot]", (target) => {
-    const f = findingById.get(target.dataset.findingDot);
+  bindTips(el, ".tl-dot[data-open-finding], [data-year]", (target) => {
+    if (target.dataset.year) {
+      const i = years.indexOf(Number(target.dataset.year));
+      const started = atlas.projectList.filter((p) => p.span.start === years[i]).map((p) => p.short);
+      return html`<b>${years[i]}</b><span class="tip-rows">${layers.map((l) => html`<span class="tip-row"><i class="dot ${l.cls}"></i><span class="v">${l.values[i]}</span><span>${l.label}</span><span></span></span>`)}</span>
+        <span>${plural(layers.reduce((n, l) => n + l.values[i], 0), "study", "studies")} under way${started.length ? ` · began: ${started.join(", ")}` : ""}</span>`;
+    }
+    const f = findingById.get(target.dataset.openFinding);
     if (!f) return null;
     const est = estimateParts(f);
     return html`<b>${f.outcome}</b>${est ? html`<span class="v">${est.value}</span> ` : ""}<span>${f.outcome_domain} · published ${f.year}</span><br><span>Select to read the finding</span>`;
@@ -243,6 +306,7 @@ export function mount({ atlas, route, root }) {
         state.compare = [...DEFAULT_COMPARE].filter((id) => atlas.projects.has(id));
       }
       state.sort = SORTS[params.get("sort")] ? params.get("sort") : "start";
+      state.region = regions.some((r) => r.key === params.get("region")) ? params.get("region") : "";
       $("#tl-sort").value = state.sort;
       renderTimeline();
       renderCompare();

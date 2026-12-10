@@ -6,13 +6,13 @@ A source-linked atlas of long-term organic farming trials and diet studies: wher
 
 Five views share one top bar, one search (`/` or `Ctrl+K` / `⌘K`) and one visual language. Every view keeps its state in the URL, so any filter, comparison or selected study can be shared as a link.
 
-- **Map** (`/`): an index of every study beside a world map. Filter by name, study type, region, topic or years running. Selecting a study swaps the index for its full record (findings, design, people and sources) without leaving the map. `?trial=<id>` links straight to a study.
-- **Evidence** (`?view=evidence`): every published comparison with its effect size where one is reported, its sampling protocol and its main caveat. Percent differences and ratios are charted on separate scales and never pooled. A coverage table shows which outcomes have been measured under which practices, crops, climates and designs. Search understands agronomy shorthand (`AMF`, `SOC`, `tillage`, `drought`).
-- **Trials** (`?view=trials`): all studies on one time axis, and up to four compared side by side. `?compare=a,b,c` and `?like=<id>` are shareable.
-- **People** (`?view=network`): a sortable, searchable directory of credited researchers, plus the cross-study links the data can actually document.
-- **Data** (`?view=data`): SQLite, JSON and CSV downloads, what each table holds, example queries and how to cite.
+- **Map** (`/`): an index of every study beside a world map. Filter by name, study type, region, topic or years running. Selecting a study swaps the index for its full record (findings, results by system, design, people and sources) without leaving the map. `?trial=<id>` links straight to a study.
+- **Evidence** (`?view=evidence`): every published comparison with its effect size where one is reported, its sampling protocol and its main caveat. Charts show the findings by outcome, when each was published, percent differences (coloured by direction, tagged by conversion phase) and ratios with their 95% intervals against a marked "no difference" line. Scales are kept apart and nothing is pooled. **Results by system** shows the numbers behind a result for each management system, as measured values or as the difference from the reference system (`?series=diff`). Selecting any chart mark opens the finding in place. A coverage table shows which outcomes have been measured under which practices, crops, climates and designs. Search understands agronomy shorthand (`AMF`, `SOC`, `tillage`, `drought`).
+- **Trials** (`?view=trials`): how many studies were under way in each year, all studies on one time axis (filter by region with `?region=`), and up to four compared side by side, including their results by system. `?compare=a,b,c` and `?like=<id>` are shareable.
+- **People** (`?view=network`): a sortable, searchable directory of credited researchers with a filter by country (`?country=`), a chart of how each researcher is documented, and the cross-study links the data can actually document.
+- **Data** (`?view=data`): SQLite, JSON and CSV downloads, the licence, how complete the records are (by field and by study), what each table holds, example queries and how to cite in plain text or BibTeX.
 - **Add a study** (`?view=contribute`): paste a DOI to fill in the citation from Crossref and OpenAlex, describe the study and one finding, and open a pre-filled GitHub issue for review.
-- **Trial pages** (`/trials/<id>/`): a full profile for studies with a `profile` block in `content/projects/<id>.json` (currently the [Rodale Institute Farming Systems Trial](https://saurav12das.github.io/organic-research-atlas/trials/rodale-fst/)): design and treatments, milestones, findings, a filterable publication archive, people, datasets and stewardship. These pages are generated as complete HTML by `scripts/build_trial_pages.py`, so they are readable and indexable without JavaScript.
+- **Trial pages** (`/trials/<id>/`): a full profile for studies with a `profile` block in `content/projects/<id>.json` (currently the [Rodale Institute Farming Systems Trial](https://saurav12das.github.io/organic-research-atlas/trials/rodale-fst/)): design and treatments, milestones, results by system with the years each value covers, findings, a filterable publication archive with a topic-by-decade chart, people, datasets and stewardship. These pages are generated as complete HTML by `scripts/build_trial_pages.py`, so they are readable and indexable without JavaScript.
 
 ## How the front end is organised
 
@@ -25,23 +25,38 @@ There is no build step and no framework. The site is static HTML, one stylesheet
 | `js/app.js` | Loads the data, routes between views, owns the global search |
 | `js/views/*.js` | One module per view (`map`, `evidence`, `trials`, `people`, `data`, `contribute`), loaded on first use |
 | `js/lib/store.js` | Loads `data/atlas.json` and derives the lookups the views share |
-| `js/lib/present.js`, `charts.js`, `search.js`, `util.js` | Shared rendering of findings and citations, chart builders, synonym search, small helpers |
-| `js/trial-page.js` | Enhances the generated trial pages (site map, archive filters, citation copying) |
-| `js/config.js` | Repository name and optional external submission form URL |
+| `js/lib/present.js`, `charts.js`, `search.js`, `util.js` | Shared rendering of findings, header bands, callouts and citations; chart builders; synonym search; small helpers |
+| `js/lib/series.js` | Results by system: shapes a series and draws it (bars for one period, lines for several), with its table view and readouts |
+| `js/lib/popup.js` | The in-place dialog (a finding or a series opened from a chart) and the glossary popovers |
+| `js/lib/analytics.js` | Optional, cookie-free visitor counting. Loads nothing unless switched on in `js/config.js` |
+| `js/trial-page.js` | Enhances the generated trial pages (site map, result charts, archive filters, citation copying) |
+| `js/config.js` | Repository name, optional external submission form URL, optional visitor counting |
 
-Study-type colours (field `#076941`, diet `#c32e85`, observational `#ac7d1b`) were checked for separation under the common colour-vision deficiencies; text never relies on colour alone.
+### Colour
+
+Colour is used for meaning, and each set was checked with a colour-vision-deficiency validator (colour difference ΔE in OKLab under protan, deutan and tritan simulations).
+
+| Job | Colours | Check |
+|---|---|---|
+| Study type | field `#076941`, diet `#c32e85`, observational `#ac7d1b` | all pairs pass |
+| Management systems in a result series (at most four) | `#076941`, `#2b6cb0`, `#ac7d1b`, `#c32e85`; organic systems take green then blue, the conventional arm straw, anything else magenta | all pairs pass (worst pair ΔE 8.2 under protanopia, 18.1 in normal vision) |
+| Direction of a difference | above the comparator `#0f73a8`, below `#c2571a` | pass (ΔE 19.7 under simulation, 27.3 in normal vision) |
+| Counts in tables | one green ramp, light to dark | single hue |
+
+Blue and orange mark direction only; neither means "better". Text is always in ink, never in a series colour, and every chart has a table view or a labelled value so nothing relies on colour alone.
 
 ## Working with the data
 
-- [Modular source files](content/) (`content/metadata.json`, `content/sources.json`, `content/researchers.json`, and one file per trial under `content/projects/`) are the editable source of truth (currently **20 global trials**, **33 researchers**, **24 structured evidence findings**, **71 Rodale FST archived publication records** [69 cataloged 1983–2026 + 2 pending 2026], and **54 primary sources**).
+- [Modular source files](content/) (`content/metadata.json`, `content/sources.json`, `content/researchers.json`, and one file per trial under `content/projects/`) are the editable source of truth (currently **20 global trials**, **33 researchers**, **24 structured evidence findings**, **8 result series holding 18 values**, **71 Rodale FST archived publication records** [69 cataloged 1983–2026 + 2 pending 2026], and **54 primary sources**).
 - [SQLite database](data/atlas.sqlite) contains the complete index, protocol-level evidence, trial publication archives (`publications`, `publication_tags`, `publication_researchers`), and `shared_projects` relationship view.
 - [Compiled JSON](data/atlas.json) is generated for the static web app and downstream tools.
 - [Directory CSV](data/researchers.csv) contains one row per researcher and project credit (and the app exports filtered CSVs directly), while [Publications CSV](data/publications.csv) exports trial bibliographic archives with verification provenance.
+- [Series CSV](data/series.csv) contains one row per value in a result series, with its system, period, unit, reference system and source.
 - The review date describes the indexed source check. A role or affiliation refers to the cited project or publication and may have changed. Points represent approximate trial towns, regions, or research institutions.
 
 Inclusion reflects public documentation, and `shared_projects` identifies a documented research connection. Researchers named in public sources have not thereby joined a network; collaboration signals are strictly opt-in. Submit additions, opt-in profiles, or corrections using the [Add a study](https://saurav12das.github.io/organic-research-atlas/?view=contribute) form or the [review form](https://github.com/Saurav12das/organic-research-atlas/issues/new?template=add-researcher.yml).
 
-### Database structure (Schema v3)
+### Database structure (Schema v4)
 
 | Table or view | Row grain |
 |---|---|
@@ -55,8 +70,11 @@ Inclusion reflects public documentation, and `shared_projects` identifies a docu
 | `publications` | One archived trial publication (journal article, preprint, chapter/thesis, report/synthesis, or pending record) with year, authors, venue, DOI/URL, outcome, reported finding, `evidence_basis`, verification `status`, and optional `evidence_id` link |
 | `publication_tags` | One research topic or studied crop per archived publication |
 | `publication_researchers` | Verified link between an archived trial publication and an indexed researcher (capturing cross-trial bridges such as Rodale FST ↔ Cornell OCS and Rodale FST ↔ USDA-ARS Beltsville FSP) |
+| `series` | One measure reported for each management system in a study: `unit`, `kind` (`value` or `relative`), `reference_system`, `depth_cm`, `basis` (read from the text, a table or a figure) and exactly one of `source_id` / `publication_id` |
+| `series_systems` | One management system within a series, with its label, display `position` and `tone` (`organic`, `conventional`, `other`) |
+| `series_points` | One value for one system over one period (`year_start`, `year_end`), with `time_basis`: `measured` years, or `reported` when the source gives no years and the value sits at its publication year |
 | `shared_projects` | One pair of indexed researchers on the same project, with a source for each person's role |
-| `metadata` | Dataset schema version (`3`) and review date |
+| `metadata` | `schema_version` (`4`), dataset `version`, `released_on`, `reviewed_on`, `data_license` and `code_license` |
 
 A researcher can have several projects, and a trial can hold multiple longitudinal findings (e.g., DOK 2002 & 2022, Rodale FST 2005 & 2025, Beltsville FSP 2008 & 2009, NutriNet-Santé 2018 & 2020). Estimates retain their native measurement scale—a hazard ratio, urinary biomarker ratio, and percentage change answer different questions and are never pooled.
 
@@ -72,6 +90,22 @@ WHERE e.outcome_domain = 'Soil carbon & quality'
 ORDER BY p.start_year, e.year;
 ```
 
+Example SQL query for results by system, with each value's difference from the reference system:
+
+```sql
+SELECT p.name, s.measure, s.unit, y.label AS system, v.year_start, v.year_end,
+       v.time_basis, v.value,
+       ROUND(100.0 * (v.value - r.value) / r.value, 1) AS pct_vs_reference
+FROM series s
+JOIN projects p ON p.id = s.project_id
+JOIN series_points v ON v.series_id = s.id
+JOIN series_systems y ON y.series_id = s.id AND y.system_key = v.system_key
+LEFT JOIN series_points r ON r.series_id = s.id AND r.system_key = s.reference_system
+     AND r.year_start = v.year_start AND r.year_end = v.year_end
+WHERE s.kind = 'value'
+ORDER BY p.name, s.measure, v.year_start, y.position;
+```
+
 Example SQL query for documented `shared_projects` teams:
 
 ```sql
@@ -84,6 +118,43 @@ JOIN sources sa ON sa.id = x.source_a
 JOIN sources sb ON sb.id = x.source_b
 ORDER BY project, a.name, b.name;
 ```
+
+### Adding results by system
+
+A finding says what a paper concluded. A **series** records the numbers behind it: one measure, for each management system, over one or more periods. Add a `series` list to the study's file in `content/projects/`:
+
+```json
+{
+  "id": "beltsville-s1",
+  "measure": "Soybean yield, nine-year average",
+  "unit": "Mg per hectare",
+  "outcome_domain": "Crop yield",
+  "kind": "value",
+  "reference": "CNV",
+  "basis": "text",
+  "source_id": "md-yields-2008",
+  "evidence_id": "beltsville-e2",
+  "note": "What the reader must know to read the numbers correctly.",
+  "systems": [
+    { "key": "ORG", "label": "Organic rotations", "tone": "organic" },
+    { "key": "CNV", "label": "Conventional systems", "tone": "conventional" }
+  ],
+  "points": [
+    { "system": "ORG", "year_start": 2008, "year_end": 2008, "time_basis": "reported", "value": 2.88 },
+    { "system": "CNV", "year_start": 2008, "year_end": 2008, "time_basis": "reported", "value": 3.57 }
+  ]
+}
+```
+
+The build refuses a series that breaks any of these rules:
+
+- two to four systems, one of which is the `reference`;
+- exactly one of `source_id` (a cited source) or `publication_id` (a paper in the study's archive), and an optional `evidence_id` linking it to a finding;
+- `kind: "value"` for measurements; `kind: "relative"` when the paper only gives a percent difference from the reference system, in which case the reference system has no points;
+- every other system has a value in every period, years are whole numbers with `year_start` ≤ `year_end`, and no point is repeated;
+- `time_basis` is `measured` when the paper states the years, and `reported` when it does not (use the publication year; the site draws these hollow and says so).
+
+Copy numbers from the paper's text or tables. Use `basis: "figure"` only when a value had to be read off a chart, and say so in `note`. One period draws as bars; two or more draw as lines over time, so adding the period-by-period values from a trial's papers is what turns a comparison into a trajectory. The example above uses `time_basis: "reported"` because the atlas record does not yet carry the measurement years; all eight series in version 1.0.0 hold a single period for the same reason.
 
 ## Updating, curating, literature watching & serving
 
@@ -113,6 +184,38 @@ GitHub Actions workflows automatically run:
 - `watch-literature.yml` (monthly OpenAlex candidate paper report via `scripts/watch_literature.py`)
 
 Serve locally with `python3 -m http.server 3000` (the site uses ES modules, so it needs a web server rather than `file://`). GitHub Pages serves `main` from the repository root using static HTML, CSS, and vanilla JavaScript with vendored Leaflet 1.9.4, bundled Natural Earth GeoJSON, and WOFF2 typography.
+
+## Licence and citation
+
+- **Data** (`content/`, `data/`, `trials/`): [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/). Reuse it for any purpose with credit. See [`LICENSE-DATA.md`](LICENSE-DATA.md) for the credit line and for what is not covered (the cited papers, map tiles, fonts).
+- **Code**: [MIT](LICENSE).
+- **How to cite**: see [`CITATION.cff`](CITATION.cff) (GitHub shows a "Cite this repository" button from it) or the Data page, which gives plain text and BibTeX for the current version. For a single result, cite the original paper.
+
+The licence holder is recorded as "Organic Research Atlas contributors". To name people or an institution, edit `LICENSE`, `CITATION.cff` (add `given-names`, `family-names` and `orcid` under `authors`) and `.zenodo.json`.
+
+## Releasing a version
+
+The dataset version follows semantic versioning and is recorded once, in `content/metadata.json`. A test fails if the other files disagree with it.
+
+1. Set `version` and `released_on` in `content/metadata.json`, and match them in `CITATION.cff` (`version`, `date-released`) and `.zenodo.json`.
+2. Add a section to `CHANGELOG.md` headed `## <version> (<date>)`.
+3. Run `python3 scripts/build_data.py` and the tests, then commit.
+4. Tag the commit (`git tag v1.0.0 && git push origin v1.0.0`) and publish a GitHub release from the tag.
+5. Optional, for a DOI: sign in to [Zenodo](https://zenodo.org/) with GitHub and switch the repository on before publishing the release. Zenodo then archives each release and mints a DOI, using `.zenodo.json` for the record. Add the DOI to `CITATION.cff` (`doi:`) and to the Data page citation afterwards.
+
+Version 1.0.0 is prepared in the files but has not been tagged or deposited.
+
+## Visitor counting (optional)
+
+The site loads no analytics by default. To learn which views and trials are used, set `analytics` in `js/config.js` to a cookie-free service:
+
+```js
+analytics: { provider: "goatcounter", code: "your-code" }
+// or
+analytics: { provider: "plausible", domain: "your-site.example" }
+```
+
+Only a page path and title are sent, once per view. Nothing is sent from `localhost`, or from a browser that sends "Do Not Track" or "Global Privacy Control".
 
 ## Credits
 

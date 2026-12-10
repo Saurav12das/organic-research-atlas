@@ -17,7 +17,7 @@ class AtlasBuildTests(unittest.TestCase):
         self.assertGreaterEqual(len(self.catalog["projects"]), 20)
         self.assertGreaterEqual(len(self.catalog["researchers"]), 33)
         self.assertGreaterEqual(len(self.catalog["evidence"]), 20)
-        self.assertEqual(self.catalog["schema_version"], 3)
+        self.assertEqual(self.catalog["schema_version"], 4)
         for p in self.catalog["projects"]:
             self.assertIn(p["category"], {"field", "diet", "cohort"})
             self.assertTrue(p["sources"])
@@ -146,8 +146,17 @@ class AtlasBuildTests(unittest.TestCase):
         # The page is complete without JavaScript: every archived paper is in the markup.
         rodale_pubs = [p for p in self.catalog["publications"] if p["project_id"] == "rodale-fst"]
         self.assertEqual(html.count('<article class="pub"'), len(rodale_pubs))
-        for marker in ('id="trial-map"', 'id="pub-years"', 'id="pub-q"', 'id="pub-list"', 'id="trial-data"'):
+        for marker in ('id="trial-map"', 'id="pub-years"', 'id="pub-q"', 'id="pub-list"', 'id="trial-data"', 'id="pub-heat"'):
             self.assertIn(marker, html)
+        # Results by system are readable without JavaScript too: one table per series, with its values.
+        rodale_series = [s for s in self.catalog["series"] if s["project_id"] == "rodale-fst"]
+        self.assertGreaterEqual(len(rodale_series), 1)
+        self.assertEqual(html.count('<figure class="sr"'), len(rodale_series))
+        for marker in ('id="results"', 'id="series-grid"', "$27,614", "108.9", "−62%", "reference"):
+            self.assertIn(marker, html)
+        # The page says which release and licence it belongs to.
+        self.assertIn(f'version {self.catalog["version"]}', html)
+        self.assertIn("CC BY 4.0", html)
         self.assertIn("../../css/atlas.css", html)
         self.assertIn("../../js/trial-page.js", html)
 
@@ -163,6 +172,94 @@ class AtlasBuildTests(unittest.TestCase):
             (tmp_content / "projects" / "rodale-fst.json").write_text(json.dumps(bad_rodale), encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "Unknown stewardship status"):
                 build_data.load_content(tmp_content)
+
+    def _content_copy(self, tmp):
+        tmp_content = Path(tmp) / "content"
+        (tmp_content / "projects").mkdir(parents=True)
+        for name in ("metadata.json", "researchers.json", "sources.json"):
+            (tmp_content / name).write_text((build_data.CONTENT / name).read_text(encoding="utf-8"), encoding="utf-8")
+        for pf in (build_data.CONTENT / "projects").glob("*.json"):
+            (tmp_content / "projects" / pf.name).write_text(pf.read_text(encoding="utf-8"), encoding="utf-8")
+        return tmp_content
+
+    def test_series_are_exported_with_their_systems_and_points(self):
+        series = self.catalog["series"]
+        self.assertGreaterEqual(len(series), 8)
+        project_ids = {p["id"] for p in self.catalog["projects"]}
+        pub_ids = {p["id"] for p in self.catalog["publications"]}
+        source_ids = {s["id"] for s in self.catalog["sources"]}
+        for item in series:
+            self.assertIn(item["project_id"], project_ids)
+            keys = {s["key"] for s in item["systems"]}
+            self.assertIn(item["reference"], keys)
+            self.assertTrue(all(p["system"] in keys for p in item["points"]))
+            # Every series can be traced to exactly one record that was read.
+            self.assertNotEqual(item["source_id"] is None, item["publication_id"] is None)
+            if item["publication_id"]:
+                self.assertIn(item["publication_id"], pub_ids)
+            else:
+                self.assertIn(item["source_id"], source_ids)
+
+        with TemporaryDirectory() as tmp:
+            db = sqlite3.connect(Path(tmp) / "series.sqlite")
+            try:
+                build_data.populate(db, self.catalog)
+                self.assertEqual(db.execute("SELECT COUNT(*) FROM series").fetchone()[0], len(series))
+                points = db.execute("SELECT COUNT(*) FROM series_points").fetchone()[0]
+                self.assertEqual(points, sum(len(item["points"]) for item in series))
+                # The difference from the reference system can be computed in SQL alone.
+                row = db.execute(
+                    """SELECT ROUND(100.0 * (p.value - r.value) / r.value, 1)
+                       FROM series s
+                       JOIN series_points p ON p.series_id = s.id AND p.system_key = 'MNR'
+                       JOIN series_points r ON r.series_id = s.id AND r.system_key = s.reference_system
+                            AND r.year_start = p.year_start AND r.year_end = p.year_end
+                       WHERE s.id = 'rodale-fst-s6'"""
+                ).fetchone()
+                self.assertEqual(row[0], 28.1)
+            finally:
+                db.close()
+            build_data.export_series_csv(Path(tmp) / "series.csv", self.catalog)
+            lines = (Path(tmp) / "series.csv").read_text(encoding="utf-8").splitlines()
+            self.assertEqual(len(lines) - 1, sum(len(item["points"]) for item in series))
+
+    def test_rejects_malformed_series(self):
+        def broken(change, message):
+            with TemporaryDirectory() as tmp:
+                tmp_content = self._content_copy(tmp)
+                path = tmp_content / "projects" / "rodale-fst.json"
+                project = json.loads(path.read_text(encoding="utf-8"))
+                change(project["series"])
+                path.write_text(json.dumps(project), encoding="utf-8")
+                with self.assertRaisesRegex(ValueError, message):
+                    build_data.load_content(tmp_content)
+
+        broken(lambda s: s[0]["points"][0].update(system="NOPE"), "unknown system")
+        broken(lambda s: s[0].update(reference="NOPE"), "is not one of its systems")
+        broken(lambda s: s[0].update(publication_id="rodale-fst-p999"), "unknown publication_id")
+        broken(lambda s: s[0].update(source_id="pa-carbon"), "exactly one of source_id or publication_id")
+        broken(lambda s: s[0]["points"][0].update(value="27,614"), "must be a number")
+        broken(lambda s: s[0]["points"][0].update(year_start=1995), "Out-of-range period")
+        broken(lambda s: s[0]["points"].pop(), "missing points")
+        broken(lambda s: s[0]["points"].append(dict(s[0]["points"][0])), "repeats the point")
+        # A relative series is measured against its reference, which therefore has no value of its own.
+        broken(lambda s: s[3]["points"].append({"system": "CNV", "year_start": 1999, "year_end": 1999, "time_basis": "measured", "value": 0}),
+               "cannot have points")
+
+    def test_release_files_agree_on_version_and_licence(self):
+        root = build_data.ROOT
+        version = self.catalog["version"]
+        self.assertRegex(version, r"^\d+\.\d+\.\d+$")
+        self.assertEqual(self.catalog["license"]["data"]["id"], "CC-BY-4.0")
+        self.assertEqual(self.catalog["license"]["code"]["id"], "MIT")
+        self.assertIn("MIT License", (root / "LICENSE").read_text(encoding="utf-8"))
+        self.assertIn("creativecommons.org/licenses/by/4.0", (root / "LICENSE-DATA.md").read_text(encoding="utf-8"))
+        citation = (root / "CITATION.cff").read_text(encoding="utf-8")
+        self.assertIn(f'version: "{version}"', citation)
+        self.assertIn(f'date-released: "{self.catalog["released_on"]}"', citation)
+        self.assertIn(f"## {version} ", (root / "CHANGELOG.md").read_text(encoding="utf-8"))
+        zenodo = json.loads((root / ".zenodo.json").read_text(encoding="utf-8"))
+        self.assertEqual(zenodo["version"], version)
 
     def test_frontend_files_referenced_by_pages_exist(self):
         """The site has no bundler, so a renamed file would only fail in the browser."""

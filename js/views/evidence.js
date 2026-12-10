@@ -1,8 +1,10 @@
 // Evidence view: every structured finding, summarised first, then listed in full.
-import { $, html, setHTML, plural, debounce, countBy, bindTips, download, toCSV, safeUrl, signed } from "../lib/util.js";
+import { $, $$, html, setHTML, plural, debounce, countBy, bindTips, download, toCSV, safeUrl, signed, fold } from "../lib/util.js";
 import { parseQuery, matches, mark } from "../lib/search.js";
-import { findingBlock, estimateParts, PUB_STATUS } from "../lib/present.js";
-import { rowChart, rankBars, niceTicks, seqStep } from "../lib/charts.js";
+import { findingBlock, estimateParts, PUB_STATUS, DOMAINS, domainShort, domainIcon, direction, directionLabel, TRANSITION_LABELS, hero, callout, siteFoot, term } from "../lib/present.js";
+import { rowChart, stackBars, stripPlot, niceTicks, seqStep } from "../lib/charts.js";
+import { seriesFigure } from "../lib/series.js";
+import { CATEGORIES } from "../lib/store.js";
 
 // Short reading notes shown above a group of findings.
 const DOMAIN_NOTES = {
@@ -14,11 +16,6 @@ const DOMAIN_NOTES = {
     "The randomized school-meal trial measured exposure biomarkers over weeks. The cohort results are associations: diets were self-reported, and people who choose organic food differ from others in ways that adjustment only partly removes.",
 };
 const LEGACY_BRIEFS = { "soil-carbon": "Soil carbon & quality", yields: "Crop yield", health: "Human health & biomarkers" };
-const SHORT_DOMAIN = {
-  "Soil carbon & quality": "Soil carbon & quality",
-  "Human health & biomarkers": "Human health",
-  "Pest & weed ecology": "Pests & weeds",
-};
 const AXES = {
   practices: { label: "Practice", get: (p) => p.practices },
   crops: { label: "Crop", get: (p) => p.crops },
@@ -31,15 +28,29 @@ const GROUPS = { domain: "Group by outcome", study: "Group by study", year: "New
 
 export function mount({ atlas, route, root }) {
   const el = $("#evidence-root", root);
-  const state = { q: "", domain: "", quant: false, group: "domain", axis: "practices", attr: null };
+  const state = { q: "", domain: "", quant: false, group: "domain", axis: "practices", attr: null, mode: "value" };
   const byId = new Map(atlas.evidence.map((e) => [e.id, e]));
+  const total = atlas.evidence.length;
+  const withEstimate = atlas.evidence.filter((e) => e.estimate != null).length;
+  const withInterval = atlas.evidence.filter((e) => e.ci95_low != null).length;
+  const domainCount = new Set(atlas.evidence.map((e) => e.outcome_domain)).size;
+  const years = atlas.evidence.map((e) => e.year).filter(Boolean);
+  const yearSpan = { min: Math.min(...years), max: Math.max(...years) };
+  const single = [...countBy(atlas.evidence, (e) => e.outcome_domain)].filter(([, n]) => n === 1).map(([d]) => domainShort(d));
 
   setHTML(el, html`
-    <header class="page-head">
-      <h1>Evidence</h1>
-      <p class="page-sub">${plural(atlas.evidence.length, "finding")} from ${plural(atlas.projectList.length, "study", "studies")}.
-        Each is one published comparison, kept on the scale its authors reported and shown with its main caveat. Nothing here is pooled.</p>
-    </header>
+    ${hero({
+      kind: "evidence", kicker: "Evidence", title: "What the studies found",
+      lead: html`Each finding is one published comparison, kept on the scale its authors reported and shown with its main caveat. ${term("pooled", "Nothing here is pooled.")}`,
+      stats: [
+        { value: total, label: `findings from ${plural(atlas.projectList.length, "study", "studies")}`, tone: "field" },
+        { value: withEstimate, label: "report a single effect size", tone: "cool", action: "quant" },
+        { value: withInterval, label: "give a 95% confidence interval", tone: "clover" },
+        { value: domainCount, label: "outcome areas covered", tone: "sun" },
+        { value: atlas.series.length, label: "results broken down by system", tone: "straw", href: "#ev-series" },
+      ],
+    })}
+    <div class="page">
     <div class="filterbar">
       <label class="search-field">
         <span class="sr-only">Search findings and archived papers</span>
@@ -53,21 +64,54 @@ export function mount({ atlas, route, root }) {
     <p class="note-line" id="ev-note" hidden></p>
 
     <section class="block block-flush" aria-label="Summary">
-      <div class="overview">
-        <figure class="chart">
+      <div class="cards">
+        <figure class="chart span-4">
           <figcaption><h3>Findings by outcome</h3><p>Select an outcome to filter the page.</p></figcaption>
           <div id="ev-domains"></div>
+          <div class="legend-inline chart-foot"><span><i class="key-bar"></i>With an effect size</span><span><i class="key-bar is-light"></i>Described in words</span></div>
         </figure>
-        <figure class="chart" id="ev-pct-fig">
-          <figcaption><h3>Percent difference from the comparator</h3><p>Organic system relative to its comparison arm. Zero is no difference.</p></figcaption>
+        <figure class="chart span-8" id="ev-time-fig">
+          <figcaption><h3>When each finding was published</h3><p>One dot per finding, by outcome. Select a dot to read it.</p></figcaption>
+          <div id="ev-time"></div>
+          <div class="legend-inline chart-foot">
+            ${Object.entries(CATEGORIES).map(([, c]) => html`<span><i class="dot ${c.cls}"></i>${c.label}</span>`)}
+            <span><i class="key-solid"></i>With an effect size</span><span><i class="key-hollow"></i>Described in words</span>
+          </div>
+        </figure>
+        <figure class="chart span-7" id="ev-pct-fig">
+          <figcaption><h3>Percent difference from the comparator</h3>
+            <p>The organic system against its comparison arm, by ${term("conversion", "conversion phase")}. Zero is no difference.</p></figcaption>
           <div id="ev-pct"></div>
         </figure>
-        <figure class="chart" id="ev-ratio-fig">
-          <figcaption><h3>Ratios with 95% confidence intervals</h3><p>Below 1, the outcome was lower with the organic diet. Log scale.</p></figcaption>
+        <figure class="chart span-5" id="ev-ratio-fig">
+          <figcaption><h3>Ratios with 95% confidence intervals</h3>
+            <p>Diet studies. The shaded side is below 1: the outcome was lower with organic food. ${term("ci", "How to read an interval")}. Log scale.</p></figcaption>
           <div id="ev-ratio"></div>
         </figure>
       </div>
-      <p class="chart-note">Rows differ in crop, outcome, duration and study design. Read each on its own and do not average across them. Select a row to jump to the full finding.</p>
+      <div class="callouts" id="ev-callouts" style="margin-top:14px">
+        ${callout({ tone: "sky", glyph: "scale", title: "Read each row on its own",
+          body: "Rows differ in crop, outcome, duration and study design, so the bars are not a ranking and must not be averaged. Blue sits above the comparator and orange below; neither colour means better." })}
+        ${single.length ? callout({ tone: "sun", glyph: "alert", title: "Thin spots",
+          body: html`${single.join(" and ")} rest on a single finding each, and nothing is indexed yet on biodiversity, greenhouse gases or water. <a href="#ev-gaps">See where the evidence is thin</a>.` }) : ""}
+      </div>
+    </section>
+
+    <section class="block" id="ev-series" style="scroll-margin-top:calc(var(--topbar-h) + 70px)">
+      <div class="block-head">
+        <div><h2>Results by system</h2>
+        <p>The numbers behind a result, for each management system in a trial and the period they cover.
+          Switch to the difference to see every system against its ${term("reference", "reference system")}. Hollow periods mark a ${term("reported", "reported year")}.</p></div>
+        <div class="block-tools">
+          <div class="seg seg--light" role="group" aria-label="Show results as">
+            <button type="button" data-series-mode="value" aria-pressed="true">Measured values</button>
+            <button type="button" data-series-mode="diff" aria-pressed="false">Difference from reference</button>
+          </div>
+          <a class="btn" href="data/series.csv" download>Download as CSV</a>
+        </div>
+      </div>
+      <div class="series-grid" id="ev-series-grid"></div>
+      <p class="note-line" id="ev-series-note"></p>
     </section>
 
     <section class="block">
@@ -91,7 +135,7 @@ export function mount({ atlas, route, root }) {
       <ul class="pub-list" id="ev-archive"></ul>
     </section>
 
-    <section class="block">
+    <section class="block" id="ev-gaps" style="scroll-margin-top:calc(var(--topbar-h) + 70px)">
       <div class="block-head">
         <div><h2>Where the evidence is thin</h2>
         <p>Findings counted by outcome and by a property of the study behind them. An empty cell is a gap in this index, which may or may not be a gap in the literature. Select a cell to filter.</p></div>
@@ -102,13 +146,16 @@ export function mount({ atlas, route, root }) {
         </div>
       </div>
       <div class="table-scroll"><table class="matrix" id="ev-matrix"></table></div>
-    </section>`);
+    </section>
+    </div>
+    ${siteFoot(atlas)}`);
 
   const NONE = "Not recorded";
-  const attrValues = (e, axis) => {
-    const values = [].concat(AXES[axis].get(e.project) ?? []).filter(Boolean);
+  const attrValuesOf = (project, axis) => {
+    const values = [].concat(AXES[axis].get(project) ?? []).filter(Boolean);
     return values.length ? values : [NONE];
   };
+  const attrValues = (e, axis) => attrValuesOf(e.project, axis);
   const pass = (e, query, { domain = true, attr = true } = {}) =>
     matches(e.text, query) &&
     (!state.quant || e.estimate != null) &&
@@ -120,7 +167,6 @@ export function mount({ atlas, route, root }) {
     const items = atlas.evidence.filter((e) => pass(e, query));
 
     // Filter summary
-    const total = atlas.evidence.length;
     $("#ev-count").textContent = items.length === total ? `${total} findings` : `${items.length} of ${total} findings`;
     setHTML($("#ev-active"), [
       state.domain ? html`<button type="button" class="chip" aria-pressed="true" data-clear="domain">${state.domain} ×</button>` : "",
@@ -133,30 +179,58 @@ export function mount({ atlas, route, root }) {
     // Outcome bars: counted with every filter except the outcome itself
     const domainCounts = countBy(atlas.evidence.filter((e) => pass(e, query, { domain: false })), (e) => e.outcome_domain);
     const domains = [...domainCounts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+    const base = atlas.evidence.filter((e) => pass(e, query, { domain: false }));
     setHTML($("#ev-domains"), domains.length
-      ? rankBars(domains.map(([key, n]) => ({ key, label: SHORT_DOMAIN[key] || key, n })), { active: state.domain, attr: "data-domain" })
-      : html`<p class="muted">No findings match.</p>`);
+      ? stackBars(domains.map(([key, n]) => {
+          const numeric = base.filter((e) => e.outcome_domain === key && e.estimate != null).length;
+          return { key, label: domainShort(key), icon: domainIcon(key), n, parts: [{ n: numeric, cls: "" }, { n: n - numeric, cls: "is-light" }] };
+        }), { active: state.domain, attr: "data-domain" })
+      : html`<p class="chart-empty">No findings match.</p>`);
 
+    renderTime(items);
     renderCharts(items);
+    renderSeries(query);
     renderFindings(items, query);
     renderArchive(query);
     renderMatrix(query);
   }
 
+  // Every finding stays on the plot; the ones filtered out fade, so the picture does not jump.
+  function renderTime(items) {
+    const shown = new Set(items.map((e) => e.id));
+    const rows = [...countBy(atlas.evidence, (e) => e.outcome_domain)]
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .map(([domain]) => ({
+        key: domain, label: domainShort(domain), icon: domainIcon(domain),
+        dots: atlas.evidence.filter((e) => e.outcome_domain === domain && e.year).map((e) => ({
+          id: e.id, x: e.year, hollow: e.estimate == null,
+          cls: `${CATEGORIES[e.project.cat].cls} ${shown.has(e.id) ? "" : "is-dim"}`,
+          title: `${e.outcome}, ${e.project.short}, ${e.year}`,
+        })),
+      }));
+    setHTML($("#ev-time"), stripPlot({ rows, min: yearSpan.min, max: yearSpan.max, attr: "data-open-finding" }));
+  }
+
+  const PHASE_ORDER = ["Conversion (<5 yrs)", "Transition + established", "Mature (>=5 yrs)"];
   function renderCharts(items) {
-    const pct = items.filter((e) => e.scale === "pct").sort((a, b) => a.estimate - b.estimate);
+    const phase = (e) => { const i = PHASE_ORDER.indexOf(e.transition_status); return i < 0 ? PHASE_ORDER.length : i; };
+    const pct = items.filter((e) => e.scale === "pct").sort((a, b) => phase(a) - phase(b) || a.estimate - b.estimate);
     const ratio = items.filter((e) => e.scale === "ratio").sort((a, b) => a.estimate - b.estimate);
-    const sub = (e) => [e.project.short, e.year, e.measure && !/^percent difference$/i.test(e.measure) && e.scale === "pct" ? e.measure.toLowerCase() : null,
-      e.scale === "ratio" ? e.measure : null].filter(Boolean).join(" · ");
+    const sub = (e) => [e.project.short, e.year, e.scale === "ratio" ? e.measure : null].filter(Boolean).join(" · ");
+    const tone = (e) => (direction(e) === "zero" ? "" : direction(e));
 
     $("#ev-pct-fig").hidden = !pct.length;
     if (pct.length) {
       const values = pct.map((e) => e.estimate);
       const { lo, hi, ticks } = niceTicks(Math.min(0, ...values), Math.max(0, ...values), 4);
       setHTML($("#ev-pct"), rowChart({
-        kind: "bar",
-        rows: pct.map((e) => ({ id: e.id, label: e.outcome, sub: sub(e), value: e.estimate, text: signed(e.estimate) + "%" })),
+        kind: "bar", attr: "data-open-finding",
+        rows: pct.map((e) => ({
+          id: e.id, label: e.outcome, sub: sub(e), tag: TRANSITION_LABELS[e.transition_status] || "", value: e.estimate,
+          text: signed(e.estimate) + "%", tone: tone(e),
+        })),
         scale: { min: lo, max: hi, ticks, baseline: 0, format: (t) => (t === 0 ? "0" : signed(t) + "%") },
+        ends: ["lower", "higher"],
       }));
     }
     $("#ev-ratio-fig").hidden = !ratio.length;
@@ -165,15 +239,36 @@ export function mount({ atlas, route, root }) {
       const max = Math.max(1, ...ratio.map((e) => e.ci95_high ?? e.estimate)) * 1.3;
       const ticks = [0.05, 0.1, 0.25, 0.5, 1, 2, 4].filter((t) => t >= min && t <= max);
       setHTML($("#ev-ratio"), rowChart({
-        kind: "interval",
+        kind: "interval", attr: "data-open-finding",
         rows: ratio.map((e) => ({
-          id: e.id, label: e.outcome, sub: sub(e), value: e.estimate, lo: e.ci95_low, hi: e.ci95_high,
+          id: e.id, label: e.outcome, sub: sub(e), value: e.estimate, lo: e.ci95_low, hi: e.ci95_high, tone: tone(e),
           text: e.ci95_low != null ? `${e.estimate} (${e.ci95_low}–${e.ci95_high})` : String(e.estimate),
         })),
         scale: { min, max, ticks, log: true, baseline: 1, format: (t) => String(t) },
+        zone: { from: min, to: 1 },
       }));
     }
-    $(".chart-note", el).hidden = !pct.length && !ratio.length;
+    // With one chart hidden the other takes the full row.
+    $("#ev-pct-fig").className = `chart ${ratio.length ? "span-7" : ""}`;
+    $("#ev-ratio-fig").className = `chart ${pct.length ? "span-5" : ""}`;
+    $("#ev-callouts").hidden = !pct.length && !ratio.length;
+  }
+
+  function renderSeries(query) {
+    const list = atlas.series.filter((s) =>
+      (!state.domain || s.outcome_domain === state.domain) &&
+      (!state.attr || attrValuesOf(s.project, state.attr.axis).includes(state.attr.value)) &&
+      (!query || matches(fold([s.measure, s.unit, s.outcome_domain, s.note, s.project.name, s.project.country, ...s.systems.map((x) => x.label)].join(" ")), query)));
+    const box = $("#ev-series-grid");
+    for (const button of $$("[data-series-mode]", el)) button.setAttribute("aria-pressed", button.dataset.seriesMode === state.mode);
+    if (!list.length) {
+      setHTML(box, html`<div class="empty panel" style="grid-column:1/-1"><strong>No result is broken down by system for this selection.</strong>Clear a filter to see all ${atlas.series.length}.</div>`);
+    } else {
+      setHTML(box, list.map((s) => seriesFigure(s, { mode: state.mode, showTrial: true })));
+    }
+    const trials = new Set(atlas.series.map((s) => s.project.id)).size;
+    $("#ev-series-note").textContent = `${list.length} of ${atlas.series.length} series shown, from ${plural(trials, "trial")}. `
+      + "Each value is copied from a record already checked in this atlas; none is estimated from a chart.";
   }
 
   function renderFindings(items, query) {
@@ -202,10 +297,10 @@ export function mount({ atlas, route, root }) {
       const project = state.group === "study" ? atlas.projects.get(key) : null;
       return html`<div class="group">
         <div class="group-head">
-          <h3>${project ? html`<a href="?trial=${project.id}" data-trial="${project.id}">${project.name}</a>` : key}</h3>
+          <h3>${project ? html`<a href="?trial=${project.id}" data-trial="${project.id}">${project.name}</a>` : html`${domainIcon(key)}${key}`}</h3>
           <span class="n">${project ? `${project.place} · ` : ""}${plural(list.length, "finding")}</span>
         </div>
-        ${!project && DOMAIN_NOTES[key] ? html`<p class="group-note">${DOMAIN_NOTES[key]}</p>` : ""}
+        ${!project && DOMAIN_NOTES[key] ? html`<div class="group-note">${callout({ glyph: "book", title: "Before you compare", body: DOMAIN_NOTES[key] })}</div>` : ""}
         ${list.sort(byYear).map((e) => findingBlock(e, { query, showTrial: !project }))}
       </div>`;
     }));
@@ -253,7 +348,7 @@ export function mount({ atlas, route, root }) {
       }
     }
     setHTML(table, html`
-      <thead><tr><th scope="col">${AXES[state.axis].label}</th>${cols.map((c) => html`<th scope="col">${SHORT_DOMAIN[c] || c}</th>`)}<th scope="col" class="total">All</th></tr></thead>
+      <thead><tr><th scope="col">${AXES[state.axis].label}</th>${cols.map((c) => html`<th scope="col">${domainShort(c)}</th>`)}<th scope="col" class="total">All</th></tr></thead>
       <tbody>${rows.map((r) => html`<tr>
         <th scope="row" class="${r === NONE ? "is-none" : ""}">${r}</th>
         ${cols.map((c) => {
@@ -272,6 +367,7 @@ export function mount({ atlas, route, root }) {
     q: state.q, outcome: state.domain, quant: state.quant ? 1 : "",
     group: state.group !== "domain" ? state.group : "",
     by: state.attr ? state.attr.axis : "", is: state.attr ? state.attr.value : "",
+    series: state.mode === "diff" ? "diff" : "",
   });
   const update = () => { render(); sync(); };
 
@@ -292,6 +388,9 @@ export function mount({ atlas, route, root }) {
   });
 
   el.addEventListener("click", (e) => {
+    const mode = e.target.closest("[data-series-mode]");
+    if (mode) { state.mode = mode.dataset.seriesMode; renderSeries(parseQuery(state.q)); sync(); return; }
+    if (e.target.closest('[data-stat="quant"]')) { state.quant = !state.quant; $("#ev-quant").checked = state.quant; return update(); }
     const domain = e.target.closest("[data-domain]");
     if (domain) { state.domain = state.domain === domain.dataset.domain ? "" : domain.dataset.domain; return update(); }
     const clear = e.target.closest("[data-clear]");
@@ -310,16 +409,14 @@ export function mount({ atlas, route, root }) {
       $("#ev-title").scrollIntoView({ behavior: "smooth", block: "start" });
       return;
     }
-    const row = e.target.closest(".rc-row[data-row]");
-    if (row) flash(row.dataset.row);
   });
 
-  bindTips(el, ".rc-row[data-row]", (target) => {
-    const e = byId.get(target.dataset.row);
+  bindTips(el, "[data-open-finding]", (target) => {
+    const e = byId.get(target.dataset.openFinding);
     if (!e) return null;
     const est = estimateParts(e);
-    return html`<b>${e.outcome}</b><span class="v">${est.value}</span> <span>${est.detail}</span><br>
-      <span>${e.exposure} compared with ${e.comparator}</span><br><span>${e.project.name}, ${e.year}</span>`;
+    return html`<b>${e.outcome}</b>${est ? html`<span class="v">${est.value}</span> <span>${directionLabel(e).toLowerCase()} · ${est.detail}</span>` : html`<span>Described in words, no single effect size</span>`}<br>
+      <span>${e.exposure} compared with ${e.comparator}</span><br><span>${e.project.name}, ${e.year} · select to read</span>`;
   });
 
   function flash(id) {
@@ -338,6 +435,7 @@ export function mount({ atlas, route, root }) {
       state.quant = params.get("quant") === "1";
       state.group = GROUPS[params.get("group")] ? params.get("group") : "domain";
       state.attr = AXES[params.get("by")] && params.get("is") ? { axis: params.get("by"), value: params.get("is") } : null;
+      state.mode = params.get("series") === "diff" ? "diff" : "value";
       if (state.attr) state.axis = state.attr.axis;
       $("#ev-q").value = state.q;
       $("#ev-quant").checked = state.quant;

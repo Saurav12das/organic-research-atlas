@@ -42,6 +42,79 @@ def estimate_parts(ev):
     return value, " · ".join(x for x in (measure, ci) if x)
 
 
+def direction(ev):
+    """("pos" | "neg" | "zero", label) for a numeric estimate: where it sits against its comparator."""
+    est = ev.get("estimate")
+    if est is None:
+        return None
+    measure = ev.get("measure") or ""
+    is_pct = ev.get("unit") == "%" or measure.lower().startswith("percent")
+    base = 0 if is_pct else 1
+    versus = "than at baseline" if "baseline" in measure.lower() else "than the comparator"
+    if est > base:
+        return "pos", f"Higher {versus}"
+    if est < base:
+        return "neg", f"Lower {versus}"
+    return "zero", "No difference"
+
+
+def period_text(point):
+    start, end = point["year_start"], point["year_end"]
+    span = str(start) if start == end else f"{start}–{str(end)[2:]}"
+    return f"Reported {span}" if point["time_basis"] == "reported" else span
+
+
+def series_value(value, unit, relative=False):
+    """Format one series value the way the web app does."""
+    if relative:
+        return signed(round(value, 1)) + "%"
+    text = f"{round(value):,}" if abs(value) >= 1000 else f"{round(value, 2 if abs(value) < 10 else 1):g}"
+    if unit.startswith("US$"):
+        return "$" + text
+    if unit.startswith("%"):
+        return text + "%"
+    return text
+
+
+def series_table(series):
+    """A plain table for one result series. The page script replaces it with a chart."""
+    periods = []
+    for point in series["points"]:
+        key = (point["year_start"], point["year_end"], point["time_basis"])
+        if key not in [k for k, _ in periods]:
+            periods.append((key, point))
+    periods.sort(key=lambda item: (item[0][0], item[0][1]))
+    relative = series["kind"] == "relative"
+    values = {(pt["system"], pt["year_start"], pt["year_end"], pt["time_basis"]): pt["value"] for pt in series["points"]}
+    head = "".join(f'<th scope="col" class="r">{escape(period_text(point))}</th>' for _, point in periods)
+    rows = ""
+    for system in series["systems"]:
+        cells = ""
+        for key, _ in periods:
+            value = values.get((system["key"], *key))
+            if value is None:
+                text = "reference" if system["key"] == series["reference"] else ""
+            else:
+                text = series_value(value, series["unit"], relative)
+            cells += f'<td class="r num">{escape(text)}</td>'
+        rows += f'<tr><th scope="row">{escape(system["label"])}</th>{cells}</tr>'
+    ref = series.get("ref") or {}
+    source = (
+        f'<a class="ext" href="{escape(ref["url"])}" target="_blank" rel="noopener">{escape(ref.get("label") or "Source")}</a>'
+        if ref.get("url") else escape(ref.get("label") or "")
+    )
+    unit = "% difference from the reference system" if relative else series["unit"]
+    depth = f' · {escape(series["depth_cm"])}' if series.get("depth_cm") else ""
+    note = f'<p class="sr-note">{escape(series["note"])}</p>' if series.get("note") else ""
+    return (
+        f'<figure class="sr" data-series="{escape(series["id"])}"><figcaption><h3>{escape(series["measure"])}</h3>'
+        f'<p><span>{escape(unit)}{depth}</span></p></figcaption>'
+        f'<div class="table-scroll"><table class="plain sr-data"><thead><tr><th scope="col">System</th>{head}</tr></thead>'
+        f'<tbody>{rows}</tbody></table></div>'
+        f'<div class="sr-foot">{note}<p class="sr-source">{source}</p></div></figure>'
+    )
+
+
 def build_trial_html(project, catalog):
     pid = project["id"]
     profile = project.get("profile") or {}
@@ -61,6 +134,7 @@ def build_trial_html(project, catalog):
         key=lambda e: -(e.get("year") or 0),
     )
     pub_list = [p for p in catalog.get("publications", []) if p["project_id"] == pid]
+    series_list = [s for s in catalog.get("series", []) if s["project_id"] == pid]
 
     cataloged_pubs = [p for p in pub_list if p["status"] != "pending"]
     pending_pubs = [p for p in pub_list if p["status"] == "pending"]
@@ -242,8 +316,10 @@ def build_trial_html(project, catalog):
         if transition_labels.get(ev.get("transition_status")):
             chips.append(f'<span class="badge">{transition_labels[ev["transition_status"]]}</span>')
         est = estimate_parts(ev)
+        way = direction(ev)
         estimate_html = (
-            f'<div class="estimate"><strong>{escape(est[0])}</strong><span>{escape(est[1])}</span></div>'
+            f'<div class="estimate"><span class="estimate-dir"><i aria-hidden="true"></i>{escape(way[1])}</span>'
+            f'<strong>{escape(est[0])}</strong><span class="estimate-detail">{escape(est[1])}</span></div>'
             if est else '<div class="estimate estimate-none"><span>Reported without a single effect size</span></div>'
         )
         foot = (ext_link(src["url"], "Read the source") if src.get("url") else "") + (
@@ -253,7 +329,7 @@ def build_trial_html(project, catalog):
         chips_html = f'<div class="method">{"".join(chips)}</div>' if chips else ""
         caveat_html = f'<p class="caveat"><b>Caveat.</b> {escape(ev["limitation"])}</p>' if ev.get("limitation") else ""
         findings_html += (
-            f'<article class="finding" id="finding-{escape(ev["id"])}">'
+            f'<article class="finding dir-{way[0] if way else "none"}" id="finding-{escape(ev["id"])}" data-finding="{escape(ev["id"])}">'
             f'<div class="finding-meta"><span class="domain">{escape(ev["outcome_domain"])}</span>{year_html}</div>'
             f'<div class="finding-main"><h4>{escape(ev["outcome"])}</h4>'
             f'<p class="finding-vs"><b>{escape(ev["exposure"])}</b> <span>compared with</span> <b>{escape(ev["comparator"])}</b></p>'
@@ -407,6 +483,8 @@ def build_trial_html(project, catalog):
         },
         "team": [people_by_id[c["researcher_id"]]["name"] for c in team],
         "evidence": ev_list,
+        "series": series_list,
+        "span": {"start": project.get("start_year"), "end": reviewed_year},
         "publications": pub_list,
         "sources": [sources_by_id[sid] for sid in sorted(trial_source_ids) if sid in sources_by_id],
     }
@@ -414,6 +492,8 @@ def build_trial_html(project, catalog):
     nav_items = [("design", "Design", None)]
     if milestones:
         nav_items.append(("milestones", "Milestones", None))
+    if series_list:
+        nav_items.append(("results", "Results by system", len(series_list)))
     if ev_list:
         nav_items.append(("findings", "Findings", len(ev_list)))
     if pub_list:
@@ -432,6 +512,14 @@ def build_trial_html(project, catalog):
         f'<section class="block" id="milestones"><div class="block-head"><div><h2>Milestones</h2></div></div>'
         f'<ol class="milestones">{milestones_html}</ol></section>'
     ) if milestones else ""
+    results_section = (
+        f'<section class="block" id="results"><div class="block-head"><div><h2>Results by system</h2>'
+        f'<p>{len(series_list)} {"measure" if len(series_list) == 1 else "measures"} reported for each management system, with the period each value covers. '
+        'Every number is copied from a published source; none is read off a chart.</p></div>'
+        '<div class="block-tools" id="series-tools"><a class="btn" href="../../data/series.csv" download>Download as CSV</a></div></div>'
+        '<div id="series-coverage"></div>'
+        f'<div class="series-grid" id="series-grid">{"".join(series_table(s) for s in series_list)}</div></section>'
+    ) if series_list else ""
     findings_section = (
         f'<section class="block" id="findings"><div class="block-head"><div><h2>Findings</h2>'
         f'<p>{len(ev_list)} published {"comparison" if len(ev_list) == 1 else "comparisons"} indexed from this trial, each with its main caveat. '
@@ -446,6 +534,7 @@ def build_trial_html(project, catalog):
         f'<p>Select a year to see its papers. Tallest bar: {peak} papers.</p></figcaption>'
         f'<div class="yearbars" id="pub-years">{yearbars_html}</div>'
         f'<div class="yearaxis" aria-hidden="true">{year_axis_html}</div></figure>'
+        '<figure class="chart panel" id="pub-heat" hidden></figure>'
         '<div class="filterbar" id="pub-filters">'
         '<label class="search-field"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="m10.6 10.6 3.2 3.2"/></svg>'
         '<span class="sr-only">Search this archive</span>'
@@ -473,11 +562,38 @@ def build_trial_html(project, catalog):
 
     brand_svg = (
         '<svg viewBox="0 0 32 32" aria-hidden="true">'
-        '<rect x="3" y="3" width="8" height="8" rx="1" fill="#076941"/><rect x="12" y="3" width="8" height="8" rx="1" fill="#9cc9b2"/><rect x="21" y="3" width="8" height="8" rx="1" fill="#076941"/>'
-        '<rect x="3" y="12" width="8" height="8" rx="1" fill="#9cc9b2"/><rect x="12" y="12" width="8" height="8" rx="1" fill="#c32e85"/><rect x="21" y="12" width="8" height="8" rx="1" fill="#9cc9b2"/>'
-        '<rect x="3" y="21" width="8" height="8" rx="1" fill="#076941"/><rect x="12" y="21" width="8" height="8" rx="1" fill="#9cc9b2"/><rect x="21" y="21" width="8" height="8" rx="1" fill="#076941"/>'
+        '<rect x="3" y="3" width="8" height="8" rx="1.5" fill="#fff"/><rect x="12" y="3" width="8" height="8" rx="1.5" fill="#7fcfa6"/><rect x="21" y="3" width="8" height="8" rx="1.5" fill="#fff"/>'
+        '<rect x="3" y="12" width="8" height="8" rx="1.5" fill="#7fcfa6"/><rect x="12" y="12" width="8" height="8" rx="1.5" fill="#f6c445"/><rect x="21" y="12" width="8" height="8" rx="1.5" fill="#7fcfa6"/>'
+        '<rect x="3" y="21" width="8" height="8" rx="1.5" fill="#fff"/><rect x="12" y="21" width="8" height="8" rx="1.5" fill="#7fcfa6"/><rect x="21" y="21" width="8" height="8" rx="1.5" fill="#fff"/>'
         "</svg>"
     )
+    # The numbers worth knowing first; each tile jumps to its section.
+    stat_items = [
+        (str(age) if age is not None else "", "yr" if age is not None else "", "of records, since " + str(project.get("start_year") or ""), "field", "#design"),
+        (str(len(treatments)), "", "cropping systems compared", "sun", "#design") if treatments else None,
+        (str(len(series_list)), "", "results by system", "straw", "#results") if series_list else None,
+        (str(len(ev_list)), "", "indexed finding" if len(ev_list) == 1 else "indexed findings", "clover", "#findings") if ev_list else None,
+        (str(len(pub_list)), "", "archived papers", "cool", "#publications") if pub_list else None,
+    ]
+    stats_html = "".join(
+        f'<a class="stat stat--{tone}" href="{href}"><b>{escape(value)}{f"<small>{unit}</small>" if unit else ""}</b><span>{escape(label)}</span></a>'
+        for value, unit, label, tone, href in (item for item in stat_items if item and item[0])
+    )
+    license_info = catalog.get("license") or {}
+    data_license = license_info.get("data") or {}
+    code_license = license_info.get("code") or {}
+    version = catalog.get("version") or ""
+    foot_left = "<span>Organic Research Atlas" + (f" · version {escape(version)}" if version else "") + "</span>"
+    if data_license:
+        foot_left += (
+            f'<span>Data <a class="ext" href="{escape(data_license["url"])}" target="_blank" rel="license noopener">'
+            f'{escape(data_license["id"].replace("-", " "))}</a></span>'
+        )
+    if code_license:
+        foot_left += (
+            f'<span>Code <a class="ext" href="https://github.com/{GITHUB_REPO}/blob/main/LICENSE" target="_blank" rel="noopener">'
+            f'{escape(code_license["id"])}</a></span>'
+        )
     search_svg = (
         '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">'
         '<circle cx="7" cy="7" r="4.6"/><path d="m10.6 10.6 3.2 3.2"/></svg>'
@@ -508,7 +624,7 @@ def build_trial_html(project, catalog):
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#063f2a">
   <title>{escape(page_title)}</title>
   <meta name="description" content="{escape(meta_desc)}">
   <link rel="canonical" href="{escape(canonical_url)}">
@@ -531,24 +647,27 @@ def build_trial_html(project, catalog):
     <nav class="nav" aria-label="Sections">{topnav_html}</nav>
     <div class="topbar-tools">
       <button type="button" class="search-trigger" id="archive-search-open">{search_svg}<span>Search this trial's papers</span><kbd>/</kbd></button>
-      <a class="btn" href="../../?view=contribute" id="contribute-link" aria-label="Add a study">Add<span class="hide-narrow">a study</span></a>
+      <a class="btn btn-sun" href="../../?view=contribute" id="contribute-link" aria-label="Add a study">Add<span class="hide-narrow">a study</span></a>
     </div>
   </header>
 
-  <main id="main" class="page">
-    <nav class="crumb" aria-label="Breadcrumb"><a href="../../?view=trials">Trials</a><span aria-hidden="true">/</span><span>{escape(project["name"])}</span></nav>
-
-    <header class="trial-head">
-      <p class="detail-kicker"><i class="dot {cat_cls}"></i><span class="kicker">{escape(project["design"])}</span><span class="badge">{escape(span_text)}</span></p>
-      <h1>{escape(project["name"])}</h1>
-      <p class="trial-lead">{escape(tagline)}</p>
-      <div class="detail-actions">
-        <a class="btn btn-primary" href="{escape(compare_href)}">Compare with other trials</a>
-        <a class="btn" href="../../?trial={escape(pid)}">Open on the map</a>
-        {ext_link(official_url, "Official trial site", "btn ext")}
+  <main id="main">
+    <header class="hero hero--trial"><div class="hero-in">
+      <div class="trial-head">
+        <nav class="crumb" aria-label="Breadcrumb"><a href="../../?view=trials">Trials</a><span aria-hidden="true">/</span><span>{escape(project["name"])}</span></nav>
+        <p class="detail-kicker"><i class="dot {cat_cls}"></i><span class="kicker">{escape(project["design"])}</span><span class="badge">{escape(span_text)}</span></p>
+        <h1>{escape(project["name"])}</h1>
+        <p class="trial-lead">{escape(tagline)}</p>
+        <div class="detail-actions">
+          <a class="btn btn-primary" href="{escape(compare_href)}">Compare with other trials</a>
+          <a class="btn" href="../../?trial={escape(pid)}">Open on the map</a>
+          {ext_link(official_url, "Official trial site", "btn ext")}
+        </div>
       </div>
-    </header>
+      <div class="stats">{stats_html}</div>
+    </div></header>
 
+    <div class="page">
     <nav class="subnav" aria-label="On this page">{subnav_html}</nav>
 
     <div class="trial-layout">
@@ -561,6 +680,8 @@ def build_trial_html(project, catalog):
         </section>
 
         {milestones_section}
+
+        {results_section}
 
         {findings_section}
 
@@ -606,11 +727,13 @@ def build_trial_html(project, catalog):
         <p class="note-line">Sources reviewed {escape(reviewed_on)}. Schema version {catalog["schema_version"]}.</p>
       </aside>
     </div>
+    </div>
   </main>
 
-  <footer class="site-foot">
-    <span>Organic Research Atlas</span>
-    <span><a href="../../">Map</a> · <a href="../../?view=trials">All trials</a> · <a href="../../data/atlas.json">atlas.json</a> · <a href="../../data/publications.csv">publications.csv</a></span>
+  <footer class="app-foot">
+    <span>{foot_left}</span>
+    <span><a href="../../">Map</a><a href="../../?view=trials">All trials</a><a href="../../?view=data">Download the data</a>
+      <a class="ext" href="https://github.com/{GITHUB_REPO}/blob/main/CHANGELOG.md" target="_blank" rel="noopener">What changed</a></span>
   </footer>
 
   <nav class="tabbar" aria-label="Sections">{tabbar_html}</nav>

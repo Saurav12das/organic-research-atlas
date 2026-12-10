@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#063f2a">
   <title>Organic Research Atlas</title>
   <meta name="description" content="A source-linked atlas of long-term organic farming trials and diet studies: where they are, how they were designed, what they found, and who runs them.">
   <meta property="og:type" content="website">
@@ -21,9 +21,9 @@
   <header class="topbar">
     <a class="brand" href="./" data-nav="atlas" aria-label="Organic Research Atlas, home">
       <svg viewBox="0 0 32 32" aria-hidden="true">
-        <rect x="3" y="3" width="8" height="8" rx="1" fill="#076941"/><rect x="12" y="3" width="8" height="8" rx="1" fill="#9cc9b2"/><rect x="21" y="3" width="8" height="8" rx="1" fill="#076941"/>
-        <rect x="3" y="12" width="8" height="8" rx="1" fill="#9cc9b2"/><rect x="12" y="12" width="8" height="8" rx="1" fill="#c32e85"/><rect x="21" y="12" width="8" height="8" rx="1" fill="#9cc9b2"/>
-        <rect x="3" y="21" width="8" height="8" rx="1" fill="#076941"/><rect x="12" y="21" width="8" height="8" rx="1" fill="#9cc9b2"/><rect x="21" y="21" width="8" height="8" rx="1" fill="#076941"/>
+        <rect x="3" y="3" width="8" height="8" rx="1.5" fill="#fff"/><rect x="12" y="3" width="8" height="8" rx="1.5" fill="#7fcfa6"/><rect x="21" y="3" width="8" height="8" rx="1.5" fill="#fff"/>
+        <rect x="3" y="12" width="8" height="8" rx="1.5" fill="#7fcfa6"/><rect x="12" y="12" width="8" height="8" rx="1.5" fill="#f6c445"/><rect x="21" y="12" width="8" height="8" rx="1.5" fill="#7fcfa6"/>
+        <rect x="3" y="21" width="8" height="8" rx="1.5" fill="#fff"/><rect x="12" y="21" width="8" height="8" rx="1.5" fill="#7fcfa6"/><rect x="21" y="21" width="8" height="8" rx="1.5" fill="#fff"/>
       </svg>
       <span>Organic Research Atlas</span>
     </a>
@@ -40,7 +40,7 @@
         <span>Search trials, findings, people</span>
         <kbd>/</kbd>
       </button>
-      <a class="btn" href="?view=contribute" data-nav="contribute" id="contribute-link" aria-label="Add a study">Add<span class="hide-narrow">a study</span></a>
+      <a class="btn btn-sun" href="?view=contribute" data-nav="contribute" id="contribute-link" aria-label="Add a study">Add<span class="hide-narrow">a study</span></a>
     </div>
   </header>
 
@@ -51,8 +51,10 @@
         <div class="side-scroll" id="side-scroll">
           <div id="side-list">
             <div class="side-intro">
+              <p class="kicker">Organic Research Atlas</p>
               <h1>Long-term organic research, mapped</h1>
               <p id="side-summary">Loading studies…</p>
+              <div class="side-stats" id="side-stats"></div>
             </div>
             <div class="side-controls">
               <label class="search-field">
@@ -100,11 +102,11 @@
       </div>
     </section>
 
-    <section id="view-evidence" class="view" hidden aria-label="Evidence"><div class="page" id="evidence-root"></div></section>
-    <section id="view-trials" class="view" hidden aria-label="Trials"><div class="page" id="trials-root"></div></section>
-    <section id="view-network" class="view" hidden aria-label="People"><div class="page" id="people-root"></div></section>
-    <section id="view-data" class="view" hidden aria-label="Data"><div class="page" id="data-root"></div></section>
-    <section id="view-contribute" class="view" hidden aria-label="Add a study"><div class="page" id="contribute-root"></div></section>
+    <section id="view-evidence" class="view" hidden aria-label="Evidence"><div id="evidence-root"></div></section>
+    <section id="view-trials" class="view" hidden aria-label="Trials"><div id="trials-root"></div></section>
+    <section id="view-network" class="view" hidden aria-label="People"><div id="people-root"></div></section>
+    <section id="view-data" class="view" hidden aria-label="Data"><div id="data-root"></div></section>
+    <section id="view-contribute" class="view" hidden aria-label="Add a study"><div id="contribute-root"></div></section>
   </main>
 
   <nav class="tabbar" aria-label="Sections">
@@ -124,6 +126,8 @@
     <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
     <div class="search-foot"><span><kbd>↑</kbd> <kbd>↓</kbd> to move</span><span><kbd>Enter</kbd> to open</span></div>
   </dialog>
+
+  <dialog class="pop" id="pop"></dialog>
 
   <div class="tooltip" id="tooltip" role="tooltip" hidden></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>

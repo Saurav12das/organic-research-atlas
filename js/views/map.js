@@ -4,6 +4,7 @@ import { $, $$, html, setHTML, plural, debounce, icon, toast, copyText, countBy 
 import { CATEGORIES } from "../lib/store.js";
 import { parseQuery, matches, mark } from "../lib/search.js";
 import { findingBlock, sourceLink } from "../lib/present.js";
+import { seriesFigure } from "../lib/series.js";
 
 const L = window.L;
 const ESRI = "https://server.arcgisonline.com/ArcGIS/rest/services/";
@@ -102,7 +103,8 @@ export function mount({ atlas, route, root }) {
     if (p.id === selected) {
       marker.bindTooltip(p.short, { permanent: true, direction: "right", offset: [size / 2 + 4, 0], className: "map-label" });
     } else {
-      marker.bindTooltip(`<b>${escapeText(p.name)}</b><span>${escapeText(p.place)} · ${escapeText(p.span.long)}</span>`, {
+      const holds = [plural(p.findings.length, "finding"), p.series.length ? plural(p.series.length, "result series", "result series") : "", p.pubs.length ? plural(p.pubs.length, "archived paper") : ""].filter(Boolean).join(" · ");
+      marker.bindTooltip(`<b>${escapeText(p.name)}</b><span>${escapeText(p.place)} · ${escapeText(p.span.long)}</span><span class="map-tip-more">${escapeText(holds)}</span>`, {
         direction: "top", offset: [0, -size / 2 - 2], className: "map-tip",
       });
     }
@@ -190,8 +192,13 @@ export function mount({ atlas, route, root }) {
     for (const [name, n] of [...topics].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))) $("#map-topic").add(new Option(`${name} (${n})`, name));
     const countries = atlas.countries.length;
     $("#side-summary").textContent =
-      `${atlas.projectList.length} studies in ${countries} countries compare organic with conventional systems. ` +
-      `The oldest has run since ${atlas.axis.min}. Every finding links to its published source.`;
+      `Field trials and health studies that compare organic with conventional systems. ` +
+      `The oldest has run since ${atlas.axis.min}, and every finding links to its published source.`;
+    setHTML($("#side-stats"), html`
+      <span class="side-stat"><b class="num">${atlas.projectList.length}</b><span>studies</span></span>
+      <span class="side-stat"><b class="num">${countries}</b><span>countries</span></span>
+      <a class="side-stat" href="?view=evidence" data-nav="evidence"><b class="num">${atlas.evidence.length}</b><span>findings</span></a>
+      <a class="side-stat" href="?view=network" data-nav="network"><b class="num">${atlas.peopleList.length}</b><span>researchers</span></a>`);
   }
 
   function applyFilters() {
@@ -272,6 +279,11 @@ export function mount({ atlas, route, root }) {
             : html`<p class="empty">No structured finding has been indexed for this study yet.</p>`}
           ${p.pubs.length ? html`<p style="margin-top:12px"><a href="${p.page_url || ""}#publications">${plural(p.pubs.length, "archived publication")} from this trial</a></p>` : ""}
         </section>
+
+        ${p.series.length ? html`<section class="detail-section">
+          <h3>Results by system <span class="n">${p.series.length}</span></h3>
+          <div class="series-grid series-grid--one">${p.series.map((sr) => seriesFigure(sr))}</div>
+        </section>` : ""}
 
         <section class="detail-section">
           <h3>Design</h3>

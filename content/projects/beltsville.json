@@ -84,5 +84,49 @@
     }
   ],
   "nutrient_source": "Poultry litter, legume cover crops & alfalfa",
-  "control_arm": "Conventional chisel-till & conventional no-till grain"
+  "control_arm": "Conventional chisel-till & conventional no-till grain",
+  "series": [
+    {
+      "id": "beltsville-s1",
+      "measure": "Soybean yield, nine-year average",
+      "unit": "Mg per hectare",
+      "outcome_domain": "Crop yield",
+      "kind": "value",
+      "reference": "CNV",
+      "basis": "text",
+      "source_id": "md-yields-2008",
+      "evidence_id": "beltsville-e2",
+      "note": "Averages across the organic rotations and across the two conventional systems. The nine years include the conversion period; the atlas record does not carry the exact years, so the value sits at its publication year.",
+      "systems": [
+        {
+          "key": "ORG",
+          "label": "Organic rotations",
+          "tone": "organic"
+        },
+        {
+          "key": "CNV",
+          "label": "Conventional systems",
+          "tone": "conventional"
+        }
+      ],
+      "points": [
+        {
+          "system": "ORG",
+          "year_start": 2008,
+          "year_end": 2008,
+          "time_basis": "reported",
+          "value": 2.88,
+          "period_label": "Nine-year average"
+        },
+        {
+          "system": "CNV",
+          "year_start": 2008,
+          "year_end": 2008,
+          "time_basis": "reported",
+          "value": 3.57,
+          "period_label": "Nine-year average"
+        }
+      ]
+    }
+  ]
 }

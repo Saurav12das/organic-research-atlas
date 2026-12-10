@@ -1,6 +1,20 @@
 {
-  "schema_version": 3,
+  "schema_version": 4,
+  "version": "1.0.0",
+  "released_on": "2026-12-10",
   "reviewed_on": "2026-12-07",
+  "license": {
+    "data": {
+      "id": "CC-BY-4.0",
+      "name": "Creative Commons Attribution 4.0 International",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "code": {
+      "id": "MIT",
+      "name": "MIT License",
+      "url": "https://opensource.org/license/mit"
+    }
+  },
   "vocabularies": {
     "design_categories": {
       "Long-term field trial": "field",
@@ -77,6 +91,24 @@
     "stewardship_statuses": [
       "atlas_indexed",
       "institution_verified"
+    ],
+    "series_kinds": [
+      "value",
+      "relative"
+    ],
+    "series_bases": [
+      "text",
+      "table",
+      "figure"
+    ],
+    "series_time_bases": [
+      "measured",
+      "reported"
+    ],
+    "system_tones": [
+      "organic",
+      "conventional",
+      "other"
     ]
   }
 }

@@ -1,6 +1,20 @@
 {
-  "schema_version": 3,
+  "schema_version": 4,
+  "version": "1.0.0",
+  "released_on": "2026-12-10",
   "reviewed_on": "2026-12-07",
+  "license": {
+    "data": {
+      "id": "CC-BY-4.0",
+      "name": "Creative Commons Attribution 4.0 International",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "code": {
+      "id": "MIT",
+      "name": "MIT License",
+      "url": "https://opensource.org/license/mit"
+    }
+  },
   "sources": [
     {
       "id": "dok-register",
@@ -4351,6 +4365,455 @@
       "evidence_basis": null,
       "status": "pending",
       "evidence_id": null
+    }
+  ],
+  "series": [
+    {
+      "id": "beltsville-s1",
+      "project_id": "beltsville",
+      "measure": "Soybean yield, nine-year average",
+      "unit": "Mg per hectare",
+      "outcome_domain": "Crop yield",
+      "kind": "value",
+      "reference": "CNV",
+      "depth_cm": null,
+      "basis": "text",
+      "source_id": "md-yields-2008",
+      "publication_id": null,
+      "evidence_id": "beltsville-e2",
+      "note": "Averages across the organic rotations and across the two conventional systems. The nine years include the conversion period; the atlas record does not carry the exact years, so the value sits at its publication year.",
+      "systems": [
+        {
+          "key": "ORG",
+          "label": "Organic rotations",
+          "tone": "organic"
+        },
+        {
+          "key": "CNV",
+          "label": "Conventional systems",
+          "tone": "conventional"
+        }
+      ],
+      "points": [
+        {
+          "system": "ORG",
+          "year_start": 2008,
+          "year_end": 2008,
+          "time_basis": "reported",
+          "period_label": "Nine-year average",
+          "value": 2.88
+        },
+        {
+          "system": "CNV",
+          "year_start": 2008,
+          "year_end": 2008,
+          "time_basis": "reported",
+          "period_label": "Nine-year average",
+          "value": 3.57
+        }
+      ],
+      "ref": {
+        "label": "Cavigelli et al. 2008",
+        "title": "Cavigelli et al. · Long-term agronomic performance of organic and conventional systems",
+        "url": "https://doi.org/10.2134/agronj2006.0373",
+        "doi": "10.2134/agronj2006.0373",
+        "year": 2008
+      }
+    },
+    {
+      "id": "foulum-s1",
+      "project_id": "foulum",
+      "measure": "Nitrate leaching, twelve-year mean",
+      "unit": "kg N per hectare per year",
+      "outcome_domain": "Nutrient cycling",
+      "kind": "value",
+      "reference": "BARE",
+      "depth_cm": "0–100 cm (suction cells)",
+      "basis": "text",
+      "source_id": "dk-foulum-leaching-2011",
+      "publication_id": null,
+      "evidence_id": "foulum-e1",
+      "note": "Both arms are organic rotations; the contrast is autumn soil cover. Means across three Danish sites. The atlas record does not carry the exact years, so the value sits at its publication year.",
+      "systems": [
+        {
+          "key": "CATCH",
+          "label": "Autumn catch crops",
+          "tone": "organic"
+        },
+        {
+          "key": "BARE",
+          "label": "Autumn stubble cultivation",
+          "tone": "other"
+        }
+      ],
+      "points": [
+        {
+          "system": "CATCH",
+          "year_start": 2011,
+          "year_end": 2011,
+          "time_basis": "reported",
+          "period_label": "Twelve-year mean",
+          "value": 20
+        },
+        {
+          "system": "BARE",
+          "year_start": 2011,
+          "year_end": 2011,
+          "time_basis": "reported",
+          "period_label": "Twelve-year mean",
+          "value": 55
+        }
+      ],
+      "ref": {
+        "label": "Askegaard et al. 2011",
+        "title": "Askegaard et al. · Nitrate leaching from organic arable crop rotations (12 years)",
+        "url": "https://doi.org/10.1016/j.agee.2011.04.014",
+        "doi": "10.1016/j.agee.2011.04.014",
+        "year": 2011
+      }
+    },
+    {
+      "id": "rodale-fst-s1",
+      "project_id": "rodale-fst",
+      "measure": "Whole-farm profit, base case",
+      "unit": "US$ per year",
+      "outcome_domain": "Farm economics",
+      "kind": "value",
+      "reference": "CNV",
+      "depth_cm": null,
+      "basis": "text",
+      "source_id": null,
+      "publication_id": "rodale-fst-p05",
+      "evidence_id": null,
+      "note": "A representative-farm budget built on the trial's yields, not a plot measurement. The 1990 paper calls the trial's non-chemical rotations low-input; cash operating expenses were 26% lower there.",
+      "systems": [
+        {
+          "key": "LOW",
+          "label": "Low-input rotation",
+          "tone": "organic"
+        },
+        {
+          "key": "CNV",
+          "label": "Conventional",
+          "tone": "conventional"
+        }
+      ],
+      "points": [
+        {
+          "system": "LOW",
+          "year_start": 1981,
+          "year_end": 1989,
+          "time_basis": "measured",
+          "period_label": null,
+          "value": 27614
+        },
+        {
+          "system": "CNV",
+          "year_start": 1981,
+          "year_end": 1989,
+          "time_basis": "measured",
+          "period_label": null,
+          "value": 29891
+        }
+      ],
+      "ref": {
+        "label": "Hanson et al. 1990",
+        "title": "The profitability of sustainable agriculture on a representative grain farm in the mid-Atlantic region, 1981-89",
+        "url": "https://ageconsearch.umn.edu/record/29033/files/19020090.pdf#page=9",
+        "doi": "10.22004/ag.econ.29033",
+        "year": 1990
+      }
+    },
+    {
+      "id": "rodale-fst-s2",
+      "project_id": "rodale-fst",
+      "measure": "Applied nitrogen recovered by crops",
+      "unit": "% of applied N",
+      "outcome_domain": "Nutrient cycling",
+      "kind": "value",
+      "reference": "FERT",
+      "depth_cm": null,
+      "basis": "text",
+      "source_id": null,
+      "publication_id": "rodale-fst-p07",
+      "evidence_id": null,
+      "note": "Nitrogen-15 tracer followed for two years. The atlas record does not carry the study years, so the value sits at its publication year.",
+      "systems": [
+        {
+          "key": "CLOV",
+          "label": "Clover nitrogen",
+          "tone": "organic"
+        },
+        {
+          "key": "FERT",
+          "label": "Fertilizer nitrogen",
+          "tone": "conventional"
+        }
+      ],
+      "points": [
+        {
+          "system": "CLOV",
+          "year_start": 1994,
+          "year_end": 1994,
+          "time_basis": "reported",
+          "period_label": "Two-year tracer study",
+          "value": 17
+        },
+        {
+          "system": "FERT",
+          "year_start": 1994,
+          "year_end": 1994,
+          "time_basis": "reported",
+          "period_label": "Two-year tracer study",
+          "value": 40
+        }
+      ],
+      "ref": {
+        "label": "Harris et al. 1994",
+        "title": "Fate of legume and fertilizer nitrogen-15 in a long-term cropping systems experiment",
+        "url": "https://www.nrel.colostate.edu/assets/nrel_files/labs/paul-lab/docs/NREL_Paul_Harris_aj_86.pdf",
+        "doi": null,
+        "year": 1994
+      }
+    },
+    {
+      "id": "rodale-fst-s3",
+      "project_id": "rodale-fst",
+      "measure": "Applied nitrogen retained in soil",
+      "unit": "% of applied N",
+      "outcome_domain": "Nutrient cycling",
+      "kind": "value",
+      "reference": "FERT",
+      "depth_cm": null,
+      "basis": "text",
+      "source_id": null,
+      "publication_id": "rodale-fst-p07",
+      "evidence_id": null,
+      "note": "Same tracer study as the crop recovery figures. Estimated total nitrogen loss was similar for the two sources.",
+      "systems": [
+        {
+          "key": "CLOV",
+          "label": "Clover nitrogen",
+          "tone": "organic"
+        },
+        {
+          "key": "FERT",
+          "label": "Fertilizer nitrogen",
+          "tone": "conventional"
+        }
+      ],
+      "points": [
+        {
+          "system": "CLOV",
+          "year_start": 1994,
+          "year_end": 1994,
+          "time_basis": "reported",
+          "period_label": "Two-year tracer study",
+          "value": 47
+        },
+        {
+          "system": "FERT",
+          "year_start": 1994,
+          "year_end": 1994,
+          "time_basis": "reported",
+          "period_label": "Two-year tracer study",
+          "value": 17
+        }
+      ],
+      "ref": {
+        "label": "Harris et al. 1994",
+        "title": "Fate of legume and fertilizer nitrogen-15 in a long-term cropping systems experiment",
+        "url": "https://www.nrel.colostate.edu/assets/nrel_files/labs/paul-lab/docs/NREL_Paul_Harris_aj_86.pdf",
+        "doi": null,
+        "year": 1994
+      }
+    },
+    {
+      "id": "rodale-fst-s4",
+      "project_id": "rodale-fst",
+      "measure": "Corn yield in the 1999 drought",
+      "unit": "% difference from conventional",
+      "outcome_domain": "Crop yield",
+      "kind": "relative",
+      "reference": "CNV",
+      "depth_cm": null,
+      "basis": "text",
+      "source_id": null,
+      "publication_id": "rodale-fst-p22",
+      "evidence_id": null,
+      "note": "One drought year. Weed competition limited the legume-based system that season.",
+      "systems": [
+        {
+          "key": "MNR",
+          "label": "Organic manure",
+          "tone": "organic"
+        },
+        {
+          "key": "LEG",
+          "label": "Organic legume",
+          "tone": "organic"
+        },
+        {
+          "key": "CNV",
+          "label": "Conventional",
+          "tone": "conventional"
+        }
+      ],
+      "points": [
+        {
+          "system": "MNR",
+          "year_start": 1999,
+          "year_end": 1999,
+          "time_basis": "measured",
+          "period_label": null,
+          "value": 37
+        },
+        {
+          "system": "LEG",
+          "year_start": 1999,
+          "year_end": 1999,
+          "time_basis": "measured",
+          "period_label": null,
+          "value": -62
+        }
+      ],
+      "ref": {
+        "label": "Lotter et al. 2003",
+        "title": "The performance of organic and conventional cropping systems in an extreme climate year",
+        "url": "https://doi.org/10.1079/AJAA200345",
+        "doi": "10.1079/AJAA200345",
+        "year": 2003
+      }
+    },
+    {
+      "id": "rodale-fst-s5",
+      "project_id": "rodale-fst",
+      "measure": "Soil organic matter, tilled plots",
+      "unit": "%",
+      "outcome_domain": "Soil carbon & quality",
+      "kind": "value",
+      "reference": "CNV",
+      "depth_cm": null,
+      "basis": "text",
+      "source_id": null,
+      "publication_id": "rodale-fst-p65",
+      "evidence_id": null,
+      "note": "From the trial fact sheet. The atlas record does not carry the sampling year, so the value sits at its publication year.",
+      "systems": [
+        {
+          "key": "MNR",
+          "label": "Organic manure",
+          "tone": "organic"
+        },
+        {
+          "key": "LEG",
+          "label": "Organic legume",
+          "tone": "organic"
+        },
+        {
+          "key": "CNV",
+          "label": "Conventional",
+          "tone": "conventional"
+        }
+      ],
+      "points": [
+        {
+          "system": "MNR",
+          "year_start": 2018,
+          "year_end": 2018,
+          "time_basis": "reported",
+          "period_label": null,
+          "value": 4.5
+        },
+        {
+          "system": "LEG",
+          "year_start": 2018,
+          "year_end": 2018,
+          "time_basis": "reported",
+          "period_label": null,
+          "value": 3.9
+        },
+        {
+          "system": "CNV",
+          "year_start": 2018,
+          "year_end": 2018,
+          "time_basis": "reported",
+          "period_label": null,
+          "value": 3.6
+        }
+      ],
+      "ref": {
+        "label": "Rodale Institute 2018",
+        "title": "Farming Systems Trial fact sheet",
+        "url": "https://rodaleinstitute.org/wp-content/uploads/farming-systems-trial.pdf",
+        "doi": null,
+        "year": 2018
+      }
+    },
+    {
+      "id": "rodale-fst-s6",
+      "project_id": "rodale-fst",
+      "measure": "Soil carbon stock, top metre",
+      "unit": "Mg C per hectare",
+      "outcome_domain": "Soil carbon & quality",
+      "kind": "value",
+      "reference": "CNV",
+      "depth_cm": "0–100 cm",
+      "basis": "text",
+      "source_id": null,
+      "publication_id": "rodale-fst-p43",
+      "evidence_id": null,
+      "note": "Estimated stocks from a preprint that has not finished peer review. Placed at the preprint year.",
+      "systems": [
+        {
+          "key": "MNR",
+          "label": "Organic manure",
+          "tone": "organic"
+        },
+        {
+          "key": "LEG",
+          "label": "Organic legume",
+          "tone": "organic"
+        },
+        {
+          "key": "CNV",
+          "label": "Conventional",
+          "tone": "conventional"
+        }
+      ],
+      "points": [
+        {
+          "system": "MNR",
+          "year_start": 2026,
+          "year_end": 2026,
+          "time_basis": "reported",
+          "period_label": null,
+          "value": 119.0
+        },
+        {
+          "system": "LEG",
+          "year_start": 2026,
+          "year_end": 2026,
+          "time_basis": "reported",
+          "period_label": null,
+          "value": 108.9
+        },
+        {
+          "system": "CNV",
+          "year_start": 2026,
+          "year_end": 2026,
+          "time_basis": "reported",
+          "period_label": null,
+          "value": 92.9
+        }
+      ],
+      "ref": {
+        "label": "Das et al. 2026",
+        "title": "Cropping-system diversification drives long-term soil carbon gains more strongly than reduced tillage",
+        "url": "https://egusphere.copernicus.org/preprints/2026/egusphere-2026-4553/",
+        "doi": null,
+        "year": 2026
+      }
     }
   ]
 }

@@ -1,5 +1,6 @@
 // Loads data/atlas.json once and derives the indexes every view shares.
 import { fold, uniq } from "./util.js";
+import { shapeSeries } from "./series.js";
 
 export const CATEGORIES = {
   field: { label: "Field trial", plural: "Field trials", short: "Field", cls: "cat-field" },
@@ -87,6 +88,7 @@ export function derive(data) {
       findings: [],
       team: [],
       pubs: [],
+      series: [],
       sourceList: p.sources.map((id) => sources.get(id)).filter(Boolean),
     });
   }
@@ -120,6 +122,14 @@ export function derive(data) {
       ...(pub.topics || []), ...(pub.crops || []), pub.year,
     ].join(" "));
     project?.pubs.push(item);
+    return item;
+  });
+
+  // Results by system: one measure for each management system over one or more periods.
+  const series = (data.series || []).map((raw) => {
+    const project = projects.get(raw.project_id);
+    const item = { ...shapeSeries(raw), project };
+    project?.series.push(item);
     return item;
   });
 
@@ -157,6 +167,10 @@ export function derive(data) {
 
   return {
     schemaVersion: data.schema_version,
+    version: data.version || "",
+    releasedOn: data.released_on || "",
+    license: data.license || {},
+    series,
     reviewedOn: data.reviewed_on,
     reviewedYear,
     sources,

@@ -1,4 +1,4 @@
-"""Compile modular content/ files, validate Schema v3 & vocabularies, and build data exports."""
+"""Compile modular content/ files, validate the schema and vocabularies, and build data exports."""
 import argparse
 import csv
 import datetime
@@ -19,6 +19,8 @@ DATA = ROOT / "data"
 DOI_RE = re.compile(r"^10\.\d{4,9}/\S+$")
 ORCID_RE = re.compile(r"^\d{4}-\d{4}-\d{4}-\d{3}[\dX]$")
 SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+SEMVER_RE = re.compile(r"^\d+\.\d+\.\d+$")
+SYSTEM_KEY_RE = re.compile(r"^[A-Z0-9][A-Z0-9_+-]*$")
 
 SCHEMA = """
 PRAGMA foreign_keys = ON;
@@ -64,6 +66,22 @@ CREATE TABLE publication_tags(
 CREATE TABLE publication_researchers(
     publication_id TEXT NOT NULL REFERENCES publications, researcher_id TEXT NOT NULL REFERENCES researchers,
     PRIMARY KEY(publication_id, researcher_id));
+CREATE TABLE series(
+    id TEXT PRIMARY KEY, project_id TEXT NOT NULL REFERENCES projects, measure TEXT NOT NULL, unit TEXT NOT NULL,
+    outcome_domain TEXT NOT NULL, kind TEXT NOT NULL CHECK(kind IN ('value', 'relative')),
+    reference_system TEXT NOT NULL, depth_cm TEXT, basis TEXT NOT NULL,
+    source_id TEXT REFERENCES sources, publication_id TEXT REFERENCES publications,
+    evidence_id TEXT REFERENCES evidence, note TEXT,
+    CHECK ((source_id IS NULL) != (publication_id IS NULL)));
+CREATE TABLE series_systems(
+    series_id TEXT NOT NULL REFERENCES series, system_key TEXT NOT NULL, label TEXT NOT NULL,
+    tone TEXT NOT NULL, position INTEGER NOT NULL, PRIMARY KEY(series_id, system_key));
+CREATE TABLE series_points(
+    series_id TEXT NOT NULL, system_key TEXT NOT NULL, year_start INTEGER NOT NULL, year_end INTEGER NOT NULL,
+    time_basis TEXT NOT NULL, period_label TEXT, value REAL NOT NULL,
+    PRIMARY KEY(series_id, system_key, year_start, year_end),
+    FOREIGN KEY(series_id, system_key) REFERENCES series_systems(series_id, system_key),
+    CHECK (year_start <= year_end));
 CREATE VIEW shared_projects AS
     SELECT a.researcher_id AS researcher_a, b.researcher_id AS researcher_b, a.project_id,
            a.source_id AS source_a, b.source_id AS source_b
@@ -78,6 +96,141 @@ def require_https(url_str, label):
         raise ValueError(f"Invalid HTTPS URL for {label}: {url_str!r}")
 
 
+def _is_number(value):
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and value == value
+
+
+def validate_series(raw, pid, vocab, source_ids, project_pub_ids, project_ev_ids, seen_ids):
+    """Check one results-by-system series and return its export form.
+
+    A series is one measure reported for two or more management systems over one or
+    more periods. `value` series hold measurements; `relative` series hold percent
+    differences from the reference system, which therefore has no points of its own.
+    """
+    sid = raw.get("id")
+    if not isinstance(sid, str) or not SLUG_RE.match(sid):
+        raise ValueError(f"Invalid series id slug: {sid!r}")
+    if sid in seen_ids:
+        raise ValueError(f"Duplicate series id: {sid!r}")
+    seen_ids.add(sid)
+    for field in ("measure", "unit"):
+        if not raw.get(field):
+            raise ValueError(f"Missing {field} for series {sid}")
+    if raw.get("outcome_domain") not in vocab["outcome_domains"]:
+        raise ValueError(f"Unknown outcome_domain for series {sid}: {raw.get('outcome_domain')!r}")
+    if raw.get("kind") not in vocab["kinds"]:
+        raise ValueError(f"Unknown kind for series {sid}: {raw.get('kind')!r}")
+    if raw.get("basis") not in vocab["bases"]:
+        raise ValueError(f"Unknown basis for series {sid}: {raw.get('basis')!r}")
+
+    source_id, publication_id = raw.get("source_id"), raw.get("publication_id")
+    if (source_id is None) == (publication_id is None):
+        raise ValueError(f"Series {sid} needs exactly one of source_id or publication_id")
+    if source_id is not None and source_id not in source_ids:
+        raise ValueError(f"Series {sid} references unknown source_id {source_id!r}")
+    if publication_id is not None and publication_id not in project_pub_ids:
+        raise ValueError(f"Series {sid} references unknown publication_id {publication_id!r} for project {pid}")
+    evidence_id = raw.get("evidence_id")
+    if evidence_id is not None and evidence_id not in project_ev_ids:
+        raise ValueError(f"Series {sid} references unknown evidence_id {evidence_id!r} for project {pid}")
+
+    systems = []
+    keys = set()
+    for system in raw.get("systems") or []:
+        key = system.get("key")
+        if not isinstance(key, str) or not SYSTEM_KEY_RE.match(key):
+            raise ValueError(f"Invalid system key in series {sid}: {key!r}")
+        if key in keys:
+            raise ValueError(f"Duplicate system key in series {sid}: {key!r}")
+        keys.add(key)
+        if not system.get("label"):
+            raise ValueError(f"Missing label for system {key} in series {sid}")
+        if system.get("tone") not in vocab["tones"]:
+            raise ValueError(f"Unknown tone for system {key} in series {sid}: {system.get('tone')!r}")
+        systems.append({"key": key, "label": system["label"], "tone": system["tone"]})
+    if len(systems) < 2:
+        raise ValueError(f"Series {sid} needs at least two systems to compare")
+    if len(systems) > 4:
+        raise ValueError(f"Series {sid} has more than four systems; split it so the chart stays readable")
+    reference = raw.get("reference")
+    if reference not in keys:
+        raise ValueError(f"Series {sid} reference {reference!r} is not one of its systems")
+
+    points = []
+    seen_points = set()
+    for point in raw.get("points") or []:
+        key = point.get("system")
+        if key not in keys:
+            raise ValueError(f"Series {sid} has a point for unknown system {key!r}")
+        if raw["kind"] == "relative" and key == reference:
+            raise ValueError(f"Series {sid} is relative to {reference}, so {reference} cannot have points")
+        start, end = point.get("year_start"), point.get("year_end")
+        if not (isinstance(start, int) and isinstance(end, int)) or isinstance(start, bool) or isinstance(end, bool):
+            raise ValueError(f"Series {sid} point needs integer year_start and year_end")
+        if not (1850 <= start <= end <= 2100):
+            raise ValueError(f"Out-of-range period for series {sid}: {start!r}-{end!r}")
+        if point.get("time_basis") not in vocab["time_bases"]:
+            raise ValueError(f"Unknown time_basis in series {sid}: {point.get('time_basis')!r}")
+        if not _is_number(point.get("value")):
+            raise ValueError(f"Series {sid} point value must be a number: {point.get('value')!r}")
+        slot = (key, start, end)
+        if slot in seen_points:
+            raise ValueError(f"Series {sid} repeats the point {key} {start}-{end}")
+        seen_points.add(slot)
+        points.append({
+            "system": key, "year_start": start, "year_end": end, "time_basis": point["time_basis"],
+            "period_label": point.get("period_label"), "value": point["value"],
+        })
+    if not points:
+        raise ValueError(f"Series {sid} has no points")
+    with_points = {p["system"] for p in points}
+    expected = keys - {reference} if raw["kind"] == "relative" else keys
+    if with_points != expected:
+        raise ValueError(f"Series {sid} is missing points for: {sorted(expected - with_points)}")
+
+    return {
+        "id": sid,
+        "project_id": pid,
+        "measure": raw["measure"],
+        "unit": raw["unit"],
+        "outcome_domain": raw["outcome_domain"],
+        "kind": raw["kind"],
+        "reference": reference,
+        "depth_cm": raw.get("depth_cm"),
+        "basis": raw["basis"],
+        "source_id": source_id,
+        "publication_id": publication_id,
+        "evidence_id": evidence_id,
+        "note": raw.get("note"),
+        "systems": systems,
+        "points": points,
+    }
+
+
+def series_ref(item, publications, sources, evidence):
+    """The record a series was read from: a short label, its title, URL, DOI and year."""
+    if item.get("publication_id"):
+        pub = next(p for p in publications if p["id"] == item["publication_id"])
+        authors = pub.get("authors") or []
+        surname = lambda name: name.split(",")[0].strip()
+        if not authors:
+            who = pub["title"]
+        elif len(authors) == 1:
+            who = surname(authors[0])
+        elif len(authors) == 2:
+            who = f"{surname(authors[0])} & {surname(authors[1])}"
+        else:
+            who = f"{surname(authors[0])} et al."
+        url = pub.get("url") or (f"https://doi.org/{pub['doi']}" if pub.get("doi") else None)
+        return {"label": f"{who} {pub['year']}" if pub.get("year") else who, "title": pub["title"],
+                "url": url, "doi": pub.get("doi"), "year": pub.get("year")}
+    src = next(s for s in sources if s["id"] == item["source_id"])
+    year = next((e.get("year") for e in evidence if e["id"] == item.get("evidence_id")), None)
+    who = src["title"].split(" · ")[0].strip()
+    return {"label": f"{who} {year}" if year else who, "title": src["title"], "url": src["url"],
+            "doi": src.get("doi"), "year": year}
+
+
 def load_content(content_dir=CONTENT):
     meta = json.loads((content_dir / "metadata.json").read_text(encoding="utf-8"))
     sources = json.loads((content_dir / "sources.json").read_text(encoding="utf-8"))
@@ -87,6 +240,20 @@ def load_content(content_dir=CONTENT):
         datetime.date.fromisoformat(meta["reviewed_on"])
     except (KeyError, ValueError) as exc:
         raise ValueError(f"Invalid reviewed_on date: {meta.get('reviewed_on')!r}") from exc
+
+    version = meta.get("version")
+    if not isinstance(version, str) or not SEMVER_RE.match(version):
+        raise ValueError(f"Invalid dataset version: {version!r}")
+    try:
+        datetime.date.fromisoformat(meta["released_on"])
+    except (KeyError, ValueError) as exc:
+        raise ValueError(f"Invalid released_on date: {meta.get('released_on')!r}") from exc
+    license_info = meta.get("license") or {}
+    for part in ("data", "code"):
+        entry = license_info.get(part) or {}
+        if not entry.get("id") or not entry.get("name"):
+            raise ValueError(f"Missing {part} licence in content/metadata.json")
+        require_https(entry.get("url"), f"{part} licence")
 
     vocab = meta["vocabularies"]
     design_cats = vocab["design_categories"]
@@ -98,6 +265,13 @@ def load_content(content_dir=CONTENT):
     pub_types = set(vocab.get("publication_types", []))
     pub_statuses = set(vocab.get("publication_statuses", []))
     stewardship_statuses = set(vocab.get("stewardship_statuses", []))
+    series_vocab = {
+        "kinds": set(vocab.get("series_kinds", [])),
+        "bases": set(vocab.get("series_bases", [])),
+        "time_bases": set(vocab.get("series_time_bases", [])),
+        "tones": set(vocab.get("system_tones", [])),
+        "outcome_domains": outcome_domains,
+    }
 
     seen_source_ids = set()
     for s in sources:
@@ -140,7 +314,9 @@ def load_content(content_dir=CONTENT):
     contributions = []
     evidence = []
     publications = []
+    series = []
     seen_pub_ids = set()
+    seen_series_ids = set()
     used_sources = set()
 
     for path in project_files:
@@ -308,19 +484,33 @@ def load_content(content_dir=CONTENT):
                 "evidence_id": ev_link,
             })
 
+        project_pub_ids = {pub["id"] for pub in raw.get("publications", [])}
+        for item in raw.get("series", []):
+            entry = validate_series(item, pid, series_vocab, seen_source_ids, project_pub_ids, project_ev_ids, seen_series_ids)
+            if entry["source_id"] is not None:
+                used_sources.add(entry["source_id"])
+            series.append(entry)
+
+    for entry in series:
+        entry["ref"] = series_ref(entry, publications, sources, evidence)
+
     unused = sorted(seen_source_ids - used_sources)
     if unused:
         raise ValueError(f"Unused orphan sources in content/sources.json: {unused}")
 
     return {
         "schema_version": meta["schema_version"],
+        "version": version,
+        "released_on": meta["released_on"],
         "reviewed_on": meta["reviewed_on"],
+        "license": license_info,
         "sources": sources,
         "researchers": researchers,
         "projects": projects,
         "contributions": contributions,
         "evidence": evidence,
         "publications": publications,
+        "series": series,
     }
 
 
@@ -329,6 +519,10 @@ def populate(db, atlas):
     db.executemany("INSERT INTO metadata VALUES (?,?)", [
         ("schema_version", str(atlas["schema_version"])),
         ("reviewed_on", atlas["reviewed_on"]),
+        ("version", atlas["version"]),
+        ("released_on", atlas["released_on"]),
+        ("data_license", atlas["license"]["data"]["id"]),
+        ("code_license", atlas["license"]["code"]["id"]),
     ])
     for table in ("sources", "researchers", "projects", "contributions", "evidence", "publications"):
         columns = [col[1] for col in db.execute(f"PRAGMA table_info({table})")]
@@ -362,6 +556,22 @@ def populate(db, atlas):
         db.executemany(
             "INSERT INTO publication_researchers VALUES (?,?)",
             [(pub_id, rid) for rid in pub.get("researcher_ids", [])],
+        )
+    for item in atlas.get("series", []):
+        db.execute(
+            "INSERT INTO series VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            (item["id"], item["project_id"], item["measure"], item["unit"], item["outcome_domain"], item["kind"],
+             item["reference"], item.get("depth_cm"), item["basis"], item.get("source_id"), item.get("publication_id"),
+             item.get("evidence_id"), item.get("note")),
+        )
+        db.executemany(
+            "INSERT INTO series_systems VALUES (?,?,?,?,?)",
+            [(item["id"], sys_["key"], sys_["label"], sys_["tone"], idx) for idx, sys_ in enumerate(item["systems"])],
+        )
+        db.executemany(
+            "INSERT INTO series_points VALUES (?,?,?,?,?,?,?)",
+            [(item["id"], p["system"], p["year_start"], p["year_end"], p["time_basis"], p.get("period_label"), p["value"])
+             for p in item["points"]],
         )
     for table, key in [("researchers", "researcher_id"), ("projects", "project_id")]:
         orphan = db.execute(f"SELECT id FROM {table} EXCEPT SELECT {key} FROM contributions").fetchone()
@@ -448,6 +658,54 @@ def export_publications_csv(path, atlas):
             })
 
 
+def export_series_csv(path, atlas):
+    """One row per system and period, so the file opens straight into a pivot table."""
+    projects = {p["id"]: p for p in atlas["projects"]}
+    columns = [
+        "series_id", "project_id", "project", "country", "outcome_domain", "measure", "unit", "kind",
+        "system_key", "system", "system_tone", "is_reference", "reference_system", "year_start", "year_end",
+        "time_basis", "period_label", "value", "depth_cm", "basis", "note",
+        "source_title", "source_url", "doi", "publication_id", "evidence_id",
+    ]
+    with path.open("w", newline="", encoding="utf-8") as out:
+        writer = csv.DictWriter(out, fieldnames=columns, lineterminator="\n")
+        writer.writeheader()
+        for item in atlas.get("series", []):
+            project = projects[item["project_id"]]
+            cite = item["ref"]
+            systems = {s["key"]: s for s in item["systems"]}
+            for point in item["points"]:
+                system = systems[point["system"]]
+                writer.writerow({
+                    "series_id": item["id"],
+                    "project_id": item["project_id"],
+                    "project": project["name"],
+                    "country": project["country"],
+                    "outcome_domain": item["outcome_domain"],
+                    "measure": item["measure"],
+                    "unit": item["unit"],
+                    "kind": item["kind"],
+                    "system_key": system["key"],
+                    "system": system["label"],
+                    "system_tone": system["tone"],
+                    "is_reference": "yes" if system["key"] == item["reference"] else "no",
+                    "reference_system": systems[item["reference"]]["label"],
+                    "year_start": point["year_start"],
+                    "year_end": point["year_end"],
+                    "time_basis": point["time_basis"],
+                    "period_label": point.get("period_label") or "",
+                    "value": point["value"],
+                    "depth_cm": item.get("depth_cm") or "",
+                    "basis": item["basis"],
+                    "note": item.get("note") or "",
+                    "source_title": cite["title"],
+                    "source_url": cite["url"] or "",
+                    "doi": cite["doi"] or "",
+                    "publication_id": item.get("publication_id") or "",
+                    "evidence_id": item.get("evidence_id") or "",
+                })
+
+
 def sqlite_snapshot(path):
     con = sqlite3.connect(path)
     try:
@@ -484,10 +742,11 @@ def main():
             db.close()
         export_csv(tmp / "researchers.csv", catalog)
         export_publications_csv(tmp / "publications.csv", catalog)
+        export_series_csv(tmp / "series.csv", catalog)
 
         if args.check:
             mismatches = []
-            for name in ("atlas.json", "researchers.csv", "publications.csv"):
+            for name in ("atlas.json", "researchers.csv", "publications.csv", "series.csv"):
                 current = DATA / name
                 if not current.exists() or current.read_text(encoding="utf-8") != (tmp / name).read_text(encoding="utf-8"):
                     mismatches.append(name)
@@ -507,12 +766,13 @@ def main():
                 sys.exit(1)
             print(
                 f"OK: {len(catalog['projects'])} projects, {len(catalog['researchers'])} researchers, "
-                f"{len(catalog['evidence'])} findings, {len(catalog['publications'])} archived publications, "
+                f"{len(catalog['evidence'])} findings, {len(catalog['series'])} result series, "
+                f"{len(catalog['publications'])} archived publications, "
                 f"{len(catalog['sources'])} sources, {len(trial_pages)} trial page(s)."
             )
             return
 
-        for name in ("atlas.json", "atlas.sqlite", "researchers.csv", "publications.csv"):
+        for name in ("atlas.json", "atlas.sqlite", "researchers.csv", "publications.csv", "series.csv"):
             (tmp / name).replace(DATA / name)
         for rel, html_text in trial_pages.items():
             page_path = ROOT / rel
@@ -520,7 +780,8 @@ def main():
             page_path.write_text(html_text, encoding="utf-8")
         print(
             f"Built data exports: {len(catalog['projects'])} projects, {len(catalog['researchers'])} researchers, "
-            f"{len(catalog['evidence'])} findings, {len(catalog['publications'])} archived publications, "
+            f"{len(catalog['evidence'])} findings, {len(catalog['series'])} result series, "
+                f"{len(catalog['publications'])} archived publications, "
             f"{len(catalog['sources'])} sources, {len(trial_pages)} trial page(s)."
         )
 

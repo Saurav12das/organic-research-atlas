@@ -72,5 +72,50 @@
       "esm_standardized": null,
       "transition_status": "Mature (>=5 yrs)"
     }
+  ],
+  "series": [
+    {
+      "id": "foulum-s1",
+      "measure": "Nitrate leaching, twelve-year mean",
+      "unit": "kg N per hectare per year",
+      "outcome_domain": "Nutrient cycling",
+      "kind": "value",
+      "reference": "BARE",
+      "basis": "text",
+      "source_id": "dk-foulum-leaching-2011",
+      "evidence_id": "foulum-e1",
+      "depth_cm": "0–100 cm (suction cells)",
+      "note": "Both arms are organic rotations; the contrast is autumn soil cover. Means across three Danish sites. The atlas record does not carry the exact years, so the value sits at its publication year.",
+      "systems": [
+        {
+          "key": "CATCH",
+          "label": "Autumn catch crops",
+          "tone": "organic"
+        },
+        {
+          "key": "BARE",
+          "label": "Autumn stubble cultivation",
+          "tone": "other"
+        }
+      ],
+      "points": [
+        {
+          "system": "CATCH",
+          "year_start": 2011,
+          "year_end": 2011,
+          "time_basis": "reported",
+          "value": 20,
+          "period_label": "Twelve-year mean"
+        },
+        {
+          "system": "BARE",
+          "year_start": 2011,
+          "year_end": 2011,
+          "time_basis": "reported",
+          "value": 55,
+          "period_label": "Twelve-year mean"
+        }
+      ]
+    }
   ]
 }

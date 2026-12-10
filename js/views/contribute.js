@@ -1,5 +1,6 @@
 // Add a study: look a paper up by DOI, describe the study and one finding, then send it for review.
 import { $, $$, html, setHTML, slugify, uniq, copyText, toast, fold } from "../lib/util.js";
+import { hero, siteFoot } from "../lib/present.js";
 
 const SAMPLE_DOI = "10.1126/science.1071148";
 // Used only when Crossref and OpenAlex cannot be reached, so the example still works offline.
@@ -94,12 +95,19 @@ export function mount({ atlas, root }) {
   const set = (id, value) => { $("#" + id, el).value = value ?? ""; };
 
   setHTML(el, html`
-    <header class="page-head">
-      <h1>Add a study</h1>
-      <p class="page-sub">Start from a paper's DOI. The form fills in the citation; you describe the study and what the paper found.
-        Nothing is published until a maintainer has reviewed it on GitHub.</p>
-    </header>
-
+    ${hero({
+      kind: "add",
+      kicker: "Contribute",
+      title: "Add a study",
+      lead: "Start from a paper's DOI. The form fills in the citation; you describe the study and what the paper found. Nothing is published until a maintainer has reviewed it on GitHub.",
+    })}
+    <div class="page">
+    <ol class="steps-strip" aria-label="How it works">
+      <li><b>1</b><span><strong>Paste a DOI</strong>The citation is filled in for you.</span></li>
+      <li><b>2</b><span><strong>Describe the study</strong>Where it runs and what it compares.</span></li>
+      <li><b>3</b><span><strong>Record one finding</strong>On the scale the authors reported, with its caveat.</span></li>
+      <li><b>4</b><span><strong>Send for review</strong>A maintainer checks it against the paper.</span></li>
+    </ol>
     <div class="contribute">
       <form class="form" id="c-form" novalidate>
         <fieldset class="step">
@@ -201,7 +209,9 @@ export function mount({ atlas, root }) {
           <p><a class="ext" href="https://github.com/${repo}/issues/new?template=trial-stewardship.yml" target="_blank" rel="noopener">Claim stewardship of a study you run</a></p>
         </div>
       </aside>
-    </div>`);
+    </div>
+    </div>
+    ${siteFoot(atlas)}`);
 
   function record() {
     const doi = normalizeDoi(val("c-doi"));

@@ -2,7 +2,10 @@
 import { $, $$, html, setHTML, copyText, toast, debounce, plural } from "./lib/util.js";
 import { loadAtlas, CATEGORIES } from "./lib/store.js";
 import { parseQuery, matches, mark } from "./lib/search.js";
-import { citeFinding, bibtexFinding, citePublication, bibtexPublication, estimateParts } from "./lib/present.js";
+import { citeFinding, bibtexFinding, citePublication, bibtexPublication, estimateParts, findingBlock } from "./lib/present.js";
+import { openDialog, closeDialog, dialogOpen, bindTerms } from "./lib/popup.js";
+import { seriesFigure, bindSeries } from "./lib/series.js";
+import { startAnalytics, trackView } from "./lib/analytics.js";
 
 const VIEWS = {
   atlas: { title: "", load: () => import("./views/map.js") },
@@ -45,7 +48,7 @@ export const route = {
   go(view, params = {}, { replace = false } = {}) {
     const url = buildURL(view, params);
     if (replace) history.replaceState(null, "", url); else history.pushState(null, "", url);
-    apply();
+    return apply();
   },
   /** Mirror the current view's state in the URL without re-rendering. */
   sync(params) {
@@ -71,7 +74,7 @@ async function apply() {
     }
   }
   document.title = VIEWS[view].title ? `${VIEWS[view].title} · ${SITE}` : SITE;
-  if (changed) window.scrollTo(0, 0);
+  if (changed) { window.scrollTo(0, 0); trackView(view); }
 
   if (!mounted.has(view)) {
     const module = await VIEWS[view].load();
@@ -80,10 +83,54 @@ async function apply() {
   if (current === view) mounted.get(view).show(params);
 }
 
+// ---------- A finding opened in place ----------
+function openFinding(id) {
+  const e = atlas.evidence.find((item) => item.id === id);
+  if (!e) return;
+  const linked = atlas.series.filter((s) => s.evidence_id === e.id);
+  openDialog(html`
+    <div class="pop-trial"><b>${e.project.name}</b><span>${e.project.place} · ${e.project.span.long}</span></div>
+    ${findingBlock(e, { showTrial: false, idPrefix: "pop-" })}
+    ${linked.length ? html`<h3 class="pop-sub">The numbers behind it</h3><div class="series-grid">${linked.map((s) => seriesFigure(s))}</div>` : ""}
+    <div class="pop-actions">
+      <a class="btn btn-primary" href="?view=evidence&finding=${e.id}" data-nav="evidence">Show in the evidence list</a>
+      <a class="btn" href="?trial=${e.project.id}" data-trial="${e.project.id}">Open the study</a>
+      ${e.project.page_url ? html`<a class="btn" href="${e.project.page_url}">Full trial page</a>` : ""}
+    </div>`, { label: e.outcome, kicker: `Finding · ${e.outcome_domain}` });
+}
+
+function openSeries(id) {
+  const s = atlas.series.find((item) => item.id === id);
+  if (!s) return;
+  openDialog(html`
+    <div class="pop-trial"><b>${s.project.name}</b><span>${s.project.place} · ${s.project.span.long}</span></div>
+    <div class="series-grid series-grid--one">${seriesFigure(s)}</div>
+    <div class="pop-actions">
+      <a class="btn btn-primary" href="?view=evidence#ev-series" data-nav="evidence">All results by system</a>
+      <a class="btn" href="?trial=${s.project.id}" data-trial="${s.project.id}">Open the study</a>
+      ${s.project.page_url ? html`<a class="btn" href="${s.project.page_url}#results">Full trial page</a>` : ""}
+    </div>`, { label: s.measure, kicker: `Results by system · ${s.outcome_domain}` });
+}
+
 // ---------- Global delegated actions ----------
 function onDocumentClick(event) {
   if (event.defaultPrevented) return;
   const plain = event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
+
+  const finding = event.target.closest("[data-open-finding]");
+  if (finding && plain) {
+    event.preventDefault();
+    openFinding(finding.dataset.openFinding);
+    return;
+  }
+  const seriesButton = event.target.closest("[data-open-series]");
+  if (seriesButton && plain) {
+    event.preventDefault();
+    openSeries(seriesButton.dataset.openSeries);
+    return;
+  }
+  // A link inside the dialog leaves it.
+  if (plain && dialogOpen() && event.target.closest("#pop a[data-nav], #pop [data-trial]")) closeDialog();
 
   const cite = event.target.closest("[data-cite], [data-cite-bib], [data-cite-pub], [data-cite-pub-bib]");
   if (cite) {
@@ -116,9 +163,12 @@ function onDocumentClick(event) {
   const nav = event.target.closest("a[data-nav]");
   if (nav && VIEWS[nav.dataset.nav]) {
     event.preventDefault();
-    const params = Object.fromEntries(new URLSearchParams(nav.getAttribute("href").split("?")[1] || ""));
+    const [target, anchor] = nav.getAttribute("href").split("#");
+    const params = Object.fromEntries(new URLSearchParams(target.split("?")[1] || ""));
     delete params.view;
-    route.go(nav.dataset.nav, params);
+    const done = route.go(nav.dataset.nav, params);
+    // A link may point at one section of a view.
+    if (anchor) Promise.resolve(done).then(() => requestAnimationFrame(() => document.getElementById(anchor)?.scrollIntoView({ block: "start" })));
   }
 }
 
@@ -245,7 +295,10 @@ async function boot() {
     return;
   }
   document.addEventListener("click", onDocumentClick);
+  bindTerms();
+  bindSeries(document.body, (id) => atlas.series.find((s) => s.id === id));
   bindSearch();
+  startAnalytics();
   addEventListener("popstate", apply);
   await apply();
 }

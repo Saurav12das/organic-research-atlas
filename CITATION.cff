@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use the Organic Research Atlas, please cite it as below. For a single result, cite the original paper."
+title: "Organic Research Atlas"
+type: dataset
+abstract: >-
+  An open index of long-term organic farming trials and organic diet and health
+  studies: where each study is, how it is designed, who works on it, and what it
+  has published, with each finding kept on the scale its authors reported.
+authors:
+  - name: "Organic Research Atlas contributors"
+version: "1.0.0"
+date-released: "2026-12-10"
+license:
+  - CC-BY-4.0
+  - MIT
+repository-code: "https://github.com/Saurav12das/organic-research-atlas"
+url: "https://saurav12das.github.io/organic-research-atlas/"
+keywords:
+  - organic agriculture
+  - long-term field experiments
+  - soil carbon
+  - crop yield
+  - evidence synthesis
+  - open data
