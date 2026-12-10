@@ -59,5 +59,90 @@
     }
   ],
   "nutrient_source": "Commercial organic strawberry fertility programs",
-  "control_arm": "Adjacent paired conventional strawberry fields (same soil & cultivar)"
+  "control_arm": "Adjacent paired conventional strawberry fields (same soil & cultivar)",
+  "series": [
+    {
+      "id": "watsonville-s1",
+      "measure": "Ascorbic acid in fruit",
+      "unit": "mg per g fresh weight",
+      "outcome_domain": "Food composition",
+      "kind": "value",
+      "reference": "CON",
+      "basis": "table",
+      "source_id": "ca-berries",
+      "evidence_id": "watsonville-e1",
+      "note": "Means across 13 pairs of farm fields and three cultivars, sampled five times in 2004 and 2005, read from the paper's Table 2. The paper gives each sampling time only in its supplementary tables.",
+      "systems": [
+        {
+          "key": "ORG",
+          "label": "Organic farms",
+          "tone": "organic"
+        },
+        {
+          "key": "CON",
+          "label": "Conventional farms",
+          "tone": "conventional"
+        }
+      ],
+      "points": [
+        {
+          "system": "ORG",
+          "year_start": 2004,
+          "year_end": 2005,
+          "time_basis": "measured",
+          "value": 0.621,
+          "period_label": "2004 and 2005 samplings"
+        },
+        {
+          "system": "CON",
+          "year_start": 2004,
+          "year_end": 2005,
+          "time_basis": "measured",
+          "value": 0.566,
+          "period_label": "2004 and 2005 samplings"
+        }
+      ]
+    },
+    {
+      "id": "watsonville-s2",
+      "measure": "Fruit fresh weight",
+      "unit": "g per fruit",
+      "outcome_domain": "Food composition",
+      "kind": "value",
+      "reference": "CON",
+      "basis": "table",
+      "source_id": "ca-berries",
+      "note": "Means across 13 pairs of farm fields and three cultivars, sampled five times in 2004 and 2005, read from the paper's Table 2. Organic berries were smaller and had more dry matter.",
+      "systems": [
+        {
+          "key": "ORG",
+          "label": "Organic farms",
+          "tone": "organic"
+        },
+        {
+          "key": "CON",
+          "label": "Conventional farms",
+          "tone": "conventional"
+        }
+      ],
+      "points": [
+        {
+          "system": "ORG",
+          "year_start": 2004,
+          "year_end": 2005,
+          "time_basis": "measured",
+          "value": 24.07,
+          "period_label": "2004 and 2005 samplings"
+        },
+        {
+          "system": "CON",
+          "year_start": 2004,
+          "year_end": 2005,
+          "time_basis": "measured",
+          "value": 27.78,
+          "period_label": "2004 and 2005 samplings"
+        }
+      ]
+    }
+  ]
 }

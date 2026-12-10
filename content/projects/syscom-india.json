@@ -67,5 +67,404 @@
     }
   ],
   "nutrient_source": "Compost, farmyard manure & biodynamic preparations",
-  "control_arm": "Conventional synthetic inputs (with/without Bt cotton)"
+  "control_arm": "Conventional synthetic inputs (with/without Bt cotton)",
+  "series": [
+    {
+      "id": "syscom-india-s1",
+      "measure": "Seed cotton yield",
+      "unit": "kg per hectare",
+      "outcome_domain": "Crop yield",
+      "kind": "value",
+      "reference": "CON",
+      "basis": "table",
+      "source_id": "in-yields",
+      "evidence_id": "syscom-india-e1",
+      "note": "Means of two harvest years per crop cycle, read from the paper's Table 3. All four years fall in the trial's conversion period. In 2009 and 2010 the Bt cotton was uprooted two months early to fit in a second wheat crop, so its cycle 2 yield is not a like-for-like season. The paper's 29% gap in cycle 1 sets both organic systems against both conventional ones; against the reference system alone it is 23 to 24%.",
+      "systems": [
+        {
+          "key": "BIODYN",
+          "label": "Biodynamic",
+          "tone": "organic"
+        },
+        {
+          "key": "BIOORG",
+          "label": "Organic",
+          "tone": "organic"
+        },
+        {
+          "key": "CON",
+          "label": "Conventional",
+          "tone": "conventional"
+        },
+        {
+          "key": "CONBTC",
+          "label": "Conventional with Bt cotton",
+          "tone": "other"
+        }
+      ],
+      "points": [
+        {
+          "system": "BIODYN",
+          "year_start": 2007,
+          "year_end": 2008,
+          "time_basis": "measured",
+          "value": 2047,
+          "period_label": "Crop cycle 1"
+        },
+        {
+          "system": "BIOORG",
+          "year_start": 2007,
+          "year_end": 2008,
+          "time_basis": "measured",
+          "value": 2072,
+          "period_label": "Crop cycle 1"
+        },
+        {
+          "system": "CON",
+          "year_start": 2007,
+          "year_end": 2008,
+          "time_basis": "measured",
+          "value": 2700,
+          "period_label": "Crop cycle 1"
+        },
+        {
+          "system": "CONBTC",
+          "year_start": 2007,
+          "year_end": 2008,
+          "time_basis": "measured",
+          "value": 3133,
+          "period_label": "Crop cycle 1"
+        },
+        {
+          "system": "BIODYN",
+          "year_start": 2009,
+          "year_end": 2010,
+          "time_basis": "measured",
+          "value": 1894,
+          "period_label": "Crop cycle 2"
+        },
+        {
+          "system": "BIOORG",
+          "year_start": 2009,
+          "year_end": 2010,
+          "time_basis": "measured",
+          "value": 1942,
+          "period_label": "Crop cycle 2"
+        },
+        {
+          "system": "CON",
+          "year_start": 2009,
+          "year_end": 2010,
+          "time_basis": "measured",
+          "value": 1614,
+          "period_label": "Crop cycle 2"
+        },
+        {
+          "system": "CONBTC",
+          "year_start": 2009,
+          "year_end": 2010,
+          "time_basis": "measured",
+          "value": 1834,
+          "period_label": "Crop cycle 2"
+        }
+      ]
+    },
+    {
+      "id": "syscom-india-s2",
+      "measure": "Soybean grain yield",
+      "unit": "kg per hectare",
+      "outcome_domain": "Crop yield",
+      "kind": "value",
+      "reference": "CON",
+      "basis": "table",
+      "source_id": "in-yields",
+      "note": "Means of two harvest years per crop cycle, read from the paper's Table 3. All four years fall in the trial's conversion period. In 2007 the whole trial was re-sown after severe waterlogging, and soybean yields that year were 45% below the other three years.",
+      "systems": [
+        {
+          "key": "BIODYN",
+          "label": "Biodynamic",
+          "tone": "organic"
+        },
+        {
+          "key": "BIOORG",
+          "label": "Organic",
+          "tone": "organic"
+        },
+        {
+          "key": "CON",
+          "label": "Conventional",
+          "tone": "conventional"
+        },
+        {
+          "key": "CONBTC",
+          "label": "Conventional with Bt cotton",
+          "tone": "other"
+        }
+      ],
+      "points": [
+        {
+          "system": "BIODYN",
+          "year_start": 2007,
+          "year_end": 2008,
+          "time_basis": "measured",
+          "value": 1399,
+          "period_label": "Crop cycle 1"
+        },
+        {
+          "system": "BIOORG",
+          "year_start": 2007,
+          "year_end": 2008,
+          "time_basis": "measured",
+          "value": 1536,
+          "period_label": "Crop cycle 1"
+        },
+        {
+          "system": "CON",
+          "year_start": 2007,
+          "year_end": 2008,
+          "time_basis": "measured",
+          "value": 1483,
+          "period_label": "Crop cycle 1"
+        },
+        {
+          "system": "CONBTC",
+          "year_start": 2007,
+          "year_end": 2008,
+          "time_basis": "measured",
+          "value": 1473,
+          "period_label": "Crop cycle 1"
+        },
+        {
+          "system": "BIODYN",
+          "year_start": 2009,
+          "year_end": 2010,
+          "time_basis": "measured",
+          "value": 1807,
+          "period_label": "Crop cycle 2"
+        },
+        {
+          "system": "BIOORG",
+          "year_start": 2009,
+          "year_end": 2010,
+          "time_basis": "measured",
+          "value": 1739,
+          "period_label": "Crop cycle 2"
+        },
+        {
+          "system": "CON",
+          "year_start": 2009,
+          "year_end": 2010,
+          "time_basis": "measured",
+          "value": 1993,
+          "period_label": "Crop cycle 2"
+        },
+        {
+          "system": "CONBTC",
+          "year_start": 2009,
+          "year_end": 2010,
+          "time_basis": "measured",
+          "value": 1997,
+          "period_label": "Crop cycle 2"
+        }
+      ]
+    },
+    {
+      "id": "syscom-india-s3",
+      "measure": "Wheat grain yield",
+      "unit": "kg per hectare",
+      "outcome_domain": "Crop yield",
+      "kind": "value",
+      "reference": "CON",
+      "basis": "table",
+      "source_id": "in-yields",
+      "note": "Means of two harvest years per crop cycle, read from the paper's Table 3. All four years fall in the trial's conversion period. The second wheat crop grown after Bt cotton in cycle 2 is not included here.",
+      "systems": [
+        {
+          "key": "BIODYN",
+          "label": "Biodynamic",
+          "tone": "organic"
+        },
+        {
+          "key": "BIOORG",
+          "label": "Organic",
+          "tone": "organic"
+        },
+        {
+          "key": "CON",
+          "label": "Conventional",
+          "tone": "conventional"
+        },
+        {
+          "key": "CONBTC",
+          "label": "Conventional with Bt cotton",
+          "tone": "other"
+        }
+      ],
+      "points": [
+        {
+          "system": "BIODYN",
+          "year_start": 2007,
+          "year_end": 2008,
+          "time_basis": "measured",
+          "value": 2997,
+          "period_label": "Crop cycle 1"
+        },
+        {
+          "system": "BIOORG",
+          "year_start": 2007,
+          "year_end": 2008,
+          "time_basis": "measured",
+          "value": 2831,
+          "period_label": "Crop cycle 1"
+        },
+        {
+          "system": "CON",
+          "year_start": 2007,
+          "year_end": 2008,
+          "time_basis": "measured",
+          "value": 4262,
+          "period_label": "Crop cycle 1"
+        },
+        {
+          "system": "CONBTC",
+          "year_start": 2007,
+          "year_end": 2008,
+          "time_basis": "measured",
+          "value": 3730,
+          "period_label": "Crop cycle 1"
+        },
+        {
+          "system": "BIODYN",
+          "year_start": 2009,
+          "year_end": 2010,
+          "time_basis": "measured",
+          "value": 3338,
+          "period_label": "Crop cycle 2"
+        },
+        {
+          "system": "BIOORG",
+          "year_start": 2009,
+          "year_end": 2010,
+          "time_basis": "measured",
+          "value": 3303,
+          "period_label": "Crop cycle 2"
+        },
+        {
+          "system": "CON",
+          "year_start": 2009,
+          "year_end": 2010,
+          "time_basis": "measured",
+          "value": 3273,
+          "period_label": "Crop cycle 2"
+        },
+        {
+          "system": "CONBTC",
+          "year_start": 2009,
+          "year_end": 2010,
+          "time_basis": "measured",
+          "value": 3481,
+          "period_label": "Crop cycle 2"
+        }
+      ]
+    },
+    {
+      "id": "syscom-india-s4",
+      "measure": "Gross margin of the whole rotation",
+      "unit": "INR per hectare",
+      "outcome_domain": "Farm economics",
+      "kind": "value",
+      "reference": "CON",
+      "basis": "table",
+      "source_id": "in-yields",
+      "note": "Total gross margin of the crop rotation per cycle, read from the paper's Table 4, at local market prices for each year. An organic premium for cotton is counted in 2010 only. In cycle 2 the Bt cotton system includes a second wheat crop.",
+      "systems": [
+        {
+          "key": "BIODYN",
+          "label": "Biodynamic",
+          "tone": "organic"
+        },
+        {
+          "key": "BIOORG",
+          "label": "Organic",
+          "tone": "organic"
+        },
+        {
+          "key": "CON",
+          "label": "Conventional",
+          "tone": "conventional"
+        },
+        {
+          "key": "CONBTC",
+          "label": "Conventional with Bt cotton",
+          "tone": "other"
+        }
+      ],
+      "points": [
+        {
+          "system": "BIODYN",
+          "year_start": 2007,
+          "year_end": 2008,
+          "time_basis": "measured",
+          "value": 83498,
+          "period_label": "Crop cycle 1"
+        },
+        {
+          "system": "BIOORG",
+          "year_start": 2007,
+          "year_end": 2008,
+          "time_basis": "measured",
+          "value": 84926,
+          "period_label": "Crop cycle 1"
+        },
+        {
+          "system": "CON",
+          "year_start": 2007,
+          "year_end": 2008,
+          "time_basis": "measured",
+          "value": 107292,
+          "period_label": "Crop cycle 1"
+        },
+        {
+          "system": "CONBTC",
+          "year_start": 2007,
+          "year_end": 2008,
+          "time_basis": "measured",
+          "value": 110319,
+          "period_label": "Crop cycle 1"
+        },
+        {
+          "system": "BIODYN",
+          "year_start": 2009,
+          "year_end": 2010,
+          "time_basis": "measured",
+          "value": 125726,
+          "period_label": "Crop cycle 2"
+        },
+        {
+          "system": "BIOORG",
+          "year_start": 2009,
+          "year_end": 2010,
+          "time_basis": "measured",
+          "value": 125745,
+          "period_label": "Crop cycle 2"
+        },
+        {
+          "system": "CON",
+          "year_start": 2009,
+          "year_end": 2010,
+          "time_basis": "measured",
+          "value": 96683,
+          "period_label": "Crop cycle 2"
+        },
+        {
+          "system": "CONBTC",
+          "year_start": 2009,
+          "year_end": 2010,
+          "time_basis": "measured",
+          "value": 105082,
+          "period_label": "Crop cycle 2"
+        }
+      ]
+    }
+  ]
 }

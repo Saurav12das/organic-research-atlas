@@ -133,6 +133,12 @@ function bars(s, asDiff) {
   </div>`;
 }
 
+// The line plot is 190px tall (see .sr-lines). Dots are 10px wide with a 2px ring, so two
+// dots closer than DOT_CLEAR vertically are set DOT_STEP apart horizontally.
+const PLOT_HEIGHT = 190;
+const DOT_CLEAR = 9;
+const DOT_STEP = 9;
+
 // Several periods: a line per system through the middle of each period.
 function lines(s, asDiff) {
   const get = (sys, period) => (asDiff ? s.diff(sys.key, period.key) : s.value(sys.key, period.key));
@@ -149,6 +155,26 @@ function lines(s, asDiff) {
     right: i === s.periods.length - 1 ? 100 : x((mid(p) + mid(s.periods[i + 1])) / 2),
   }));
   const yearTicks = niceTicks(first, last, 5).ticks.filter((t) => t >= first - pad && t <= last + pad && Number.isInteger(t));
+  // Systems whose values nearly coincide in a period would hide one another's dot, so those
+  // dots sit side by side. The line still runs through the true position.
+  const nudge = new Map();
+  for (const p of s.periods) {
+    const here = s.systems.map((sys) => ({ sys, v: get(sys, p) })).filter((d) => d.v != null)
+      .sort((m, n) => y(m.v) - y(n.v));
+    let group = [];
+    const flush = () => {
+      if (group.length > 1) {
+        group.sort((m, n) => s.systems.indexOf(m.sys) - s.systems.indexOf(n.sys))
+          .forEach((d, i) => nudge.set(`${d.sys.key}|${p.key}`, (i - (group.length - 1) / 2) * DOT_STEP));
+      }
+      group = [];
+    };
+    for (const d of here) {
+      if (group.length && (y(d.v) - y(group[group.length - 1].v)) * (PLOT_HEIGHT / 100) >= DOT_CLEAR) flush();
+      group.push(d);
+    }
+    flush();
+  }
   return html`<div class="sr-lines">
     <div class="sr-yaxis" aria-hidden="true">${ticks.map((t) => html`<em style="top:${y(t).toFixed(2)}%">${asDiff ? signed(t) + "%" : axisValue(t, s.unit)}</em>`)}</div>
     <div class="sr-plot">
@@ -162,7 +188,7 @@ function lines(s, asDiff) {
       </svg>
       ${s.systems.map((sys) => s.periods.map((p) => {
         const v = get(sys, p);
-        return v == null ? "" : html`<i class="sr-dot ${sys.slot} ${p.basis === "reported" ? "is-reported" : ""}" style="left:${x(mid(p)).toFixed(2)}%;top:${y(v).toFixed(2)}%"></i>`;
+        return v == null ? "" : html`<i class="sr-dot ${sys.slot} ${p.basis === "reported" ? "is-reported" : ""}" style="left:${x(mid(p)).toFixed(2)}%;top:${y(v).toFixed(2)}%;--dx:${nudge.get(`${sys.key}|${p.key}`) || 0}px"></i>`;
       }))}
       ${s.periods.map((p, i) => html`<button type="button" class="sr-hit" data-period="${p.key}" aria-label="${p.text}"
         style="left:${edges[i].left.toFixed(2)}%;width:${(edges[i].right - edges[i].left).toFixed(2)}%"><i style="left:${(((x(mid(p)) - edges[i].left) / (edges[i].right - edges[i].left || 1)) * 100).toFixed(2)}%"></i></button>`)}

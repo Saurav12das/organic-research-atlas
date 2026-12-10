@@ -255,7 +255,9 @@ export function mount({ atlas, route, root }) {
   }
 
   function renderSeries(query) {
-    const list = atlas.series.filter((s) =>
+    // Results followed over several periods come first: they show a trajectory, not one comparison.
+    const periods = (s) => new Set(s.points.map((p) => `${p.year_start}-${p.year_end}`)).size;
+    const list = [...atlas.series].sort((m, n) => (periods(n) > 1) - (periods(m) > 1)).filter((s) =>
       (!state.domain || s.outcome_domain === state.domain) &&
       (!state.attr || attrValuesOf(s.project, state.attr.axis).includes(state.attr.value)) &&
       (!query || matches(fold([s.measure, s.unit, s.outcome_domain, s.note, s.project.name, s.project.country, ...s.systems.map((x) => x.label)].join(" ")), query)));
@@ -267,8 +269,12 @@ export function mount({ atlas, route, root }) {
       setHTML(box, list.map((s) => seriesFigure(s, { mode: state.mode, showTrial: true })));
     }
     const trials = new Set(atlas.series.map((s) => s.project.id)).size;
+    const basis = (name) => atlas.series.filter((s) => s.basis === name).length;
+    const read = [[basis("table"), "from a table"], [basis("text"), "from the text"], [basis("figure"), "off a chart"]]
+      .filter(([n]) => n).map(([n, where]) => `${n} ${where}`).join(", ");
     $("#ev-series-note").textContent = `${list.length} of ${atlas.series.length} series shown, from ${plural(trials, "trial")}. `
-      + "Each value is copied from a record already checked in this atlas; none is estimated from a chart.";
+      + `Each value is copied from the source named under its chart: ${read}.`
+      + (basis("figure") ? "" : " None is estimated from a chart.");
   }
 
   function renderFindings(items, query) {

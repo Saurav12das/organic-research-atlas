@@ -225,7 +225,11 @@ def series_ref(item, publications, sources, evidence):
         return {"label": f"{who} {pub['year']}" if pub.get("year") else who, "title": pub["title"],
                 "url": url, "doi": pub.get("doi"), "year": pub.get("year")}
     src = next(s for s in sources if s["id"] == item["source_id"])
+    # A source carries no year of its own; a finding read from the same source does.
     year = next((e.get("year") for e in evidence if e["id"] == item.get("evidence_id")), None)
+    if year is None:
+        years = {e.get("year") for e in evidence if e.get("source_id") == item["source_id"] and e.get("year")}
+        year = years.pop() if len(years) == 1 else None
     who = src["title"].split(" · ")[0].strip()
     return {"label": f"{who} {year}" if year else who, "title": src["title"], "url": src["url"],
             "doi": src.get("doi"), "year": year}

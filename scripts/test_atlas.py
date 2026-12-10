@@ -223,6 +223,36 @@ class AtlasBuildTests(unittest.TestCase):
             lines = (Path(tmp) / "series.csv").read_text(encoding="utf-8").splitlines()
             self.assertEqual(len(lines) - 1, sum(len(item["points"]) for item in series))
 
+    def test_series_agree_with_the_findings_they_back(self):
+        """Values copied from a paper's tables must reproduce the gap its finding states."""
+        series = {item["id"]: item for item in self.catalog["series"]}
+        findings = {item["id"]: item for item in self.catalog["evidence"]}
+
+        def mean(item, systems, start):
+            values = [p["value"] for p in item["points"] if p["system"] in systems and p["year_start"] == start]
+            self.assertEqual(len(values), len(systems))
+            return sum(values) / len(values)
+
+        # SysCom India: four systems over two measured crop cycles, so the series draws as lines.
+        cotton = series["syscom-india-s1"]
+        periods = sorted({(p["year_start"], p["year_end"]) for p in cotton["points"]})
+        self.assertEqual(periods, [(2007, 2008), (2009, 2010)])
+        self.assertEqual(len(cotton["points"]), 8)
+        self.assertTrue(all(p["time_basis"] == "measured" for p in cotton["points"]))
+        organic, conventional = ("BIODYN", "BIOORG"), ("CON", "CONBTC")
+        gap = 100 * (mean(cotton, organic, 2007) / mean(cotton, conventional, 2007) - 1)
+        self.assertEqual(round(gap), findings[cotton["evidence_id"]]["estimate"])
+        # The paper's abstract also states the wheat gap (-27%) and both gross margin swings (+29%, +25%).
+        wheat = series["syscom-india-s3"]
+        self.assertEqual(round(100 * (mean(wheat, organic, 2007) / mean(wheat, conventional, 2007) - 1)), -27)
+        margin = series["syscom-india-s4"]
+        self.assertEqual(round(100 * (mean(margin, conventional, 2007) / mean(margin, organic, 2007) - 1)), 29)
+        self.assertEqual(round(100 * (mean(margin, organic, 2009) / mean(margin, conventional, 2009) - 1)), 25)
+
+        berries = series["watsonville-s1"]
+        gap = 100 * (mean(berries, ("ORG",), 2004) / mean(berries, ("CON",), 2004) - 1)
+        self.assertEqual(round(gap, 1), findings[berries["evidence_id"]]["estimate"])
+
     def test_rejects_malformed_series(self):
         def broken(change, message):
             with TemporaryDirectory() as tmp:

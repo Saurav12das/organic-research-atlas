@@ -222,7 +222,7 @@ export function mount({ atlas, route, root }) {
         ${picked.some((p) => p.series.length) ? row("Results by system", picked.map((p) => html`<td>${p.series.length ? html`<ul class="compare-series">${p.series.map((sr) => {
           const period = sr.periods.at(-1);
           return html`<li><button type="button" class="link-btn" data-open-series="${sr.id}">${sr.measure}</button>
-            <span class="cs-meta">${sr.kind === "relative" ? `% vs ${sr.referenceLabel.toLowerCase()}` : sr.unit} · ${period.text}</span>
+            <span class="cs-meta">${sr.kind === "relative" ? `% vs ${sr.referenceLabel.toLowerCase()}` : sr.unit} · ${period.text}${sr.periods.length > 1 ? ` · latest of ${sr.periods.length} periods` : ""}</span>
             ${sr.systems.filter((sys) => sr.value(sys.key, period.key) != null).map((sys) => html`<span class="cs-val"><i class="sr-key ${sys.slot}"></i><b class="num">${
               sr.kind === "relative" ? (sr.value(sys.key, period.key) > 0 ? "+" : "") + formatValue(sr.value(sys.key, period.key), "%") : formatValue(sr.value(sys.key, period.key), sr.unit)}</b>${sys.label}</span>`)}</li>`;
         })}</ul>` : html`<span class="none">None indexed</span>`}</td>`)) : ""}

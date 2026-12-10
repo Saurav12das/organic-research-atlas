@@ -18,8 +18,12 @@ The first versioned release. Schema version 4.
   with sources last reviewed on 2026-12-07.
 - **New: results by system.** A `series` block on a study records one measure
   for each management system over one or more periods, with the paper it was
-  read from. Eight series (18 values) across three trials are included, all
-  taken from records already checked in this atlas. They are exported to
+  read from. Fourteen series (54 values) across five trials are included.
+  Eight come from records already checked in this atlas; six were read from
+  the tables of two open-access papers (Forster et al. 2013 for SysCom India,
+  Reganold et al. 2010 for the Watsonville strawberry farms). The four SysCom
+  India series each cover two crop cycles, so they draw as lines over time.
+  They are exported to
   `data/series.csv` and to three new SQLite tables: `series`, `series_systems`
   and `series_points`.
 - The dataset now states its licence: CC BY 4.0 for the data, MIT for the code

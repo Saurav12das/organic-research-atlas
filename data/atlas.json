@@ -4814,6 +4814,550 @@
         "doi": null,
         "year": 2026
       }
+    },
+    {
+      "id": "syscom-india-s1",
+      "project_id": "syscom-india",
+      "measure": "Seed cotton yield",
+      "unit": "kg per hectare",
+      "outcome_domain": "Crop yield",
+      "kind": "value",
+      "reference": "CON",
+      "depth_cm": null,
+      "basis": "table",
+      "source_id": "in-yields",
+      "publication_id": null,
+      "evidence_id": "syscom-india-e1",
+      "note": "Means of two harvest years per crop cycle, read from the paper's Table 3. All four years fall in the trial's conversion period. In 2009 and 2010 the Bt cotton was uprooted two months early to fit in a second wheat crop, so its cycle 2 yield is not a like-for-like season. The paper's 29% gap in cycle 1 sets both organic systems against both conventional ones; against the reference system alone it is 23 to 24%.",
+      "systems": [
+        {
+          "key": "BIODYN",
+          "label": "Biodynamic",
+          "tone": "organic"
+        },
+        {
+          "key": "BIOORG",
+          "label": "Organic",
+          "tone": "organic"
+        },
+        {
+          "key": "CON",
+          "label": "Conventional",
+          "tone": "conventional"
+        },
+        {
+          "key": "CONBTC",
+          "label": "Conventional with Bt cotton",
+          "tone": "other"
+        }
+      ],
+      "points": [
+        {
+          "system": "BIODYN",
+          "year_start": 2007,
+          "year_end": 2008,
+          "time_basis": "measured",
+          "period_label": "Crop cycle 1",
+          "value": 2047
+        },
+        {
+          "system": "BIOORG",
+          "year_start": 2007,
+          "year_end": 2008,
+          "time_basis": "measured",
+          "period_label": "Crop cycle 1",
+          "value": 2072
+        },
+        {
+          "system": "CON",
+          "year_start": 2007,
+          "year_end": 2008,
+          "time_basis": "measured",
+          "period_label": "Crop cycle 1",
+          "value": 2700
+        },
+        {
+          "system": "CONBTC",
+          "year_start": 2007,
+          "year_end": 2008,
+          "time_basis": "measured",
+          "period_label": "Crop cycle 1",
+          "value": 3133
+        },
+        {
+          "system": "BIODYN",
+          "year_start": 2009,
+          "year_end": 2010,
+          "time_basis": "measured",
+          "period_label": "Crop cycle 2",
+          "value": 1894
+        },
+        {
+          "system": "BIOORG",
+          "year_start": 2009,
+          "year_end": 2010,
+          "time_basis": "measured",
+          "period_label": "Crop cycle 2",
+          "value": 1942
+        },
+        {
+          "system": "CON",
+          "year_start": 2009,
+          "year_end": 2010,
+          "time_basis": "measured",
+          "period_label": "Crop cycle 2",
+          "value": 1614
+        },
+        {
+          "system": "CONBTC",
+          "year_start": 2009,
+          "year_end": 2010,
+          "time_basis": "measured",
+          "period_label": "Crop cycle 2",
+          "value": 1834
+        }
+      ],
+      "ref": {
+        "label": "Forster et al. 2013",
+        "title": "Forster et al. · Cotton-based systems during conversion",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/24324659/",
+        "doi": "10.1371/journal.pone.0081039",
+        "year": 2013
+      }
+    },
+    {
+      "id": "syscom-india-s2",
+      "project_id": "syscom-india",
+      "measure": "Soybean grain yield",
+      "unit": "kg per hectare",
+      "outcome_domain": "Crop yield",
+      "kind": "value",
+      "reference": "CON",
+      "depth_cm": null,
+      "basis": "table",
+      "source_id": "in-yields",
+      "publication_id": null,
+      "evidence_id": null,
+      "note": "Means of two harvest years per crop cycle, read from the paper's Table 3. All four years fall in the trial's conversion period. In 2007 the whole trial was re-sown after severe waterlogging, and soybean yields that year were 45% below the other three years.",
+      "systems": [
+        {
+          "key": "BIODYN",
+          "label": "Biodynamic",
+          "tone": "organic"
+        },
+        {
+          "key": "BIOORG",
+          "label": "Organic",
+          "tone": "organic"
+        },
+        {
+          "key": "CON",
+          "label": "Conventional",
+          "tone": "conventional"
+        },
+        {
+          "key": "CONBTC",
+          "label": "Conventional with Bt cotton",
+          "tone": "other"
+        }
+      ],
+      "points": [
+        {
+          "system": "BIODYN",
+          "year_start": 2007,
+          "year_end": 2008,
+          "time_basis": "measured",
+          "period_label": "Crop cycle 1",
+          "value": 1399
+        },
+        {
+          "system": "BIOORG",
+          "year_start": 2007,
+          "year_end": 2008,
+          "time_basis": "measured",
+          "period_label": "Crop cycle 1",
+          "value": 1536
+        },
+        {
+          "system": "CON",
+          "year_start": 2007,
+          "year_end": 2008,
+          "time_basis": "measured",
+          "period_label": "Crop cycle 1",
+          "value": 1483
+        },
+        {
+          "system": "CONBTC",
+          "year_start": 2007,
+          "year_end": 2008,
+          "time_basis": "measured",
+          "period_label": "Crop cycle 1",
+          "value": 1473
+        },
+        {
+          "system": "BIODYN",
+          "year_start": 2009,
+          "year_end": 2010,
+          "time_basis": "measured",
+          "period_label": "Crop cycle 2",
+          "value": 1807
+        },
+        {
+          "system": "BIOORG",
+          "year_start": 2009,
+          "year_end": 2010,
+          "time_basis": "measured",
+          "period_label": "Crop cycle 2",
+          "value": 1739
+        },
+        {
+          "system": "CON",
+          "year_start": 2009,
+          "year_end": 2010,
+          "time_basis": "measured",
+          "period_label": "Crop cycle 2",
+          "value": 1993
+        },
+        {
+          "system": "CONBTC",
+          "year_start": 2009,
+          "year_end": 2010,
+          "time_basis": "measured",
+          "period_label": "Crop cycle 2",
+          "value": 1997
+        }
+      ],
+      "ref": {
+        "label": "Forster et al. 2013",
+        "title": "Forster et al. · Cotton-based systems during conversion",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/24324659/",
+        "doi": "10.1371/journal.pone.0081039",
+        "year": 2013
+      }
+    },
+    {
+      "id": "syscom-india-s3",
+      "project_id": "syscom-india",
+      "measure": "Wheat grain yield",
+      "unit": "kg per hectare",
+      "outcome_domain": "Crop yield",
+      "kind": "value",
+      "reference": "CON",
+      "depth_cm": null,
+      "basis": "table",
+      "source_id": "in-yields",
+      "publication_id": null,
+      "evidence_id": null,
+      "note": "Means of two harvest years per crop cycle, read from the paper's Table 3. All four years fall in the trial's conversion period. The second wheat crop grown after Bt cotton in cycle 2 is not included here.",
+      "systems": [
+        {
+          "key": "BIODYN",
+          "label": "Biodynamic",
+          "tone": "organic"
+        },
+        {
+          "key": "BIOORG",
+          "label": "Organic",
+          "tone": "organic"
+        },
+        {
+          "key": "CON",
+          "label": "Conventional",
+          "tone": "conventional"
+        },
+        {
+          "key": "CONBTC",
+          "label": "Conventional with Bt cotton",
+          "tone": "other"
+        }
+      ],
+      "points": [
+        {
+          "system": "BIODYN",
+          "year_start": 2007,
+          "year_end": 2008,
+          "time_basis": "measured",
+          "period_label": "Crop cycle 1",
+          "value": 2997
+        },
+        {
+          "system": "BIOORG",
+          "year_start": 2007,
+          "year_end": 2008,
+          "time_basis": "measured",
+          "period_label": "Crop cycle 1",
+          "value": 2831
+        },
+        {
+          "system": "CON",
+          "year_start": 2007,
+          "year_end": 2008,
+          "time_basis": "measured",
+          "period_label": "Crop cycle 1",
+          "value": 4262
+        },
+        {
+          "system": "CONBTC",
+          "year_start": 2007,
+          "year_end": 2008,
+          "time_basis": "measured",
+          "period_label": "Crop cycle 1",
+          "value": 3730
+        },
+        {
+          "system": "BIODYN",
+          "year_start": 2009,
+          "year_end": 2010,
+          "time_basis": "measured",
+          "period_label": "Crop cycle 2",
+          "value": 3338
+        },
+        {
+          "system": "BIOORG",
+          "year_start": 2009,
+          "year_end": 2010,
+          "time_basis": "measured",
+          "period_label": "Crop cycle 2",
+          "value": 3303
+        },
+        {
+          "system": "CON",
+          "year_start": 2009,
+          "year_end": 2010,
+          "time_basis": "measured",
+          "period_label": "Crop cycle 2",
+          "value": 3273
+        },
+        {
+          "system": "CONBTC",
+          "year_start": 2009,
+          "year_end": 2010,
+          "time_basis": "measured",
+          "period_label": "Crop cycle 2",
+          "value": 3481
+        }
+      ],
+      "ref": {
+        "label": "Forster et al. 2013",
+        "title": "Forster et al. · Cotton-based systems during conversion",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/24324659/",
+        "doi": "10.1371/journal.pone.0081039",
+        "year": 2013
+      }
+    },
+    {
+      "id": "syscom-india-s4",
+      "project_id": "syscom-india",
+      "measure": "Gross margin of the whole rotation",
+      "unit": "INR per hectare",
+      "outcome_domain": "Farm economics",
+      "kind": "value",
+      "reference": "CON",
+      "depth_cm": null,
+      "basis": "table",
+      "source_id": "in-yields",
+      "publication_id": null,
+      "evidence_id": null,
+      "note": "Total gross margin of the crop rotation per cycle, read from the paper's Table 4, at local market prices for each year. An organic premium for cotton is counted in 2010 only. In cycle 2 the Bt cotton system includes a second wheat crop.",
+      "systems": [
+        {
+          "key": "BIODYN",
+          "label": "Biodynamic",
+          "tone": "organic"
+        },
+        {
+          "key": "BIOORG",
+          "label": "Organic",
+          "tone": "organic"
+        },
+        {
+          "key": "CON",
+          "label": "Conventional",
+          "tone": "conventional"
+        },
+        {
+          "key": "CONBTC",
+          "label": "Conventional with Bt cotton",
+          "tone": "other"
+        }
+      ],
+      "points": [
+        {
+          "system": "BIODYN",
+          "year_start": 2007,
+          "year_end": 2008,
+          "time_basis": "measured",
+          "period_label": "Crop cycle 1",
+          "value": 83498
+        },
+        {
+          "system": "BIOORG",
+          "year_start": 2007,
+          "year_end": 2008,
+          "time_basis": "measured",
+          "period_label": "Crop cycle 1",
+          "value": 84926
+        },
+        {
+          "system": "CON",
+          "year_start": 2007,
+          "year_end": 2008,
+          "time_basis": "measured",
+          "period_label": "Crop cycle 1",
+          "value": 107292
+        },
+        {
+          "system": "CONBTC",
+          "year_start": 2007,
+          "year_end": 2008,
+          "time_basis": "measured",
+          "period_label": "Crop cycle 1",
+          "value": 110319
+        },
+        {
+          "system": "BIODYN",
+          "year_start": 2009,
+          "year_end": 2010,
+          "time_basis": "measured",
+          "period_label": "Crop cycle 2",
+          "value": 125726
+        },
+        {
+          "system": "BIOORG",
+          "year_start": 2009,
+          "year_end": 2010,
+          "time_basis": "measured",
+          "period_label": "Crop cycle 2",
+          "value": 125745
+        },
+        {
+          "system": "CON",
+          "year_start": 2009,
+          "year_end": 2010,
+          "time_basis": "measured",
+          "period_label": "Crop cycle 2",
+          "value": 96683
+        },
+        {
+          "system": "CONBTC",
+          "year_start": 2009,
+          "year_end": 2010,
+          "time_basis": "measured",
+          "period_label": "Crop cycle 2",
+          "value": 105082
+        }
+      ],
+      "ref": {
+        "label": "Forster et al. 2013",
+        "title": "Forster et al. · Cotton-based systems during conversion",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/24324659/",
+        "doi": "10.1371/journal.pone.0081039",
+        "year": 2013
+      }
+    },
+    {
+      "id": "watsonville-s1",
+      "project_id": "watsonville",
+      "measure": "Ascorbic acid in fruit",
+      "unit": "mg per g fresh weight",
+      "outcome_domain": "Food composition",
+      "kind": "value",
+      "reference": "CON",
+      "depth_cm": null,
+      "basis": "table",
+      "source_id": "ca-berries",
+      "publication_id": null,
+      "evidence_id": "watsonville-e1",
+      "note": "Means across 13 pairs of farm fields and three cultivars, sampled five times in 2004 and 2005, read from the paper's Table 2. The paper gives each sampling time only in its supplementary tables.",
+      "systems": [
+        {
+          "key": "ORG",
+          "label": "Organic farms",
+          "tone": "organic"
+        },
+        {
+          "key": "CON",
+          "label": "Conventional farms",
+          "tone": "conventional"
+        }
+      ],
+      "points": [
+        {
+          "system": "ORG",
+          "year_start": 2004,
+          "year_end": 2005,
+          "time_basis": "measured",
+          "period_label": "2004 and 2005 samplings",
+          "value": 0.621
+        },
+        {
+          "system": "CON",
+          "year_start": 2004,
+          "year_end": 2005,
+          "time_basis": "measured",
+          "period_label": "2004 and 2005 samplings",
+          "value": 0.566
+        }
+      ],
+      "ref": {
+        "label": "Reganold et al. 2010",
+        "title": "Reganold et al. · Fruit and soil quality on paired strawberry farms",
+        "url": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0012346",
+        "doi": "10.1371/journal.pone.0012346",
+        "year": 2010
+      }
+    },
+    {
+      "id": "watsonville-s2",
+      "project_id": "watsonville",
+      "measure": "Fruit fresh weight",
+      "unit": "g per fruit",
+      "outcome_domain": "Food composition",
+      "kind": "value",
+      "reference": "CON",
+      "depth_cm": null,
+      "basis": "table",
+      "source_id": "ca-berries",
+      "publication_id": null,
+      "evidence_id": null,
+      "note": "Means across 13 pairs of farm fields and three cultivars, sampled five times in 2004 and 2005, read from the paper's Table 2. Organic berries were smaller and had more dry matter.",
+      "systems": [
+        {
+          "key": "ORG",
+          "label": "Organic farms",
+          "tone": "organic"
+        },
+        {
+          "key": "CON",
+          "label": "Conventional farms",
+          "tone": "conventional"
+        }
+      ],
+      "points": [
+        {
+          "system": "ORG",
+          "year_start": 2004,
+          "year_end": 2005,
+          "time_basis": "measured",
+          "period_label": "2004 and 2005 samplings",
+          "value": 24.07
+        },
+        {
+          "system": "CON",
+          "year_start": 2004,
+          "year_end": 2005,
+          "time_basis": "measured",
+          "period_label": "2004 and 2005 samplings",
+          "value": 27.78
+        }
+      ],
+      "ref": {
+        "label": "Reganold et al. 2010",
+        "title": "Reganold et al. · Fruit and soil quality on paired strawberry farms",
+        "url": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0012346",
+        "doi": "10.1371/journal.pone.0012346",
+        "year": 2010
+      }
     }
   ]
 }

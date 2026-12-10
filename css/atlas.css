@@ -1101,7 +1101,7 @@ button.sr-row:hover .sr-label { text-decoration: underline; text-decoration-thic
 .sr-plot svg { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; overflow: visible; }
 .sr-line { fill: none; stroke: var(--c); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .sr-extent { stroke: var(--c); stroke-width: 6; stroke-opacity: 0.22; stroke-linecap: round; vector-effect: non-scaling-stroke; }
-.sr-dot { position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 2px var(--surface); pointer-events: none; }
+.sr-dot { position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 2px var(--surface); pointer-events: none; transform: translateX(var(--dx, 0px)); }
 .sr-dot.is-reported { background: var(--surface); box-shadow: inset 0 0 0 3px var(--c), 0 0 0 2px var(--surface); }
 .sr-hit { position: absolute; top: 0; bottom: 0; padding: 0; border: 0; background: none; }
 .sr-hit i { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--ink); opacity: 0; }
