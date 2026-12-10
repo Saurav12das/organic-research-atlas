@@ -322,5 +322,101 @@
     "title": "Dietrich et al. · Biodynamic compost preparations in a 27-year organic field trial",
     "url": "https://doi.org/10.1017/S1742170524000218",
     "doi": "10.1017/S1742170524000218"
+  },
+  {
+    "id": "pa-drought-2003",
+    "title": "Lotter et al. · Organic and conventional systems in an extreme climate year",
+    "url": "https://doi.org/10.1079/AJAA200345",
+    "doi": "10.1079/AJAA200345"
+  },
+  {
+    "id": "pa-conversion-1989",
+    "title": "Liebhardt et al. · Crop production during conversion to low-input methods",
+    "url": "https://doi.org/10.2134/agronj1989.00021962008100020003x",
+    "doi": "10.2134/agronj1989.00021962008100020003x"
+  },
+  {
+    "id": "pa-weeds-2009",
+    "title": "Ryan et al. · Weed–crop competition in organic and conventional systems",
+    "url": "https://doi.org/10.1111/j.1365-3180.2009.00736.x",
+    "doi": "10.1111/j.1365-3180.2009.00736.x"
+  },
+  {
+    "id": "pa-seedbank-2010",
+    "title": "Ryan et al. · Weed community assembly after 25 years",
+    "url": "https://doi.org/10.1614/WS-D-09-00054.1",
+    "doi": "10.1614/WS-D-09-00054.1"
+  },
+  {
+    "id": "pa-seedlife-2011",
+    "title": "Ullrich et al. · Weed seed persistence and microbial abundance",
+    "url": "https://doi.org/10.1614/WS-D-10-00142.1",
+    "doi": "10.1614/WS-D-10-00142.1"
+  },
+  {
+    "id": "pa-som-1994",
+    "title": "Wander et al. · Biologically active soil organic matter pools",
+    "url": "https://doi.org/10.2136/sssaj1994.03615995005800040018x",
+    "doi": "10.2136/sssaj1994.03615995005800040018x"
+  },
+  {
+    "id": "pa-soc-2021",
+    "title": "Littrell et al. · Soil organic carbon and aggregation under conservation tillage",
+    "url": "https://doi.org/10.1002/saj2.20259",
+    "doi": "10.1002/saj2.20259"
+  },
+  {
+    "id": "pa-hydraulic-2021",
+    "title": "Alfahham et al. · Soil hydraulic properties under organic and conventional management",
+    "url": "https://doi.org/10.1002/saj2.20314",
+    "doi": "10.1002/saj2.20314"
+  },
+  {
+    "id": "pa-nature-1998",
+    "title": "Drinkwater et al. · Legume-based cropping systems and carbon and nitrogen losses",
+    "url": "https://doi.org/10.1038/24376",
+    "doi": "10.1038/24376"
+  },
+  {
+    "id": "pa-n15-1994",
+    "title": "Harris et al. · Fate of legume and fertilizer nitrogen-15",
+    "url": "https://www.nrel.colostate.edu/assets/nrel_files/labs/paul-lab/docs/NREL_Paul_Harris_aj_86.pdf",
+    "doi": null
+  },
+  {
+    "id": "pa-profit-1990",
+    "title": "Hanson et al. · Profitability on a representative grain farm, 1981–89",
+    "url": "https://doi.org/10.22004/ag.econ.29033",
+    "doi": "10.22004/ag.econ.29033"
+  },
+  {
+    "id": "pa-econ-1997",
+    "title": "Hanson et al. · Organic versus conventional grain production: an economic overview",
+    "url": "https://doi.org/10.1017/S0889189300007104",
+    "doi": "10.1017/S0889189300007104"
+  },
+  {
+    "id": "pa-profit-2023",
+    "title": "Pearsons et al. · Tillage and long-term profitability",
+    "url": "https://doi.org/10.3389/fsufs.2022.1004256",
+    "doi": "10.3389/fsufs.2022.1004256"
+  },
+  {
+    "id": "pa-oats-2022",
+    "title": "Omondi et al. · Nutrient density of oats",
+    "url": "https://doi.org/10.1017/S1742170521000387",
+    "doi": "10.1017/S1742170521000387"
+  },
+  {
+    "id": "pa-maize-2025",
+    "title": "Hinson et al. · Maize grain nutrient composition",
+    "url": "https://doi.org/10.1017/S1742170525000018",
+    "doi": "10.1017/S1742170525000018"
+  },
+  {
+    "id": "pa-biota-1990",
+    "title": "Werner & Dindal · Conversion to organic practices and soil biota",
+    "url": "https://doi.org/10.1017/S0889189300003192",
+    "doi": "10.1017/S0889189300003192"
   }
 ]

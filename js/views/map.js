@@ -15,6 +15,7 @@ const GEO_LABELS = [
 
 export function mount({ atlas, route, root }) {
   const filters = { q: "", type: "", region: "", topic: "", age: "" };
+  const FINDINGS_SHOWN = 3;
   let selected = null;
   let base = "plain";
   let visible = atlas.projectList;
@@ -284,6 +285,10 @@ export function mount({ atlas, route, root }) {
     const climate = [p.climate_zone, p.climate && p.climate !== p.climate_zone ? p.climate : null].filter(Boolean).join(" · ");
     const isField = p.cat === "field";
     const bridges = atlas.peopleList.filter((r) => r.bridges.some((b) => b.project.id === p.id));
+    // A long-running trial can carry many findings: the panel opens with the first few.
+    const cut = p.findings.length > FINDINGS_SHOWN + 1 ? FINDINGS_SHOWN : p.findings.length;
+    const firstFindings = p.findings.slice(0, cut);
+    const moreFindings = p.findings.slice(cut);
     setHTML(detailEl, html`
       <div class="detail-bar">
         <button type="button" class="back-btn" id="detail-back">${icon("back")}All studies</button>
@@ -310,8 +315,11 @@ export function mount({ atlas, route, root }) {
         <section class="detail-section">
           <h3>Findings <span class="n">${p.findings.length}</span></h3>
           ${p.findings.length
-            ? p.findings.map((f) => findingBlock(f, { showTrial: false }))
+            ? firstFindings.map((f) => findingBlock(f, { showTrial: false }))
             : html`<p class="empty">No structured finding has been indexed for this study yet.</p>`}
+          ${moreFindings.length ? html`
+            <div id="detail-more" hidden>${moreFindings.map((f) => findingBlock(f, { showTrial: false }))}</div>
+            <button type="button" class="btn detail-more-btn" id="detail-more-btn" aria-expanded="false" aria-controls="detail-more">Show ${moreFindings.length} more findings</button>` : ""}
           ${p.pubs.length ? html`<p style="margin-top:12px"><a href="${p.page_url || ""}#publications">${plural(p.pubs.length, "archived publication")} from this trial</a></p>` : ""}
         </section>
 
@@ -408,6 +416,15 @@ export function mount({ atlas, route, root }) {
     if (e.target.closest("#detail-back, #detail-close")) return select(null);
     if (e.target.closest("#detail-link")) {
       return copyText(location.origin + location.pathname + "?trial=" + selected).then((ok) => toast(ok ? "Link copied" : "Could not copy the link"));
+    }
+    const more = e.target.closest("#detail-more-btn");
+    if (more) {
+      const rest = $("#detail-more", detailEl);
+      const open = rest.hidden;
+      rest.hidden = !open;
+      more.setAttribute("aria-expanded", String(open));
+      more.textContent = open ? "Show fewer findings" : `Show ${rest.children.length} more findings`;
+      return;
     }
     if (e.target.closest("#detail-sat")) {
       const p = atlas.projects.get(selected);

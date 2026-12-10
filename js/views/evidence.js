@@ -36,7 +36,12 @@ export function mount({ atlas, route, root }) {
   const domainCount = new Set(atlas.evidence.map((e) => e.outcome_domain)).size;
   const years = atlas.evidence.map((e) => e.year).filter(Boolean);
   const yearSpan = { min: Math.min(...years), max: Math.max(...years) };
-  const single = [...countBy(atlas.evidence, (e) => e.outcome_domain)].filter(([, n]) => n === 1).map(([d]) => domainShort(d));
+  const domainCounts = countBy(atlas.evidence, (e) => e.outcome_domain);
+  const single = [...domainCounts].filter(([, n]) => n === 1).map(([d]) => domainShort(d));
+  // Outcome areas the atlas has a place for but no finding in, plus two it has no place for yet.
+  const absent = [...Object.keys(DOMAINS).filter((d) => !domainCounts.has(d)).map((d) => domainShort(d).toLowerCase()), "greenhouse gases", "water"];
+  const listOf = (items, type) => new Intl.ListFormat("en", { type }).format(items);
+  const thinSpots = `${single.length ? `${listOf(single, "conjunction")} ${single.length === 1 ? "rests on a single finding" : "rest on a single finding each"}, and nothing` : "Nothing"} is indexed yet on ${listOf(absent, "disjunction")}.`;
 
   setHTML(el, html`
     ${hero({
@@ -92,8 +97,8 @@ export function mount({ atlas, route, root }) {
       <div class="callouts" id="ev-callouts" style="margin-top:14px">
         ${callout({ tone: "sky", glyph: "scale", title: "Read each row on its own",
           body: "Rows differ in crop, outcome, duration and study design, so the bars are not a ranking and must not be averaged. Blue sits above the comparator and orange below; neither colour means better." })}
-        ${single.length ? callout({ tone: "sun", glyph: "alert", title: "Thin spots",
-          body: html`${single.join(" and ")} rest on a single finding each, and nothing is indexed yet on biodiversity, greenhouse gases or water. <a href="#ev-gaps">See where the evidence is thin</a>.` }) : ""}
+        ${callout({ tone: "sun", glyph: "alert", title: "Thin spots",
+          body: html`${thinSpots} <a href="#ev-gaps">See where the evidence is thin</a>.` })}
       </div>
     </section>
 

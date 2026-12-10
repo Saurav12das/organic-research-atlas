@@ -14,12 +14,21 @@ The first versioned release. Schema version 4.
 
 ### Dataset
 
-- 20 studies, 24 findings, 33 researchers, 54 sources and 71 archived papers,
+- 20 studies, 40 findings, 33 researchers, 70 sources and 71 archived papers,
   with sources last reviewed on 2026-12-07.
+- The Rodale Farming Systems Trial carries 18 findings from 18 papers, up
+  from 2. The 16 additions are papers already in the trial's archive. Each
+  finding was written after re-reading the paper's published abstract, except
+  Drinkwater et al. 1998 and Harris et al. 1994, which rest on the archive
+  record because no abstract could be retrieved. They cover crop yield, soil,
+  nutrient cycling, weeds, economics, food composition and soil biota, and
+  include results that do not favour the organic systems. A paper in a
+  study's archive that backs a finding now links to it.
 - **New: results by system.** A `series` block on a study records one measure
   for each management system over one or more periods, with the paper it was
-  read from. Fourteen series (54 values) across five trials are included.
-  Eight come from records already checked in this atlas; six were read from
+  read from. Fifteen series (57 values) across five trials are included.
+  Eight come from records already checked in this atlas, one from the abstract
+  of Lorenz et al. 2025 (Rodale FST soil carbon stocks), and six were read from
   the tables of two open-access papers (Forster et al. 2013 for SysCom India,
   Reganold et al. 2010 for the Watsonville strawberry farms). The four SysCom
   India series each cover two crop cycles, so they draw as lines over time.
@@ -45,6 +54,10 @@ The first versioned release. Schema version 4.
 - The map moves in whole zoom steps wherever image tiles show (the plain map
   from zoom 5, and satellite everywhere). Half steps scaled the tiles and left
   hairlines between them. Opening a study now lands on zoom 6.
+- The map's study panel opens with a study's three most recent findings and a
+  button for the rest, so a trial with many findings stays readable.
+- The Trials and Add a study headers use the pale blue and pale green bands of
+  the other views.
 - Evidence: charts redrawn. Findings by outcome split into "with an effect
   size" and "described in words"; one dot per finding on a publication-year
   axis; percent differences coloured by direction and tagged by conversion

@@ -253,6 +253,33 @@ class AtlasBuildTests(unittest.TestCase):
         gap = 100 * (mean(berries, ("ORG",), 2004) / mean(berries, ("CON",), 2004) - 1)
         self.assertEqual(round(gap, 1), findings[berries["evidence_id"]]["estimate"])
 
+        # Rodale FST: the whole-farm profit gap, and the two drought-year maize yields the finding quotes.
+        profit = series["rodale-fst-s1"]
+        gap = 100 * (mean(profit, ("LOW",), 1981) / mean(profit, ("CNV",), 1981) - 1)
+        self.assertEqual(round(gap, 1), findings[profit["evidence_id"]]["estimate"])
+        drought = series["rodale-fst-s4"]
+        text = findings[drought["evidence_id"]]["finding"]
+        for system in ("MNR", "LEG"):
+            self.assertIn(f"{100 + mean(drought, (system,), 1999):.0f}%", text)
+
+    def test_findings_linked_from_the_archive_cite_the_same_paper(self):
+        """A paper in a study's archive that backs a finding must be the paper the finding cites."""
+        sources = {item["id"]: item for item in self.catalog["sources"]}
+        findings = {item["id"]: item for item in self.catalog["evidence"]}
+        linked = [pub for pub in self.catalog["publications"] if pub.get("evidence_id")]
+        self.assertGreaterEqual(len(linked), 18)
+        for pub in linked:
+            finding = findings[pub["evidence_id"]]
+            source = sources[finding["source_id"]]
+            self.assertEqual(pub["status"], "verified", pub["id"])
+            self.assertEqual(finding["year"], pub["year"], pub["id"])
+            if pub.get("doi"):
+                self.assertEqual((source.get("doi") or "").lower(), pub["doi"].lower(), pub["id"])
+        # One finding per archived paper, so a single paper cannot be counted twice.
+        self.assertEqual(len({pub["evidence_id"] for pub in linked}), len(linked))
+        cited = [finding["source_id"] for finding in findings.values() if finding["project_id"] == "rodale-fst"]
+        self.assertEqual(len(cited), len(set(cited)))
+
     def test_rejects_malformed_series(self):
         def broken(change, message):
             with TemporaryDirectory() as tmp:

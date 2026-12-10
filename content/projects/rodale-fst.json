@@ -34,7 +34,23 @@
   "sources": [
     "pa-fst",
     "pa-carbon",
-    "pa-bioscience-2005"
+    "pa-bioscience-2005",
+    "pa-drought-2003",
+    "pa-conversion-1989",
+    "pa-weeds-2009",
+    "pa-seedbank-2010",
+    "pa-seedlife-2011",
+    "pa-som-1994",
+    "pa-soc-2021",
+    "pa-hydraulic-2021",
+    "pa-nature-1998",
+    "pa-n15-1994",
+    "pa-profit-1990",
+    "pa-econ-1997",
+    "pa-profit-2023",
+    "pa-oats-2022",
+    "pa-maize-2025",
+    "pa-biota-1990"
   ],
   "stewardship": {
     "status": "atlas_indexed",
@@ -197,6 +213,310 @@
       "sampling_depth_cm": "0–30 cm",
       "esm_standardized": false,
       "transition_status": "Mature (>=5 yrs)"
+    },
+    {
+      "id": "rodale-fst-e3",
+      "source_id": "pa-drought-2003",
+      "year": 2003,
+      "outcome_domain": "Crop yield",
+      "exposure": "Manure-based and legume-based organic systems in the 1999 drought",
+      "comparator": "Conventional maize–soybean system in the same year",
+      "outcome": "Maize and soybean grain yield in a drought year",
+      "finding": "In the severe 1999 drought, manure-based organic maize yielded 137% of the conventional yield and legume-based organic maize 38%, which the authors put down to weed competition that season. Organic soybean yielded 152% and 196% of conventional. Across 1985–1998, average maize and soybean yields were similar in all three systems.",
+      "limitation": "One extreme year at one site, with yields severely depressed in every system. The two organic systems moved in opposite directions for maize, so there is no single effect size.",
+      "measure": null,
+      "estimate": null,
+      "unit": null,
+      "ci95_low": null,
+      "ci95_high": null,
+      "sampling_depth_cm": null,
+      "esm_standardized": null,
+      "transition_status": "Mature (>=5 yrs)"
+    },
+    {
+      "id": "rodale-fst-e4",
+      "source_id": "pa-conversion-1989",
+      "year": 1989,
+      "outcome_domain": "Crop yield",
+      "exposure": "Two low-input rotations in their first four years, 1981–1984",
+      "comparator": "Conventional maize–soybean rotation",
+      "outcome": "Maize grain yield during conversion",
+      "finding": "Maize yields in the low-input rotations were 75% of conventional over 1981–1984 and not significantly different in 1985. Soybean yields were equal to or greater than conventional in all five years.",
+      "limitation": "Covers only the first five years after conversion. The authors attribute the early maize shortfall to weed competition and insufficient nitrogen.",
+      "measure": "Percent difference",
+      "estimate": -25,
+      "unit": "%",
+      "ci95_low": null,
+      "ci95_high": null,
+      "sampling_depth_cm": null,
+      "esm_standardized": null,
+      "transition_status": "Conversion (<5 yrs)"
+    },
+    {
+      "id": "rodale-fst-e5",
+      "source_id": "pa-weeds-2009",
+      "year": 2009,
+      "outcome_domain": "Pest & weed ecology",
+      "exposure": "Manure- and legume-based organic maize and soybean over 27 years",
+      "comparator": "Conventional maize and soybean",
+      "outcome": "Weed biomass and its effect on crop yield",
+      "finding": "The organic systems carried more than four times the weed biomass in soybean and more than six times in maize, yet average maize yields did not differ among systems. Soybean yields were similar in the manure-based system and slightly lower in the legume-based system.",
+      "limitation": "The abstract gives weed biomass only as more than four and six times greater. Competition was inferred from plot-level relationships between weed biomass and yield.",
+      "measure": null,
+      "estimate": null,
+      "unit": null,
+      "ci95_low": null,
+      "ci95_high": null,
+      "sampling_depth_cm": null,
+      "esm_standardized": null,
+      "transition_status": "Transition + established"
+    },
+    {
+      "id": "rodale-fst-e6",
+      "source_id": "pa-seedbank-2010",
+      "year": 2010,
+      "outcome_domain": "Pest & weed ecology",
+      "exposure": "Organic manure- and legume-based systems after 25 years",
+      "comparator": "Conventional system",
+      "outcome": "Germinable weed seed bank density and species richness",
+      "finding": "In the final year of sampling, germinable weed seed bank density was over 40% higher and species richness over 15% higher in the organic systems than in the conventional system. The make-up of the seed bank also differed.",
+      "limitation": "Seed banks were sampled in April 2005 and 2006 and counted by germination in a greenhouse. The figures are lower bounds for the final year only.",
+      "measure": null,
+      "estimate": null,
+      "unit": null,
+      "ci95_low": null,
+      "ci95_high": null,
+      "sampling_depth_cm": null,
+      "esm_standardized": null,
+      "transition_status": "Mature (>=5 yrs)"
+    },
+    {
+      "id": "rodale-fst-e7",
+      "source_id": "pa-seedlife-2011",
+      "year": 2011,
+      "outcome_domain": "Pest & weed ecology",
+      "exposure": "Organic systems, which had higher soil microbial biomass",
+      "comparator": "Conventional systems",
+      "outcome": "Persistence of buried weed seed over two years",
+      "finding": "Differences in weed seed persistence between systems were small and inconsistent. Smooth pigweed seed half-life was shorter under organic management in two of four location-experiments; common lambsquarters was shorter in one and longer in two.",
+      "limitation": "The four location-experiments span two trials, this one and the Beltsville Farming Systems Project, so the counts are not all from this site.",
+      "measure": null,
+      "estimate": null,
+      "unit": null,
+      "ci95_low": null,
+      "ci95_high": null,
+      "sampling_depth_cm": null,
+      "esm_standardized": null,
+      "transition_status": "Mature (>=5 yrs)"
+    },
+    {
+      "id": "rodale-fst-e8",
+      "source_id": "pa-som-1994",
+      "year": 1994,
+      "outcome_domain": "Soil carbon & quality",
+      "exposure": "Manure-based and cover-cropped organic rotations after 10 years",
+      "comparator": "Conventional cash-grain rotation",
+      "outcome": "Biologically active soil organic matter",
+      "finding": "Soils under both organic rotations accumulated biologically active carbon. The cover-cropped soil accumulated the most organic matter overall and the manure-amended soil the most labile. The conventional soil had the lowest nitrogen supply and respiration and did not accumulate organic matter over the 10 years.",
+      "limitation": "The abstract reports directions, not magnitudes, and does not give the sampling depth.",
+      "measure": null,
+      "estimate": null,
+      "unit": null,
+      "ci95_low": null,
+      "ci95_high": null,
+      "sampling_depth_cm": null,
+      "esm_standardized": null,
+      "transition_status": "Mature (>=5 yrs)"
+    },
+    {
+      "id": "rodale-fst-e9",
+      "source_id": "pa-soc-2021",
+      "year": 2021,
+      "outcome_domain": "Soil carbon & quality",
+      "exposure": "Manure- and legume-based organic systems, sampled in 2018",
+      "comparator": "Conventional system",
+      "outcome": "Total and active soil organic carbon",
+      "finding": "Total and active soil organic carbon were 16–132% higher under organic than conventional management, more so in the manure-based system than the legume-based one. Ten years of conservation tillage did not change carbon concentrations but did change aggregate size and stability.",
+      "limitation": "The range spans total carbon and three active fractions, so it is not one effect size. The abstract does not say the comparison was made on an equivalent soil mass.",
+      "measure": null,
+      "estimate": null,
+      "unit": null,
+      "ci95_low": null,
+      "ci95_high": null,
+      "sampling_depth_cm": "0–30 cm",
+      "esm_standardized": null,
+      "transition_status": "Mature (>=5 yrs)"
+    },
+    {
+      "id": "rodale-fst-e10",
+      "source_id": "pa-hydraulic-2021",
+      "year": 2021,
+      "outcome_domain": "Soil carbon & quality",
+      "exposure": "Organic manure- and legume-based management",
+      "comparator": "Conventional management",
+      "outcome": "Soil water retention and hydraulic conductivity",
+      "finding": "Management had a measurable effect on soil organic carbon and bulk density, but not on saturated hydraulic conductivity, field capacity, wilting point or plant-available water.",
+      "limitation": "The authors conclude that the differences between these systems may be too small to produce measurable changes in soil structure.",
+      "measure": null,
+      "estimate": null,
+      "unit": null,
+      "ci95_low": null,
+      "ci95_high": null,
+      "sampling_depth_cm": "0–30 cm",
+      "esm_standardized": null,
+      "transition_status": "Mature (>=5 yrs)"
+    },
+    {
+      "id": "rodale-fst-e11",
+      "source_id": "pa-nature-1998",
+      "year": 1998,
+      "outcome_domain": "Nutrient cycling",
+      "exposure": "Legume-based cropping systems over 15 years",
+      "comparator": "Conventional maize–soybean system",
+      "outcome": "Net carbon and nitrogen balances and soil retention",
+      "finding": "Across 15 years the legume-based systems lost less carbon and nitrogen. Differences in crop production and nitrogen inputs did not fully explain the soil changes; the authors linked the greater retention to residue quality and rotation diversity.",
+      "limitation": "One site. The archive record gives the direction of the result but no single effect size.",
+      "measure": null,
+      "estimate": null,
+      "unit": null,
+      "ci95_low": null,
+      "ci95_high": null,
+      "sampling_depth_cm": null,
+      "esm_standardized": null,
+      "transition_status": "Transition + established"
+    },
+    {
+      "id": "rodale-fst-e12",
+      "source_id": "pa-n15-1994",
+      "year": 1994,
+      "outcome_domain": "Nutrient cycling",
+      "exposure": "Nitrogen supplied by a clover crop",
+      "comparator": "Nitrogen supplied by mineral fertilizer",
+      "outcome": "Fate of applied nitrogen-15 over two years",
+      "finding": "Over two years, crops recovered 17% of clover nitrogen and 40% of fertilizer nitrogen, while soil retained 47% and 17% respectively. Estimated total nitrogen loss was similar for the two sources.",
+      "limitation": "A two-year tracer study inside the trial. The archive record does not carry the years it ran.",
+      "measure": null,
+      "estimate": null,
+      "unit": null,
+      "ci95_low": null,
+      "ci95_high": null,
+      "sampling_depth_cm": null,
+      "esm_standardized": null,
+      "transition_status": null
+    },
+    {
+      "id": "rodale-fst-e13",
+      "source_id": "pa-profit-1990",
+      "year": 1990,
+      "outcome_domain": "Farm economics",
+      "exposure": "Low-input rotations on a representative grain farm, 1981–89",
+      "comparator": "Conventional rotation on the same representative farm",
+      "outcome": "Average annual whole-farm profit, base case",
+      "finding": "Average annual base-case profit was $27,614 on the low-input farm and $29,891 on the conventional farm, with cash operating expenses 26% lower under low inputs. Every farm scenario increased its net worth.",
+      "limitation": "A farm budget built on the trial's yields, not a measured farm. A 1995 comment found a computational error in the paper's risk ranking, which had favoured the low-input farm.",
+      "measure": "Percent difference",
+      "estimate": -7.6,
+      "unit": "%",
+      "ci95_low": null,
+      "ci95_high": null,
+      "sampling_depth_cm": null,
+      "esm_standardized": null,
+      "transition_status": "Transition + established"
+    },
+    {
+      "id": "rodale-fst-e14",
+      "source_id": "pa-econ-1997",
+      "year": 1997,
+      "outcome_domain": "Farm economics",
+      "exposure": "Organic cash-grain rotation after the transition years",
+      "comparator": "Conventional cash-grain rotation",
+      "outcome": "Yields, labour and returns from long-term enterprise budgets",
+      "finding": "In two later five-year periods the organic rotation produced maize and soybean yields comparable with the conventional rotation, but grew higher-value crops less often and needed more family labour and management.",
+      "limitation": "Which system comes out more profitable depends on whether the analysis counts the early investment in building soil and the value of family labour.",
+      "measure": null,
+      "estimate": null,
+      "unit": null,
+      "ci95_low": null,
+      "ci95_high": null,
+      "sampling_depth_cm": null,
+      "esm_standardized": null,
+      "transition_status": "Transition + established"
+    },
+    {
+      "id": "rodale-fst-e15",
+      "source_id": "pa-profit-2023",
+      "year": 2023,
+      "outcome_domain": "Farm economics",
+      "exposure": "Manure-based organic system, 2008–2020",
+      "comparator": "Conventional system",
+      "outcome": "Net returns from enterprise budgets",
+      "finding": "The manure-based organic system supported higher net returns than the conventional system, regardless of tillage practice or organic price premiums. Reducing tillage did not change long-term profitability in any of the three systems.",
+      "limitation": "Enterprise budgets for six theoretical farms built from the trial's field records and yields. The abstract gives no figure for the gap in net returns.",
+      "measure": null,
+      "estimate": null,
+      "unit": null,
+      "ci95_low": null,
+      "ci95_high": null,
+      "sampling_depth_cm": null,
+      "esm_standardized": null,
+      "transition_status": "Mature (>=5 yrs)"
+    },
+    {
+      "id": "rodale-fst-e16",
+      "source_id": "pa-oats-2022",
+      "year": 2022,
+      "outcome_domain": "Food composition",
+      "exposure": "Oats from the legume-based organic system, 2014",
+      "comparator": "Oats from the manure-based organic and conventional systems",
+      "outcome": "Amino acid and vitamin concentrations in oat grain",
+      "finding": "Oats from the legume-based organic system had more of every essential amino acid except lysine, histidine and methionine, and significantly more vitamin B1, than oats from the other two systems.",
+      "limitation": "One study year. The abstract reports which nutrients differed but not by how much.",
+      "measure": null,
+      "estimate": null,
+      "unit": null,
+      "ci95_low": null,
+      "ci95_high": null,
+      "sampling_depth_cm": "0–10 cm",
+      "esm_standardized": null,
+      "transition_status": "Mature (>=5 yrs)"
+    },
+    {
+      "id": "rodale-fst-e17",
+      "source_id": "pa-maize-2025",
+      "year": 2025,
+      "outcome_domain": "Food composition",
+      "exposure": "Maize grain from the manure-based organic system",
+      "comparator": "Maize grain from the legume-based organic and two conventional systems",
+      "outcome": "Amino acids, vitamins and protein in maize grain",
+      "finding": "Amino acids, vitamins and protein in maize grain were generally highest in the manure-based organic system, followed by the legume-based organic and diversified conventional systems, and lowest in the non-diversified conventional system. Tillage affected only methionine.",
+      "limitation": "The organic and conventional systems grew different maize hybrids, so the authors note the differences could reflect the hybrids as well as management.",
+      "measure": null,
+      "estimate": null,
+      "unit": null,
+      "ci95_low": null,
+      "ci95_high": null,
+      "sampling_depth_cm": null,
+      "esm_standardized": null,
+      "transition_status": "Mature (>=5 yrs)"
+    },
+    {
+      "id": "rodale-fst-e18",
+      "source_id": "pa-biota-1990",
+      "year": 1990,
+      "outcome_domain": "Biodiversity",
+      "exposure": "Organic manure- and legume-based maize plots in the fifth year",
+      "comparator": "Conventional maize plots",
+      "outcome": "Abundance of soil nematodes, mites and earthworms",
+      "finding": "Soil nematodes were most abundant in the organic plots, and predatory mites were generally more abundant there. Spring tillage appeared to have a strong negative effect on earthworm numbers in every system.",
+      "limitation": "One season, the fifth year after conversion. The authors note that comparing whole systems makes it hard to separate causes.",
+      "measure": null,
+      "estimate": null,
+      "unit": null,
+      "ci95_low": null,
+      "ci95_high": null,
+      "sampling_depth_cm": null,
+      "esm_standardized": null,
+      "transition_status": "Conversion (<5 yrs)"
     }
   ],
   "nutrient_source": "Composted cattle manure (manure arm) or legume cover crops (legume arm)",
@@ -293,7 +613,7 @@
       "finding": "Weeds and limited nitrogen constrained low-input corn yields in the first four years. Low-input soybean yields matched or exceeded conventional yields in all five years.",
       "evidence_basis": "Article abstract",
       "status": "verified",
-      "evidence_id": null
+      "evidence_id": "rodale-fst-e4"
     },
     {
       "id": "rodale-fst-p04",
@@ -322,7 +642,7 @@
       "finding": "In year five, organic corn plots had the most nematodes. Spring tillage appeared to reduce earthworm populations in all systems.",
       "evidence_basis": "Article abstract",
       "status": "verified",
-      "evidence_id": null
+      "evidence_id": "rodale-fst-e18"
     },
     {
       "id": "rodale-fst-p05",
@@ -351,7 +671,7 @@
       "finding": "For 1981–89, average annual base-case farm profit was $27,614 with low inputs versus $29,891 conventionally. Cash operating expenses were 26% lower with low inputs. See ID 9 for the risk correction.",
       "evidence_basis": "Published article",
       "status": "verified",
-      "evidence_id": null
+      "evidence_id": "rodale-fst-e13"
     },
     {
       "id": "rodale-fst-p06",
@@ -413,7 +733,7 @@
       "finding": "Over two years, crops recovered 40% of fertilizer N versus 17% of clover N. Soil retained 17% versus 47%, respectively; estimated total N loss was similar.",
       "evidence_basis": "Published article",
       "status": "verified",
-      "evidence_id": null
+      "evidence_id": "rodale-fst-e12"
     },
     {
       "id": "rodale-fst-p08",
@@ -441,7 +761,7 @@
       "finding": "Over ten years, conventional soil did not gain organic matter and had the lowest nitrogen supply and respiration of the three systems.",
       "evidence_basis": "Article abstract",
       "status": "verified",
-      "evidence_id": null
+      "evidence_id": "rodale-fst-e8"
     },
     {
       "id": "rodale-fst-p09",
@@ -700,7 +1020,7 @@
       "finding": "After the early transition, organic rotations produced comparable corn and soybean yields but required more family labor and management and grew high-value crops less often.",
       "evidence_basis": "Article abstract",
       "status": "verified",
-      "evidence_id": null
+      "evidence_id": "rodale-fst-e14"
     },
     {
       "id": "rodale-fst-p18",
@@ -763,7 +1083,7 @@
       "finding": "Across 15 years, differences in crop production and nitrogen inputs did not fully explain soil carbon and nitrogen changes. The authors linked greater retention to residue quality and rotation diversity.",
       "evidence_basis": "Article abstract",
       "status": "verified",
-      "evidence_id": null
+      "evidence_id": "rodale-fst-e11"
     },
     {
       "id": "rodale-fst-p20",
@@ -857,7 +1177,7 @@
       "finding": "In the 1999 drought, manure-based organic corn yielded 37% more than conventional corn, but legume-based organic corn yielded 62% less; weed competition limited the latter.",
       "evidence_basis": "Article abstract",
       "status": "verified",
-      "evidence_id": null
+      "evidence_id": "rodale-fst-e3"
     },
     {
       "id": "rodale-fst-p23",
@@ -951,7 +1271,7 @@
       "finding": "Mean corn yields did not differ across systems although weed biomass in organic corn was over six times greater. Soybean yields were slightly lower in the organic legume rotation.",
       "evidence_basis": "Article abstract",
       "status": "verified",
-      "evidence_id": null
+      "evidence_id": "rodale-fst-e5"
     },
     {
       "id": "rodale-fst-p26",
@@ -1017,7 +1337,7 @@
       "finding": "In the final year, the germinable seed bank in organic plots was over 40% denser and contained over 15% more weed species than in conventional plots.",
       "evidence_basis": "Article abstract",
       "status": "verified",
-      "evidence_id": null
+      "evidence_id": "rodale-fst-e6"
     },
     {
       "id": "rodale-fst-p28",
@@ -1085,7 +1405,7 @@
       "finding": "Organic management shortened pigweed seed half-life in two of four experiments. Lambsquarters seed persistence increased in some experiments and decreased in another.",
       "evidence_basis": "Article abstract",
       "status": "verified",
-      "evidence_id": null
+      "evidence_id": "rodale-fst-e7"
     },
     {
       "id": "rodale-fst-p30",
@@ -1177,7 +1497,7 @@
       "finding": "Tillage affected bulk density and air capacity, but not saturated hydraulic conductivity or plant-available water.",
       "evidence_basis": "Article abstract",
       "status": "verified",
-      "evidence_id": null
+      "evidence_id": "rodale-fst-e10"
     },
     {
       "id": "rodale-fst-p33",
@@ -1215,7 +1535,7 @@
       "finding": "Organic management with conservation tillage increased soil carbon accumulation and soil aggregate stability.",
       "evidence_basis": "Article abstract",
       "status": "verified",
-      "evidence_id": null
+      "evidence_id": "rodale-fst-e9"
     },
     {
       "id": "rodale-fst-p34",
@@ -1244,7 +1564,7 @@
       "finding": "Oats from the organic legume rotation had more vitamin B1 and higher concentrations of most essential amino acids than oats from the manure and conventional systems.",
       "evidence_basis": "Article abstract",
       "status": "verified",
-      "evidence_id": null
+      "evidence_id": "rodale-fst-e16"
     },
     {
       "id": "rodale-fst-p35",
@@ -1316,7 +1636,7 @@
       "finding": "Reducing tillage did not significantly change long-term net returns within the systems studied.",
       "evidence_basis": "Published article",
       "status": "verified",
-      "evidence_id": null
+      "evidence_id": "rodale-fst-e15"
     },
     {
       "id": "rodale-fst-p37",
@@ -1480,7 +1800,7 @@
       "finding": "Corn protein concentration was 21% higher in the diversified conventional rotation than in the non-diversified conventional rotation; it did not differ significantly between diversified conventional and either organic system.",
       "evidence_basis": "Published article",
       "status": "verified",
-      "evidence_id": null
+      "evidence_id": "rodale-fst-e17"
     },
     {
       "id": "rodale-fst-p42",
@@ -2303,6 +2623,7 @@
       "reference": "CNV",
       "basis": "text",
       "publication_id": "rodale-fst-p05",
+      "evidence_id": "rodale-fst-e13",
       "note": "A representative-farm budget built on the trial's yields, not a plot measurement. The 1990 paper calls the trial's non-chemical rotations low-input; cash operating expenses were 26% lower there.",
       "systems": [
         {
@@ -2342,6 +2663,7 @@
       "reference": "FERT",
       "basis": "text",
       "publication_id": "rodale-fst-p07",
+      "evidence_id": "rodale-fst-e12",
       "note": "Nitrogen-15 tracer followed for two years. The atlas record does not carry the study years, so the value sits at its publication year.",
       "systems": [
         {
@@ -2383,6 +2705,7 @@
       "reference": "FERT",
       "basis": "text",
       "publication_id": "rodale-fst-p07",
+      "evidence_id": "rodale-fst-e12",
       "note": "Same tracer study as the crop recovery figures. Estimated total nitrogen loss was similar for the two sources.",
       "systems": [
         {
@@ -2424,6 +2747,7 @@
       "reference": "CNV",
       "basis": "text",
       "publication_id": "rodale-fst-p22",
+      "evidence_id": "rodale-fst-e3",
       "note": "One drought year. Weed competition limited the legume-based system that season.",
       "systems": [
         {
@@ -2559,6 +2883,59 @@
           "year_end": 2026,
           "time_basis": "reported",
           "value": 92.9
+        }
+      ]
+    },
+    {
+      "id": "rodale-fst-s7",
+      "measure": "Soil carbon stock to 30 cm, tilled plots",
+      "unit": "Mg C per hectare",
+      "outcome_domain": "Soil carbon & quality",
+      "kind": "value",
+      "reference": "CNV",
+      "basis": "text",
+      "depth_cm": "0–30 cm",
+      "publication_id": "rodale-fst-p40",
+      "evidence_id": "rodale-fst-e1",
+      "note": "Stocks on an equivalent soil mass, sampled in 2015, the trial's 34th year. The paper reports that the manure-based system's advantage in the upper layers did not hold on this basis.",
+      "systems": [
+        {
+          "key": "MNR",
+          "label": "Organic manure",
+          "tone": "organic"
+        },
+        {
+          "key": "LEG",
+          "label": "Organic legume",
+          "tone": "organic"
+        },
+        {
+          "key": "CNV",
+          "label": "Conventional",
+          "tone": "conventional"
+        }
+      ],
+      "points": [
+        {
+          "system": "MNR",
+          "year_start": 2015,
+          "year_end": 2015,
+          "time_basis": "measured",
+          "value": 61.9
+        },
+        {
+          "system": "LEG",
+          "year_start": 2015,
+          "year_end": 2015,
+          "time_basis": "measured",
+          "value": 56.2
+        },
+        {
+          "system": "CNV",
+          "year_start": 2015,
+          "year_end": 2015,
+          "time_basis": "measured",
+          "value": 53.3
         }
       ]
     }

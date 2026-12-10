@@ -52,7 +52,7 @@ Blue and orange mark direction only; neither means "better". Text is always in i
 
 ## Working with the data
 
-- [Modular source files](content/) (`content/metadata.json`, `content/sources.json`, `content/researchers.json`, and one file per trial under `content/projects/`) are the editable source of truth (currently **20 global trials**, **33 researchers**, **24 structured evidence findings**, **14 result series holding 54 values**, **71 Rodale FST archived publication records** [69 cataloged 1983–2026 + 2 pending 2026], and **54 primary sources**).
+- [Modular source files](content/) (`content/metadata.json`, `content/sources.json`, `content/researchers.json`, and one file per trial under `content/projects/`) are the editable source of truth (currently **20 global trials**, **33 researchers**, **40 structured evidence findings**, **15 result series holding 57 values**, **71 Rodale FST archived publication records** [69 cataloged 1983–2026 + 2 pending 2026], and **70 primary sources**).
 - [SQLite database](data/atlas.sqlite) contains the complete index, protocol-level evidence, trial publication archives (`publications`, `publication_tags`, `publication_researchers`), and `shared_projects` relationship view.
 - [Compiled JSON](data/atlas.json) is generated for the static web app and downstream tools.
 - [Directory CSV](data/researchers.csv) contains one row per researcher and project credit (and the app exports filtered CSVs directly), while [Publications CSV](data/publications.csv) exports trial bibliographic archives with verification provenance.
@@ -159,7 +159,7 @@ The build refuses a series that breaks any of these rules:
 - every other system has a value in every period, years are whole numbers with `year_start` ≤ `year_end`, and no point is repeated;
 - `time_basis` is `measured` when the paper states the years, and `reported` when it does not (use the publication year; the site draws these hollow and says so).
 
-Copy numbers from the paper's text or tables. Use `basis: "figure"` only when a value had to be read off a chart, and say so in `note`. One period draws as bars; two or more draw as lines over time, so adding the period-by-period values from a trial's papers is what turns a comparison into a trajectory. The example above uses `time_basis: "reported"` because the atlas record does not yet carry the measurement years. In version 1.0.0, four of the 14 series hold two measured periods (the SysCom India trial, crop cycles 2007–2008 and 2009–2010, read from Forster et al. 2013, Tables 3 and 4); the other ten hold a single period.
+Copy numbers from the paper's text or tables. Use `basis: "figure"` only when a value had to be read off a chart, and say so in `note`. One period draws as bars; two or more draw as lines over time, so adding the period-by-period values from a trial's papers is what turns a comparison into a trajectory. The example above uses `time_basis: "reported"` because the atlas record does not yet carry the measurement years. In version 1.0.0, four of the 15 series hold two measured periods (the SysCom India trial, crop cycles 2007–2008 and 2009–2010, read from Forster et al. 2013, Tables 3 and 4); the other eleven hold a single period.
 
 ## Updating, curating, literature watching & serving
 
