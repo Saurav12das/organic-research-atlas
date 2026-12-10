@@ -121,6 +121,7 @@ export function mount({ atlas, route, root }) {
           <label><span class="sr-only">Arrange findings</span>
             <select class="select" id="ev-group">${Object.entries(GROUPS).map(([k, v]) => html`<option value="${k}">${v}</option>`)}</select>
           </label>
+          <a class="btn" href="?view=connections" data-nav="connections">Trace how they connect</a>
           <button type="button" class="btn" id="ev-export">Download as CSV</button>
         </div>
       </div>

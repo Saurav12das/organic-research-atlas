@@ -314,6 +314,46 @@ class AtlasBuildTests(unittest.TestCase):
         for ref in re.findall(r'url\("(\.\./[^"]+)"\)', styles):
             self.assertTrue((root / "css" / ref).resolve().is_file(), f"atlas.css references missing {ref}")
 
+    def test_every_view_has_a_container_and_a_way_in(self):
+        """A view registered in the router needs its section in the shell and a link on every page."""
+        import re
+
+        root = build_data.ROOT
+        router = (root / "js" / "app.js").read_text(encoding="utf-8")
+        views = re.findall(r'^\s{2}(\w+): \{ title: "[^"]*", load: \(\) => import\("\./views/(\w+)\.js"\) \},', router, re.M)
+        self.assertGreaterEqual(len(views), 7)
+        shell = (root / "index.html").read_text(encoding="utf-8")
+        for name, module in views:
+            self.assertIn(f'id="view-{name}"', shell)
+            self.assertIn(f'data-nav="{name}"', shell)
+            self.assertTrue((root / "js" / "views" / f"{module}.js").is_file())
+        self.assertIn("connections", dict(views))
+        # Generated trial pages carry the same navigation.
+        for page in sorted(root.glob("trials/*/index.html")):
+            markup = page.read_text(encoding="utf-8")
+            for name, _ in views:
+                if name in ("atlas", "contribute"):
+                    continue
+                self.assertGreaterEqual(markup.count(f'href="../../?view={name}"'), 2, f"{page.parent.name}: top bar and tab bar link to {name}")
+
+    def test_design_keeps_a_white_ground_and_square_corners(self):
+        """Boxes, buttons and inputs are square; only point marks (dots, map markers) are round."""
+        import re
+
+        root = build_data.ROOT
+        styles = (root / "css" / "atlas.css").read_text(encoding="utf-8")
+        tokens = dict(re.findall(r"^\s*(--[\w-]+):\s*([^;]+);", styles, re.M))
+        self.assertEqual(tokens["--paper"].lower(), "#ffffff")
+        for name in ("--radius", "--radius-sm", "--radius-lg"):
+            self.assertEqual(tokens[name], "0")
+        allowed = {"0", "50%", "var(--radius)", "var(--radius-sm)", "var(--radius-lg)"}
+        radii = [value.replace("!important", "").strip() for value in re.findall(r"border-radius:([^;]+);", styles)]
+        self.assertGreater(len(radii), 40)
+        self.assertEqual(sorted(set(radii) - allowed), [])
+        # No rounded rectangles drawn in markup either.
+        for path in [root / "index.html", root / "assets" / "favicon.svg"] + sorted(root.glob("trials/*/index.html")):
+            self.assertIsNone(re.search(r'<rect[^>]*\srx="', path.read_text(encoding="utf-8")), path.name)
+
 
 if __name__ == "__main__":
     unittest.main()

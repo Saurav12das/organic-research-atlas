@@ -21,15 +21,16 @@
   <header class="topbar">
     <a class="brand" href="./" data-nav="atlas" aria-label="Organic Research Atlas, home">
       <svg viewBox="0 0 32 32" aria-hidden="true">
-        <rect x="3" y="3" width="8" height="8" rx="1.5" fill="#fff"/><rect x="12" y="3" width="8" height="8" rx="1.5" fill="#7fcfa6"/><rect x="21" y="3" width="8" height="8" rx="1.5" fill="#fff"/>
-        <rect x="3" y="12" width="8" height="8" rx="1.5" fill="#7fcfa6"/><rect x="12" y="12" width="8" height="8" rx="1.5" fill="#f6c445"/><rect x="21" y="12" width="8" height="8" rx="1.5" fill="#7fcfa6"/>
-        <rect x="3" y="21" width="8" height="8" rx="1.5" fill="#fff"/><rect x="12" y="21" width="8" height="8" rx="1.5" fill="#7fcfa6"/><rect x="21" y="21" width="8" height="8" rx="1.5" fill="#fff"/>
+        <rect x="3" y="3" width="8" height="8" fill="#fff"/><rect x="12" y="3" width="8" height="8" fill="#7fcfa6"/><rect x="21" y="3" width="8" height="8" fill="#fff"/>
+        <rect x="3" y="12" width="8" height="8" fill="#7fcfa6"/><rect x="12" y="12" width="8" height="8" fill="#f6c445"/><rect x="21" y="12" width="8" height="8" fill="#7fcfa6"/>
+        <rect x="3" y="21" width="8" height="8" fill="#fff"/><rect x="12" y="21" width="8" height="8" fill="#7fcfa6"/><rect x="21" y="21" width="8" height="8" fill="#fff"/>
       </svg>
       <span>Organic Research Atlas</span>
     </a>
     <nav class="nav" aria-label="Sections">
       <a href="./" data-nav="atlas" aria-current="page">Map</a>
       <a href="?view=evidence" data-nav="evidence">Evidence</a>
+      <a href="?view=connections" data-nav="connections">Connections</a>
       <a href="?view=trials" data-nav="trials">Trials</a>
       <a href="?view=network" data-nav="network">People</a>
       <a href="?view=data" data-nav="data">Data</a>
@@ -103,6 +104,7 @@
     </section>
 
     <section id="view-evidence" class="view" hidden aria-label="Evidence"><div id="evidence-root"></div></section>
+    <section id="view-connections" class="view" hidden aria-label="Connections"><div id="connections-root"></div></section>
     <section id="view-trials" class="view" hidden aria-label="Trials"><div id="trials-root"></div></section>
     <section id="view-network" class="view" hidden aria-label="People"><div id="people-root"></div></section>
     <section id="view-data" class="view" hidden aria-label="Data"><div id="data-root"></div></section>
@@ -112,6 +114,7 @@
   <nav class="tabbar" aria-label="Sections">
     <a href="./" data-nav="atlas" aria-current="page"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 14s4.500-4.100 4.500-7.500a4.500 4.500 0 0 0-9 0C3.500 9.900 8 14 8 14Z"/><circle cx="8" cy="6.500" r="1.600"/></svg>Map</a>
     <a href="?view=evidence" data-nav="evidence"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2.500 13.500h11M4.500 11V7.500M8 11V3.500M11.500 11V6"/></svg>Evidence</a>
+    <a href="?view=connections" data-nav="connections"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="3.5" cy="4" r="1.5"/><circle cx="3.5" cy="12" r="1.5"/><circle cx="12.5" cy="8" r="1.5"/><path d="M5 4c3 0 3 4 6 4M5 12c3 0 3-4 6-4"/></svg>Links</a>
     <a href="?view=trials" data-nav="trials"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2.500 4h7M5.500 8h8M3.500 12h6"/></svg>Trials</a>
     <a href="?view=network" data-nav="network"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.500" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="5.500" r="2.200"/><path d="M2 13c.400-2.200 2-3.400 4-3.400s3.600 1.200 4 3.400"/><circle cx="11.500" cy="6.200" r="1.700"/><path d="M11.300 9.600c1.500.100 2.500 1.100 2.800 2.900"/></svg>People</a>
     <a href="?view=data" data-nav="data"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.500" stroke-linecap="round" aria-hidden="true"><ellipse cx="8" cy="4.200" rx="5" ry="1.900"/><path d="M3 4.200v7.600c0 1 2.200 1.900 5 1.900s5-.900 5-1.900V4.200M3 8c0 1 2.200 1.900 5 1.900s5-.900 5-1.900"/></svg>Data</a>

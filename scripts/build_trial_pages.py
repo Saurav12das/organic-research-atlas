@@ -562,9 +562,9 @@ def build_trial_html(project, catalog):
 
     brand_svg = (
         '<svg viewBox="0 0 32 32" aria-hidden="true">'
-        '<rect x="3" y="3" width="8" height="8" rx="1.5" fill="#fff"/><rect x="12" y="3" width="8" height="8" rx="1.5" fill="#7fcfa6"/><rect x="21" y="3" width="8" height="8" rx="1.5" fill="#fff"/>'
-        '<rect x="3" y="12" width="8" height="8" rx="1.5" fill="#7fcfa6"/><rect x="12" y="12" width="8" height="8" rx="1.5" fill="#f6c445"/><rect x="21" y="12" width="8" height="8" rx="1.5" fill="#7fcfa6"/>'
-        '<rect x="3" y="21" width="8" height="8" rx="1.5" fill="#fff"/><rect x="12" y="21" width="8" height="8" rx="1.5" fill="#7fcfa6"/><rect x="21" y="21" width="8" height="8" rx="1.5" fill="#fff"/>'
+        '<rect x="3" y="3" width="8" height="8" fill="#fff"/><rect x="12" y="3" width="8" height="8" fill="#7fcfa6"/><rect x="21" y="3" width="8" height="8" fill="#fff"/>'
+        '<rect x="3" y="12" width="8" height="8" fill="#7fcfa6"/><rect x="12" y="12" width="8" height="8" fill="#f6c445"/><rect x="21" y="12" width="8" height="8" fill="#7fcfa6"/>'
+        '<rect x="3" y="21" width="8" height="8" fill="#fff"/><rect x="12" y="21" width="8" height="8" fill="#7fcfa6"/><rect x="21" y="21" width="8" height="8" fill="#fff"/>'
         "</svg>"
     )
     # The numbers worth knowing first; each tile jumps to its section.
@@ -601,21 +601,24 @@ def build_trial_html(project, catalog):
     tab_icons = {
         "map": '<path d="M8 14s4.5-4.1 4.5-7.5a4.5 4.5 0 0 0-9 0C3.5 9.9 8 14 8 14Z"/><circle cx="8" cy="6.5" r="1.6"/>',
         "evidence": '<path d="M2.5 13.5h11M4.5 11V7.5M8 11V3.5M11.5 11V6"/>',
+        "connections": '<circle cx="3.5" cy="4" r="1.5"/><circle cx="3.5" cy="12" r="1.5"/><circle cx="12.5" cy="8" r="1.5"/><path d="M5 4c3 0 3 4 6 4M5 12c3 0 3-4 6-4"/>',
         "trials": '<path d="M2.5 4h7M5.5 8h8M3.5 12h6"/>',
         "people": '<circle cx="6" cy="5.5" r="2.2"/><path d="M2 13c.4-2.2 2-3.4 4-3.4s3.600 1.200 4 3.400"/><circle cx="11.5" cy="6.2" r="1.7"/><path d="M11.3 9.6c1.5.1 2.500 1.100 2.800 2.900"/>',
         "data": '<ellipse cx="8" cy="4.2" rx="5" ry="1.9"/><path d="M3 4.2v7.6c0 1 2.200 1.900 5 1.900s5-.9 5-1.900V4.2M3 8c0 1 2.200 1.900 5 1.900s5-.9 5-1.900"/>',
     }
     nav_links = [
-        ("map", "Map", "../../"), ("evidence", "Evidence", "../../?view=evidence"), ("trials", "Trials", "../../?view=trials"),
+        ("map", "Map", "../../"), ("evidence", "Evidence", "../../?view=evidence"),
+        ("connections", "Connections", "../../?view=connections"), ("trials", "Trials", "../../?view=trials"),
         ("people", "People", "../../?view=network"), ("data", "Data", "../../?view=data"),
     ]
+    tab_labels = {"connections": "Links"}  # the tab bar has room for five letters
     current = ' aria-current="page"'
     topnav_html = "".join(
         f'<a href="{href}"{current if key == "trials" else ""}>{label}</a>' for key, label, href in nav_links
     )
     tabbar_html = "".join(
         f'<a href="{href}"{current if key == "trials" else ""}>'
-        f'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{tab_icons[key]}</svg>{label}</a>'
+        f'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{tab_icons[key]}</svg>{tab_labels.get(key, label)}</a>'
         for key, label, href in nav_links
     )
 

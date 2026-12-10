@@ -4,10 +4,11 @@ A source-linked atlas of long-term organic farming trials and diet studies: wher
 
 ## What is on the site
 
-Five views share one top bar, one search (`/` or `Ctrl+K` / `⌘K`) and one visual language. Every view keeps its state in the URL, so any filter, comparison or selected study can be shared as a link.
+Six views share one top bar, one search (`/` or `Ctrl+K` / `⌘K`) and one visual language. Every view keeps its state in the URL, so any filter, comparison or selected study can be shared as a link.
 
 - **Map** (`/`): an index of every study beside a world map. Filter by name, study type, region, topic or years running. Selecting a study swaps the index for its full record (findings, results by system, design, people and sources) without leaving the map. `?trial=<id>` links straight to a study.
 - **Evidence** (`?view=evidence`): every published comparison with its effect size where one is reported, its sampling protocol and its main caveat. Charts show the findings by outcome, when each was published, percent differences (coloured by direction, tagged by conversion phase) and ratios with their 95% intervals against a marked "no difference" line. Scales are kept apart and nothing is pooled. **Results by system** shows the numbers behind a result for each management system, as measured values or as the difference from the reference system (`?series=diff`). Selecting any chart mark opens the finding in place. A coverage table shows which outcomes have been measured under which practices, crops, climates and designs. Search understands agronomy shorthand (`AMF`, `SOC`, `tillage`, `drought`).
+- **Connections** (`?view=connections`): a flow diagram with one strand per finding, running from where it was measured, through the study, to the outcome and the result. The first column can be the region, country, climate, study type, practice, crop, researcher or decade (`?from=`); the study column can be hidden (`?studies=0`). Selecting a box keeps everything connected to it lit and narrows the table beneath (`?pick=<column>:<key>`); selecting a strand opens the finding.
 - **Trials** (`?view=trials`): how many studies were under way in each year, all studies on one time axis (filter by region with `?region=`), and up to four compared side by side, including their results by system. `?compare=a,b,c` and `?like=<id>` are shareable.
 - **People** (`?view=network`): a sortable, searchable directory of credited researchers with a filter by country (`?country=`), a chart of how each researcher is documented, and the cross-study links the data can actually document.
 - **Data** (`?view=data`): SQLite, JSON and CSV downloads, the licence, how complete the records are (by field and by study), what each table holds, example queries and how to cite in plain text or BibTeX.
@@ -20,13 +21,14 @@ There is no build step and no framework. The site is static HTML, one stylesheet
 
 | Path | Role |
 |---|---|
-| `index.html` | The shell: top bar, the six view containers, search dialog |
+| `index.html` | The shell: top bar, the seven view containers, search dialog |
 | `css/atlas.css` | All styles, including design tokens, the phone layout and print rules |
 | `js/app.js` | Loads the data, routes between views, owns the global search |
-| `js/views/*.js` | One module per view (`map`, `evidence`, `trials`, `people`, `data`, `contribute`), loaded on first use |
+| `js/views/*.js` | One module per view (`map`, `evidence`, `connections`, `trials`, `people`, `data`, `contribute`), loaded on first use |
 | `js/lib/store.js` | Loads `data/atlas.json` and derives the lookups the views share |
 | `js/lib/present.js`, `charts.js`, `search.js`, `util.js` | Shared rendering of findings, header bands, callouts and citations; chart builders; synonym search; small helpers |
 | `js/lib/series.js` | Results by system: shapes a series and draws it (bars for one period, lines for several), with its table view and readouts |
+| `js/lib/flow.js` | The layered flow diagram behind Connections: orders the boxes to limit crossings, draws one strand per item, and lights a path on hover, focus or selection |
 | `js/lib/popup.js` | The in-place dialog (a finding or a series opened from a chart) and the glossary popovers |
 | `js/lib/analytics.js` | Optional, cookie-free visitor counting. Loads nothing unless switched on in `js/config.js` |
 | `js/trial-page.js` | Enhances the generated trial pages (site map, result charts, archive filters, citation copying) |
@@ -41,7 +43,10 @@ Colour is used for meaning, and each set was checked with a colour-vision-defici
 | Study type | field `#076941`, diet `#c32e85`, observational `#ac7d1b` | all pairs pass |
 | Management systems in a result series (at most four) | `#076941`, `#2b6cb0`, `#ac7d1b`, `#c32e85`; organic systems take green then blue, the conventional arm straw, anything else magenta | all pairs pass (worst pair ΔE 8.2 under protanopia, 18.1 in normal vision) |
 | Direction of a difference | above the comparator `#0f73a8`, below `#c2571a` | pass (ΔE 19.7 under simulation, 27.3 in normal vision) |
+| Strands in the Connections diagram | the direction pair above, plus a neutral green-grey `#7f958a` for findings described in words | pass (worst pair ΔE 12.3 under simulation, 16.5 in normal vision; all at least 3:1 against white) |
 | Counts in tables | one green ramp, light to dark | single hue |
+
+The ground is white (`#ffffff`), with a pale green wash (`#f1f6f3`) for hover rows and table heads. Boxes, buttons, inputs and popups have square corners; only point marks (map markers, chart dots, legend dots) are round.
 
 Blue and orange mark direction only; neither means "better". Text is always in ink, never in a series colour, and every chart has a table view or a labelled value so nothing relies on colour alone.
 

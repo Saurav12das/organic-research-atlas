@@ -158,7 +158,7 @@ const ICONS = {
   plus: '<path d="M8 3.5v9M3.5 8h9"/>',
   check: '<path d="m3.5 8.5 3 3 6-7"/>',
   download: '<path d="M8 2.5v8M4.8 7.6 8 10.8l3.2-3.2M3 13.5h10"/>',
-  copy: '<rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5v-2a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2"/>',
+  copy: '<rect x="5.5" y="5.5" width="8" height="8"/><path d="M10.5 5.5v-2a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2"/>',
   arrow: '<path d="M3 8h10M9 4l4 4-4 4"/>',
   map: '<path d="M8 14s4.5-4.1 4.5-7.5a4.5 4.5 0 0 0-9 0C3.5 9.900 8 14 8 14Z"/><circle cx="8" cy="6.5" r="1.6"/>',
   evidence: '<path d="M2.5 13.5h11M4.5 11V7.5M8 11V3.5M11.500 11V6"/>',

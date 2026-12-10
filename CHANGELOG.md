@@ -34,8 +34,17 @@ The first versioned release. Schema version 4.
 ### Site
 
 - A new look: a dark-green top bar, a coloured header band on every view with
-  its headline numbers, charts and records in cards, and colour used for
-  meaning (study type, management system, direction of a difference).
+  its headline numbers, charts and records in boxes, and colour used for
+  meaning (study type, management system, direction of a difference). The
+  ground is white and every box, button and popup has square corners.
+- **Connections**, a new view: a flow diagram with one strand per finding,
+  from region (or country, climate, practice, crop, researcher, decade) through
+  the study to the outcome and the result. Selecting a box lights everything
+  connected to it and narrows the table beneath; selecting a strand opens the
+  finding. The map's study panel and the Evidence view link into it.
+- The map moves in whole zoom steps wherever image tiles show (the plain map
+  from zoom 5, and satellite everywhere). Half steps scaled the tiles and left
+  hairlines between them. Opening a study now lands on zoom 6.
 - Evidence: charts redrawn. Findings by outcome split into "with an effect
   size" and "described in words"; one dot per finding on a publication-year
   axis; percent differences coloured by direction and tagged by conversion

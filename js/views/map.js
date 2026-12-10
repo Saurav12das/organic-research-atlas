@@ -28,6 +28,31 @@ export function mount({ atlas, route, root }) {
   map.attributionControl.setPrefix('<a href="https://leafletjs.com/">Leaflet</a>');
   L.control.zoom({ position: "topright" }).addTo(map);
 
+  // Image tiles show in satellite mode and, on the plain map, from DETAIL_ZOOM up. At a half zoom
+  // step the browser scales them and leaves hairlines between tiles, so wherever tiles show the map
+  // moves in whole steps. Below that the plain map is drawn from vectors and keeps its half steps.
+  const DETAIL_ZOOM = 5;
+  const STUDY_ZOOM = 6;
+  const usesTiles = (zoom) => base === "satellite" || zoom >= DETAIL_ZOOM;
+  const limitZoom = map._limitZoom;
+  map._limitZoom = function (zoom) {
+    const z = limitZoom.call(this, zoom);
+    if (!usesTiles(z) || Number.isInteger(z)) return z;
+    const down = Math.floor(z);
+    const up = Math.ceil(z);
+    if (down < this.getMinZoom()) return up;
+    if (up > this.getMaxZoom()) return down;
+    return z > this.getZoom() ? up : down;
+  };
+  // Fitting bounds snaps down to the map's step, so a fit that would land among the tiles uses whole steps.
+  function flyToFit(bounds, options) {
+    const step = map.options.zoomSnap;
+    const padding = L.point(options.paddingTopLeft || [0, 0]).add(L.point(options.paddingBottomRight || [0, 0]));
+    if (usesTiles(Math.min(options.maxZoom, map.getBoundsZoom(bounds, false, padding)))) map.options.zoomSnap = 1;
+    map.flyToBounds(bounds, options);
+    map.options.zoomSnap = step;
+  }
+
   const pane = (name, z, interactive = false) => {
     const p = map.createPane(name);
     p.style.zIndex = z;
@@ -42,9 +67,16 @@ export function mount({ atlas, route, root }) {
   const token = (name) => css.getPropertyValue(name).trim();
   let world = null;
   let states = null;
+  // Under the detail tiles the land and sea take the tiles' own greys, so the map does not
+  // flash white while they load.
+  const TILE_LAND = "#efefef";
+  const TILE_SEA = "#d0cfd4";
+  const showsDetail = () => base !== "satellite" && map.getZoom() >= DETAIL_ZOOM;
   const worldStyle = () => base === "satellite"
     ? { color: "rgba(255,255,255,0.5)", weight: 0.7, fillOpacity: 0 }
-    : { color: "#c3cec7", weight: 0.7, fillColor: token("--land"), fillOpacity: 1 };
+    : showsDetail()
+      ? { color: TILE_LAND, weight: 0.7, fillColor: TILE_LAND, fillOpacity: 1 }
+      : { color: "#c3cec7", weight: 0.7, fillColor: token("--land"), fillOpacity: 1 };
 
   fetch("data/countries.geojson").then((r) => r.json()).then((geo) => {
     world = L.geoJSON(geo, { pane: "land", interactive: false, style: worldStyle, attribution: '<a href="https://www.naturalearthdata.com/">Natural Earth</a>' }).addTo(map);
@@ -78,12 +110,14 @@ export function mount({ atlas, route, root }) {
     const sat = base === "satellite";
     const toggle = (layer, on) => { if (on) layer.addTo(map); else layer.remove(); };
     toggle(satTiles, sat);
-    toggle(grayTiles, !sat && z >= 5);
-    toggle(graticule, !sat && z < 5);
+    toggle(grayTiles, showsDetail());
+    toggle(graticule, !sat && z < DETAIL_ZOOM);
     toggle(geoLabels, !sat && z < 4.5 && map.getSize().x >= 560);
-    if (states) toggle(states, !sat && z >= 3.5 && z < 5);
+    if (states) toggle(states, !sat && z >= 3.5 && z < DETAIL_ZOOM);
     if (world) world.setStyle(worldStyle());
     $("#map").classList.toggle("map-sat", sat);
+    $("#map").style.background = sat ? "#1c2629" : showsDetail() ? TILE_SEA : "";
+    if (usesTiles(z) && !Number.isInteger(z)) map.setZoom(z);
   }
 
   // ---------- Markers with light clustering ----------
@@ -126,7 +160,7 @@ export function mount({ atlas, route, root }) {
     });
     const names = group.items.map((p) => escapeText(p.short)).join(", ");
     marker.bindTooltip(`<b>${group.items.length} studies</b><span>${names}</span>`, { direction: "top", offset: [0, -size / 2 - 2], className: "map-tip" });
-    marker.on("click", () => map.flyToBounds(L.latLngBounds(group.items.map((p) => [p.lat, p.lng])).pad(0.35), { maxZoom: 10, duration: 0.6 }));
+    marker.on("click", () => flyToFit(L.latLngBounds(group.items.map((p) => [p.lat, p.lng])).pad(0.35), { maxZoom: 10, duration: 0.6 }));
     marker.on("add", () => marker.getElement()?.setAttribute("aria-label", `${group.items.length} studies: ${group.items.map((p) => p.short).join(", ")}. Zoom in.`));
     return marker;
   }
@@ -160,7 +194,7 @@ export function mount({ atlas, route, root }) {
   function fitAll(animate = true) {
     if (!visible.length) return;
     const bounds = L.latLngBounds(visible.map((p) => [p.lat, p.lng]));
-    map.flyToBounds(bounds.pad(0.12), { maxZoom: 6, animate, duration: 0.6, paddingTopLeft: [20, 56], paddingBottomRight: [20, 70] });
+    flyToFit(bounds.pad(0.12), { maxZoom: 6, animate, duration: 0.6, paddingTopLeft: [20, 56], paddingBottomRight: [20, 70] });
   }
 
   map.on("zoomend", () => { refreshBase(); drawMarkers(); });
@@ -269,6 +303,7 @@ export function mount({ atlas, route, root }) {
         <div class="detail-actions">
           ${p.page_url ? html`<a class="btn btn-primary" href="${p.page_url}">Full trial page ${icon("arrow")}</a>` : ""}
           <a class="btn" href="?view=trials&compare=${p.id}" id="detail-compare">Compare with others</a>
+          ${p.findings.length ? html`<a class="btn" href="?view=connections&pick=study:${p.id}" data-nav="connections">Trace its findings</a>` : ""}
           ${base !== "satellite" && isField ? html`<button type="button" class="btn" id="detail-sat">See the site from above</button>` : ""}
         </div>
 
@@ -342,7 +377,7 @@ export function mount({ atlas, route, root }) {
       const p = atlas.projects.get(id);
       scrollEl.scrollTop = 0;
       if (matchMedia("(max-width: 860px)").matches) window.scrollTo({ top: 0 });
-      if (fly) map.flyTo([p.lat, p.lng], Math.max(map.getZoom(), 5.5), { duration: 0.7 });
+      if (fly) map.flyTo([p.lat, p.lng], Math.max(map.getZoom(), STUDY_ZOOM), { duration: 0.7 });
       if (previousScroll != null) scrollEl.dataset.listScroll = String(previousScroll);
     } else {
       scrollEl.scrollTop = Number(scrollEl.dataset.listScroll || 0);
@@ -431,7 +466,7 @@ export function mount({ atlas, route, root }) {
       if (id) {
         const p = atlas.projects.get(id);
         document.title = `${p.name} · Organic Research Atlas`;
-        map.setView([p.lat, p.lng], Math.max(map.getZoom(), 5.5), { animate: !first });
+        map.setView([p.lat, p.lng], Math.max(map.getZoom(), STUDY_ZOOM), { animate: !first });
         scrollEl.scrollTop = 0;
       } else if (first) {
         fitAll(false);

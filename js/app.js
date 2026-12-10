@@ -10,6 +10,7 @@ import { startAnalytics, trackView } from "./lib/analytics.js";
 const VIEWS = {
   atlas: { title: "", load: () => import("./views/map.js") },
   evidence: { title: "Evidence", load: () => import("./views/evidence.js") },
+  connections: { title: "Connections", load: () => import("./views/connections.js") },
   trials: { title: "Trials", load: () => import("./views/trials.js") },
   network: { title: "People", load: () => import("./views/people.js") },
   data: { title: "Data", load: () => import("./views/data.js") },
