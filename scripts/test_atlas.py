@@ -127,6 +127,36 @@ class AtlasBuildTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "unknown evidence_id"):
                 build_data.load_content(tmp_content)
 
+    def test_trial_page_generation_and_stewardship(self):
+        import build_trial_pages
+
+        rodale = next(p for p in self.catalog["projects"] if p["id"] == "rodale-fst")
+        self.assertEqual(rodale.get("page_url"), "trials/rodale-fst/")
+        self.assertEqual(rodale["stewardship"]["status"], "atlas_indexed")
+        self.assertEqual(rodale["soil_group"], "Alfisol")
+
+        pages = build_trial_pages.build_trial_pages(self.catalog, build_data.ROOT)
+        self.assertIn("trials/rodale-fst/index.html", pages)
+        html = pages["trials/rodale-fst/index.html"]
+        self.assertIn("application/ld+json", html)
+        self.assertIn("Rodale Institute Farming Systems Trial", html)
+        self.assertIn("Organic Manure", html)
+        self.assertIn("Claim institutional stewardship", html)
+        self.assertIn("Laurie Drinkwater", html)
+
+        with TemporaryDirectory() as tmp:
+            tmp_content = Path(tmp) / "content"
+            (tmp_content / "projects").mkdir(parents=True)
+            for name in ("metadata.json", "researchers.json", "sources.json"):
+                (tmp_content / name).write_text((build_data.CONTENT / name).read_text(encoding="utf-8"), encoding="utf-8")
+            for pf in (build_data.CONTENT / "projects").glob("*.json"):
+                (tmp_content / "projects" / pf.name).write_text(pf.read_text(encoding="utf-8"), encoding="utf-8")
+            bad_rodale = json.loads((tmp_content / "projects" / "rodale-fst.json").read_text(encoding="utf-8"))
+            bad_rodale["stewardship"]["status"] = "invalid_status"
+            (tmp_content / "projects" / "rodale-fst.json").write_text(json.dumps(bad_rodale), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "Unknown stewardship status"):
+                build_data.load_content(tmp_content)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1031,9 +1031,9 @@
         "Soybean",
         "Wheat"
       ],
-      "soil": null,
-      "soil_group": null,
-      "climate": null,
+      "soil": "Comly shaly silt loam (USDA Alfisol)",
+      "soil_group": "Alfisol",
+      "climate": "Mild, moist temperate / humid continental (Southeastern Pennsylvania)",
       "climate_zone": "Humid continental",
       "nutrient_source": "Composted cattle manure (manure arm) or legume cover crops (legume arm)",
       "control_arm": "Conventional synthetic N & herbicide grain (till & no-till)",
@@ -1041,7 +1041,117 @@
         "pa-fst",
         "pa-carbon",
         "pa-bioscience-2005"
-      ]
+      ],
+      "stewardship": {
+        "status": "atlas_indexed",
+        "host_institution": "Rodale Institute",
+        "steward_name": "Saurav Das",
+        "steward_role": "Farming Systems Trial director",
+        "steward_url": "https://rodaleinstitute.org/science/farming-systems-trial/",
+        "last_verified": "2026-12-07",
+        "repo_file": "content/projects/rodale-fst.json",
+        "open_for_collaboration": true,
+        "sample_archive": "Long-term archived soil and crop tissue samples spanning multiple FST management phases are held at Rodale Institute; external researchers may contact trial leadership regarding collaborative biogeochemical or microbiome analyses."
+      },
+      "profile": {
+        "tagline": "North America's longest-running side-by-side comparison of organic and conventional grain cropping systems, continuously managed near Kutztown, Pennsylvania since 1981.",
+        "site_area": "12 acres (~4.9 ha)",
+        "plot_count": "72 plots",
+        "replications": "8 replications per system",
+        "experimental_design": "Randomized complete block split-plot: 3 core cropping systems (1981–present), each split into Full Tillage (FT) and Reduced Tillage (RT) subplots in 2008.",
+        "established_context": "Founded in 1981 by Robert Rodale on previously conventionally farmed silt-loam cropland to test the agronomic, soil biological, energetic, and economic realities of transitioning from synthetic-input grain farming to organic systems.",
+        "measured_domains": [
+          "Soil organic carbon & SOM (0–30 cm & depth profiles)",
+          "Crop yield & drought resilience",
+          "Soil microbiome, AMF & soil fauna",
+          "Water infiltration, nitrate leaching & compaction",
+          "Grain nutrient density & protein composition",
+          "Farm profitability, labor & fossil energy",
+          "Greenhouse gas & carbon footprint modeling"
+        ],
+        "treatments": [
+          {
+            "code": "MNR",
+            "name": "Organic Manure",
+            "tone": "organic",
+            "fertility": "Composted cattle manure + leguminous cover crops & hay phase",
+            "rotation": "Diversified multi-year grain & forage rotation (maize, soybean, winter wheat/oats, legume hay)",
+            "tillage": "Split since 2008 into Full Tillage (moldboard/chisel) and Rotational Reduced Tillage (~30% lower STIR via roller-crimper)",
+            "weed_control": "Mechanical cultivation, crop rotation diversity, cover-crop mulch & roller-crimper termination"
+          },
+          {
+            "code": "LEG",
+            "name": "Organic Legume",
+            "tone": "organic",
+            "fertility": "Biologically fixed nitrogen solely from leguminous cover crops (hairy vetch, red & crimson clover); no animal manure",
+            "rotation": "Cash-grain organic rotation (maize, soybean, winter small grains with winter legume/cereal cover crops)",
+            "tillage": "Split since 2008 into Full Tillage and Rotational Reduced Tillage (~30% lower STIR via roller-crimper)",
+            "weed_control": "Mechanical cultivation, high-biomass cover-crop mulch & roller-crimper termination"
+          },
+          {
+            "code": "CNV",
+            "name": "Conventional (Control)",
+            "tone": "conventional",
+            "fertility": "Synthetic mineral nitrogen, phosphorus & potassium applied per Penn State Extension recommendations",
+            "rotation": "Conventional synthetic-input maize–soybean grain rotation (cover-cropped subplots introduced in later phases)",
+            "tillage": "Split since 2008 into Full Tillage and Continuous Herbicide No-Till",
+            "weed_control": "Synthetic pre- and post-emergence herbicides & conventional crop protection inputs"
+          }
+        ],
+        "milestones": [
+          {
+            "year": 1981,
+            "title": "Trial established on 12 acres (72 plots)",
+            "detail": "Launched in Kutztown, PA with 8 replications across Conventional, Organic Manure, and Organic Legume grain rotations."
+          },
+          {
+            "year": 1989,
+            "title": "5-year conversion dynamics documented",
+            "detail": "Liebhardt et al. (Agronomy Journal) quantified initial organic corn transition yield drag from weeds and N limitation alongside parity in soybean yields."
+          },
+          {
+            "year": 1998,
+            "title": "Carbon & nitrogen retention in Nature",
+            "detail": "Drinkwater et al. linked lower C and N losses over 15 years to legume-derived residue quality and rotational diversity rather than input totals alone."
+          },
+          {
+            "year": 2005,
+            "title": "22-year BioScience synthesis",
+            "detail": "Pimentel et al. reported comparable post-transition yields with ~30% lower fossil-energy use and stronger organic yield stability during drought years."
+          },
+          {
+            "year": 2008,
+            "title": "Split-plot reduced tillage & no-till added",
+            "detail": "All three systems were split into Full Tillage vs. Reduced Tillage (herbicide no-till in CNV; rotational roller-crimper organic reduced till in MNR & LEG)."
+          },
+          {
+            "year": 2024,
+            "title": "Depth soil microbiomes, grain nutrition & 34-yr ESM SOC",
+            "detail": "Recent peer-reviewed studies (2022–2025) examine oat/corn nutrient density, depth-stratified soil microbiomes, carbon footprints, and 34-year ESM soil carbon."
+          }
+        ],
+        "datasets": [
+          {
+            "title": "Rodale Institute Farming Systems Trial — Official Program Page",
+            "kind": "Program portal",
+            "url": "https://rodaleinstitute.org/science/farming-systems-trial/",
+            "note": "Official trial overview, current leadership, and public reports maintained by Rodale Institute."
+          },
+          {
+            "title": "Farming Systems Trial 40-Year Report (2022)",
+            "kind": "Synthesis report",
+            "url": "https://rodaleinstitute.org/wp-content/uploads/FST_40YearReport_RodaleInstitute-1.pdf",
+            "note": "Four-decade synthesis covering 2008–2020 reduced-tillage soil health, yields, compaction, and economics."
+          },
+          {
+            "title": "34-Year Soil Organic Carbon & Total Nitrogen Study (2025)",
+            "kind": "Peer-reviewed paper (DOI)",
+            "url": "https://doi.org/10.1002/saj2.70000",
+            "note": "Depth-stratified SOC and TN assessment to 30 cm using equivalent soil mass (ESM) standardization."
+          }
+        ]
+      },
+      "page_url": "trials/rodale-fst/"
     },
     {
       "id": "russell-ranch",

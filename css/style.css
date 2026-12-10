@@ -431,6 +431,17 @@ h1,h2,h3 { font-family:var(--display); font-weight:400; color:var(--ink); letter
   background:var(--primary-soft); border:1px solid var(--primary-border); border-radius:99px;
   padding:4px 12px; margin-bottom:14px;
 }
+.dossier-page-cta {
+  margin-bottom:14px; padding:10px 12px; border-radius:9px;
+  background:var(--subtle); border:1px solid var(--primary-border);
+  display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;
+}
+.dossier-page-cta .solid-link { padding:6px 12px; font-size:.79rem; }
+.trial-page-mini-link {
+  display:inline-block; margin-top:3px; font-size:.73rem; font-weight:600;
+  color:var(--primary); text-decoration:none;
+}
+.trial-page-mini-link:hover { text-decoration:underline; }
 .dossier-focus { font:.95rem/1.66 var(--prose); color:var(--ink-soft); margin-bottom:16px; }
 .dossier-sec { margin-top:18px; padding-top:16px; border-top:1px solid var(--line); }
 .dossier-sec h4 { font:700 .7rem var(--ui); text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin-bottom:10px; }

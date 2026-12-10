@@ -1,0 +1,45 @@
+name: Institutional trial stewardship or update
+description: Claim institutional stewardship for a long-term trial page, add publications, or update site protocols and datasets
+title: "Trial stewardship — "
+labels: ["stewardship"]
+body:
+  - type: dropdown
+    id: action
+    attributes:
+      label: Request type
+      options:
+        - Claim institutional stewardship for this trial page
+        - Add new publications or upload a trial bibliography sheet
+        - Update experimental design, treatments, or site metadata
+        - Add open datasets or soil/sample archive availability
+        - Update leadership, research team, or ORCID links
+    validations: { required: true }
+  - type: input
+    id: trial
+    attributes:
+      label: Trial name and Atlas ID
+      placeholder: "e.g., Rodale Institute Farming Systems Trial (rodale-fst)"
+    validations: { required: true }
+  - type: input
+    id: steward
+    attributes:
+      label: Steward name, role, institution, and ORCID (if available)
+      placeholder: "e.g., Dr. Jane Doe · Trial Director, Rodale Institute · ORCID 0000-0000-0000-0000"
+    validations: { required: true }
+  - type: input
+    id: github_handle
+    attributes:
+      label: GitHub username(s) for future CODEOWNERS review access (optional)
+      placeholder: "@username"
+  - type: textarea
+    id: details
+    attributes:
+      label: Proposed updates, DOIs, dataset links, or sample archive details
+      description: Paste DOIs, attach a CSV/Excel bibliography sheet, or describe treatment/protocol updates. Atlas-curated comparative evidence rows remain centrally reviewed to preserve cross-trial standardization.
+    validations: { required: true }
+  - type: checkboxes
+    id: verification
+    attributes:
+      label: Institutional verification
+      options:
+        - label: I am affiliated with the host institution or trial leadership and can provide an institutional email or public staff profile for verification.

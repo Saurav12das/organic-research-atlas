@@ -932,10 +932,16 @@
       : "";
 
     $("dossier-kicker").innerHTML = '<i class="record-dot ' + category(p) + '" style="margin-top:0"></i>' + esc(p.design);
+    const trialPageCta = p.page_url
+      ? '<div class="dossier-page-cta">' +
+        '<a class="solid-link" href="' + esc(p.page_url) + '">Open full trial page →</a>' +
+        '<span class="meta">Dedicated profile · treatments, 45-yr archive &amp; stewardship</span></div>'
+      : "";
     $("dossier-body").innerHTML =
       '<h2 class="dossier-title">' + esc(p.name) + "</h2>" +
       '<p class="dossier-place">' + esc(p.location_type + " · " + placeParts.join(", ")) + "</p>" +
       '<div class="dossier-lifespan">' + esc(p.period) + (age ? " · " + age + " years running" : "") + (catalogedCount ? " · " + catalogedCount + " indexed papers" : "") + "</div>" +
+      trialPageCta +
       '<p class="dossier-focus">' + esc(p.focus) + "</p>" +
       '<div class="dossier-sec"><h4>Protocol &amp; site context</h4>' +
       '<dl class="protocol-grid">' +
@@ -1527,7 +1533,8 @@
 
     $("comparator-body").innerHTML = '<div class="comparator-scroll"><table class="comp-table"><thead><tr><th>Dimension</th>' +
       selectedProjects.map((p) =>
-        '<th><div class="comp-head-cell"><button type="button" class="comp-head-title" data-jump-atlas="' + esc(p.id) + '">' + esc(p.name) + "</button>" +
+        '<th><div class="comp-head-cell"><div><button type="button" class="comp-head-title" data-jump-atlas="' + esc(p.id) + '">' + esc(p.name) + "</button>" +
+        (p.page_url ? '<div><a class="trial-page-mini-link" href="' + esc(p.page_url) + '">Full trial page ↗</a></div>' : "") + "</div>" +
         '<button type="button" class="icon-close" data-pin-compare="' + esc(p.id) + '" aria-label="Remove ' + esc(p.name) + '">×</button></div></th>'
       ).join("") +
       "</tr></thead><tbody>" +
@@ -1591,8 +1598,9 @@
         : (evs.length > 1 ? " · " + evs.length + " papers" : "");
 
       return '<div class="tl-row">' +
-        '<button type="button" class="tl-name-btn" data-jump-atlas="' + esc(p.id) + '"><strong>' + esc(p.name) + "</strong><small>" +
+        '<div><button type="button" class="tl-name-btn" data-jump-atlas="' + esc(p.id) + '"><strong>' + esc(p.name) + "</strong><small>" +
         esc(p.country + " · " + p.period + (age ? " · " + age + " yrs" : "") + paperNote) + "</small></button>" +
+        (p.page_url ? '<a class="trial-page-mini-link" href="' + esc(p.page_url) + '">Full trial page ↗</a>' : "") + "</div>" +
         '<div class="tl-track">' + grids +
         '<span class="tl-start-tag" style="left:' + left + '%">' + esc(sYr) + "</span>" +
         '<div class="tl-bar' + (isOngoing ? "" : " fixed") + '" style="left:' + left + "%;width:" + width + "%;background:" + color + ";color:" + color + '" title="' + esc(p.period) + '"></div>' +
@@ -3261,7 +3269,8 @@
         backlinksSec("Concepts & #tags", byKind("tag")) +
         backlinksSec("Linked trials", byKind("trial")) +
         '<div class="net-ins-actions">' +
-        '<button type="button" class="solid-link" data-jump-atlas="' + esc(p.id) + '">Open Atlas dossier →</button>' +
+        (p.page_url ? '<a class="solid-link" href="' + esc(p.page_url) + '">Full trial page →</a>' : "") +
+        '<button type="button" class="' + (p.page_url ? "ghost-link" : "solid-link") + '" data-jump-atlas="' + esc(p.id) + '">Atlas dossier</button>' +
         '<button type="button" class="pin-mini-btn' + (pinned ? " pinned" : "") + '" data-pin-compare="' + esc(p.id) + '">' + (pinned ? "Pinned ✓" : "+ Compare") + "</button></div>";
     } else if (sel.kind === "paper" && sel.isArchive) {
       const pub = sel.meta;
@@ -4554,7 +4563,7 @@
   }
 
   async function init() {
-    atlas = await readJSON("data/atlas.json?v=4");
+    atlas = await readJSON("data/atlas.json?v=5");
     reviewedYear = Number(String(atlas.reviewed_on || "2026").slice(0, 4)) || 2026;
     projects = byId(atlas.projects);
     sources = byId(atlas.sources);
@@ -4658,6 +4667,14 @@
       applyBrief(params.get("brief"), false);
     }
     if (params.get("view")) switchView(params.get("view"), false);
+    const reqNetTrial = params.get("trial");
+    if (params.get("view") === "network" && reqNetTrial && projects.has(reqNetTrial)) {
+      $("net-trial").value = reqNetTrial;
+      setActiveRecipeUI(reqNetTrial === "rodale-fst" ? "rodale" : "custom");
+      renderNetworkView();
+      selectNetNode("p:" + reqNetTrial, false);
+      requestAnimationFrame(() => fitNetworkGraph(false));
+    }
     if (deepLink.has("trial")) openDossier(deepLink.get("trial"), true);
     else if (deepLink.has("p")) openDossier(deepLink.get("p"), true);
     else if (deepLink.has("r")) {

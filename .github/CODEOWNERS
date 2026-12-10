@@ -1,0 +1,16 @@
+# Organic Research Atlas — Institutional Trial Stewardship Ownership
+#
+# Each long-term trial lives in its own modular JSON file under content/projects/.
+# As host institutions claim stewardship of their trial page, their verified
+# GitHub steward handle(s) can be added beside their trial file below so pull
+# requests updating that trial automatically request institutional review while
+# GitHub Actions (validate.yml) enforces Schema v3 & DOI integrity.
+
+# Core Atlas maintainers & central comparative synthesis
+* @Saurav12das
+
+# Flagship long-term trial files (ready for institutional steward assignment)
+# content/projects/rodale-fst.json @Saurav12das
+# content/projects/dok.json @fibl-steward
+# content/projects/wicst.json @uw-wicst-steward
+# content/projects/russell-ranch.json @ucdavis-steward

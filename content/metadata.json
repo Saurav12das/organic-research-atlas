@@ -73,6 +73,10 @@
       "measures_only",
       "catalog_only",
       "pending"
+    ],
+    "stewardship_statuses": [
+      "atlas_indexed",
+      "institution_verified"
     ]
   }
 }

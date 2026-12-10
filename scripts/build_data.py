@@ -10,6 +10,8 @@ import sys
 from tempfile import TemporaryDirectory
 from urllib.parse import urlparse
 
+import build_trial_pages
+
 ROOT = Path(__file__).resolve().parents[1]
 CONTENT = ROOT / "content"
 DATA = ROOT / "data"
@@ -95,6 +97,7 @@ def load_content(content_dir=CONTENT):
     transition_statuses = set(vocab.get("transition_statuses", []))
     pub_types = set(vocab.get("publication_types", []))
     pub_statuses = set(vocab.get("publication_statuses", []))
+    stewardship_statuses = set(vocab.get("stewardship_statuses", []))
 
     seen_source_ids = set()
     for s in sources:
@@ -162,6 +165,24 @@ def load_content(content_dir=CONTENT):
 
         used_sources.update(raw["sources"])
 
+        stewardship = raw.get("stewardship")
+        if stewardship is not None:
+            st_status = stewardship.get("status")
+            if stewardship_statuses and st_status not in stewardship_statuses:
+                raise ValueError(f"Unknown stewardship status for {pid}: {st_status!r}")
+            if stewardship.get("steward_url") is not None:
+                require_https(stewardship["steward_url"], f"project {pid} steward_url")
+            if stewardship.get("last_verified") is not None:
+                try:
+                    datetime.date.fromisoformat(stewardship["last_verified"])
+                except ValueError as exc:
+                    raise ValueError(f"Invalid stewardship last_verified for {pid}: {stewardship['last_verified']!r}") from exc
+
+        profile = raw.get("profile")
+        if profile is not None:
+            for idx, ds in enumerate(profile.get("datasets") or []):
+                require_https(ds.get("url"), f"project {pid} dataset[{idx}]")
+
         project = {
             "id": pid,
             "name": raw["name"],
@@ -187,6 +208,11 @@ def load_content(content_dir=CONTENT):
             "control_arm": raw.get("control_arm"),
             "sources": raw["sources"],
         }
+        if stewardship is not None:
+            project["stewardship"] = stewardship
+        if profile is not None:
+            project["profile"] = profile
+            project["page_url"] = f"trials/{pid}/"
         projects.append(project)
 
         for c in raw.get("contributions", []):
@@ -446,6 +472,7 @@ def main():
 
     catalog = load_content()
     atlas_text = json.dumps(catalog, indent=2, ensure_ascii=False) + "\n"
+    trial_pages = build_trial_pages.build_trial_pages(catalog, ROOT)
 
     with TemporaryDirectory(dir=DATA) as folder:
         tmp = Path(folder)
@@ -467,6 +494,10 @@ def main():
             db_path = DATA / "atlas.sqlite"
             if not db_path.exists() or sqlite_snapshot(db_path) != sqlite_snapshot(tmp / "atlas.sqlite"):
                 mismatches.append("atlas.sqlite")
+            for rel, html_text in trial_pages.items():
+                page_path = ROOT / rel
+                if not page_path.exists() or page_path.read_text(encoding="utf-8") != html_text:
+                    mismatches.append(rel)
             if mismatches:
                 print(
                     f"Out-of-date exports detected ({', '.join(mismatches)}). "
@@ -477,16 +508,20 @@ def main():
             print(
                 f"OK: {len(catalog['projects'])} projects, {len(catalog['researchers'])} researchers, "
                 f"{len(catalog['evidence'])} findings, {len(catalog['publications'])} archived publications, "
-                f"{len(catalog['sources'])} sources."
+                f"{len(catalog['sources'])} sources, {len(trial_pages)} trial page(s)."
             )
             return
 
         for name in ("atlas.json", "atlas.sqlite", "researchers.csv", "publications.csv"):
             (tmp / name).replace(DATA / name)
+        for rel, html_text in trial_pages.items():
+            page_path = ROOT / rel
+            page_path.parent.mkdir(parents=True, exist_ok=True)
+            page_path.write_text(html_text, encoding="utf-8")
         print(
             f"Built data exports: {len(catalog['projects'])} projects, {len(catalog['researchers'])} researchers, "
             f"{len(catalog['evidence'])} findings, {len(catalog['publications'])} archived publications, "
-            f"{len(catalog['sources'])} sources."
+            f"{len(catalog['sources'])} sources, {len(trial_pages)} trial page(s)."
         )
 
 
