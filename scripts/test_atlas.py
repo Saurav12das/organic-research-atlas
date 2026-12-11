@@ -480,6 +480,19 @@ class AtlasBuildTests(unittest.TestCase):
                     continue
                 self.assertGreaterEqual(markup.count(f'href="../../?view={name}"'), 2, f"{page.parent.name}: top bar and tab bar link to {name}")
 
+    def test_about_page_names_its_contact_as_recorded(self):
+        """The About page shows the contact the steward asked for, and its ORCID iD matches the researcher record."""
+        root = build_data.ROOT
+        about = (root / "js" / "views" / "about.js").read_text(encoding="utf-8")
+        for text in ("saurav.das@rodaleinstitute.org", "Director, Farming Systems Trial", "Rodale Institute",
+                     "Kutztown, Pennsylvania", "connection, communication and networking"):
+            self.assertIn(text, about)
+        person = next(r for r in self.catalog["researchers"] if r["id"] == "saurav-das")
+        self.assertIn(f'orcid: "{person["orcid"]}"', about)
+        # Reachable from every page: the footer of each view and the generated trial pages.
+        present = (root / "js" / "lib" / "present.js").read_text(encoding="utf-8")
+        self.assertIn('?view=about" data-nav="about"', present)
+
     def test_design_keeps_a_white_ground_and_square_corners(self):
         """Boxes, buttons and inputs are square; only point marks (dots, map markers) are round."""
         import re

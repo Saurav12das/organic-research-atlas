@@ -14,7 +14,7 @@ The first versioned release. Schema version 4.
 
 ### Dataset
 
-- 24 studies, 48 findings, 37 researchers, 75 sources and 71 archived papers,
+- 24 studies, 53 findings, 37 researchers, 79 sources and 71 archived papers,
   with sources last reviewed on 2026-12-07.
 - **Numbers are shown whichever way a result points.** Until now a finding
   could carry only one value, so results reported as a range stayed in the
@@ -27,9 +27,9 @@ The first versioned release. Schema version 4.
   or why there is none (`estimate_note`). A range that spans no difference
   is shown as both higher and lower, and a 95% interval that includes no
   difference as "No clear difference". Findings with a number box rise from
-  11 to 20 (FST: from 2 to 6). A test now fails if a finding quotes a
+  11 to 24 (FST: from 2 to 10). A test now fails if a finding quotes a
   percentage without a number, linked values or a note.
-- Every finding was re-read against its paper's abstract (41 of 48 have
+- Every finding was re-read against its paper's abstract (46 of 53 have
   one; see below). Corrections:
   - Rodale FST 1999 drought: the soybean results are assigned to their
     systems (legume-based 196%, manure-based 152% of conventional), the four
@@ -92,8 +92,8 @@ The first versioned release. Schema version 4.
   (doi:10.1016/j.jafr.2026.102661), which the trial page names under the
   design. That paper's archive record, until now a pending placeholder, is
   complete.
-- The Rodale Farming Systems Trial carries 18 findings from 18 papers, up
-  from 2. The 16 additions are papers already in the trial's archive. Each
+- The Rodale Farming Systems Trial carries 23 findings from 23 papers, up
+  from 2. The 21 additions are papers already in the trial's archive. Each
   finding was written after re-reading the paper's published abstract, except
   Drinkwater et al. 1998, which rests on the archive record because no
   abstract could be retrieved. They cover crop yield, soil,
@@ -101,6 +101,30 @@ The first versioned release. Schema version 4.
   include results that do not favour the organic systems. A paper in a
   study's archive that backs a finding now links to it. A finding that has
   results by system links to them ("Values for each system").
+- Five more Rodale FST papers with numbers, each read from its abstract:
+  - Graham et al. 2025, carbon footprint (modelled): emissions per hectare
+    25–37% lower in the manure-based and 52–74% lower in the legume-based
+    system than conventional (1.25–1.72 t CO₂-eq per hectare per year).
+    Shown next to the number: counting CO₂ from composting the manure
+    raised the manure-based system's emissions by 103–122%.
+  - Pearsons et al. 2022: maize and wheat yields 10–13% lower under reduced
+    tillage, with no significant effect on grain quality; quality differed
+    by system in both directions (maize protein highest in the manure-based
+    system, soybean protein in the legume-based, wheat protein, ash and
+    sulfur in the conventional).
+  - Mukherjee et al. 2020: tomato vitamin C 40% higher in the manure-based
+    system than conventional in 2005, one crop in one year.
+  - Ryan et al. 2010: four to seven times the weed biomass in organic maize
+    with equivalent yields; mechanical weed control worked poorly. Its DOI is
+    added to the archive record.
+  - Das et al. 2026: grain ergothioneine highest in the conventional
+    reduced-tillage system; organic soils held more microbial biomass and
+    soil ergothioneine. No number: the abstract gives none.
+  By direction: two numbers are lower than the comparator (emissions per
+  hectare, reduced-tillage yield), two are higher (tomato vitamin C, weed
+  biomass) and one finding is in words, with grain ergothioneine highest in
+  the conventional system.
+- A new outcome domain, **Greenhouse gases**, for the carbon-footprint result.
 - **New: results by system.** A `series` block on a study records one measure
   for each management system over one or more periods, with the paper it was
   read from. Sixteen series (59 values) across five trials are included.
@@ -157,6 +181,15 @@ The first versioned release. Schema version 4.
 - Data page: licence, version, citation in plain text and BibTeX, how complete
   the records are by field and by study, and the new tables documented.
 - Every page footer states the version and licences.
+- **About and contact**, a new page (`?view=about`): why the atlas exists,
+  its goal of connection, communication and networking, how its findings
+  divide between food, environment and society (counted from the data:
+  27, 21 and 5 of 53), how to join the network, and contact details for
+  Saurav Das, Director, Farming Systems Trial, Rodale Institute. Linked from
+  the top bar, every footer, and an icon in the phone top bar.
+- The top bar fits at every width. Between 861 and 1280 pixels the search box
+  shrinks to its icon, and below 1040 the wordmark and button text are
+  hidden; the bar previously overflowed by up to 229 pixels at 861.
 - Visitor counting is off unless a site owner switches it on in
   `js/config.js`. It uses no cookies and respects "Do Not Track".
 

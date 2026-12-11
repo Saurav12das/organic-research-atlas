@@ -19,6 +19,7 @@ export const DOMAINS = {
   "Pest & weed ecology": { short: "Pests & weeds", icon: "bug" },
   "Food composition": { short: "Food composition", icon: "flask" },
   Biodiversity: { short: "Biodiversity", icon: "leaf" },
+  "Greenhouse gases": { short: "Greenhouse gases", icon: "cloud" },
 };
 export const domainShort = (domain) => DOMAINS[domain]?.short || domain;
 export const domainIcon = (domain) => html`<span class="dicon" aria-hidden="true">${icon(DOMAINS[domain]?.icon || "info")}</span>`;
@@ -222,6 +223,7 @@ export function siteFoot(atlas, { base = "" } = {}) {
       ${lic.code ? html`<span>Code <a class="ext" href="${repo}/blob/main/LICENSE" target="_blank" rel="noopener">${lic.code.id}</a></span>` : ""}
     </span>
     <span>
+      <a href="${base}?view=about" data-nav="about">About and contact</a>
       <a href="${base}?view=data" data-nav="data">Download the data</a>
       <a class="ext" href="${repo}/blob/main/CHANGELOG.md" target="_blank" rel="noopener">What changed</a>
       <a class="ext" href="${repo}/issues/new/choose" target="_blank" rel="noopener">Report a problem</a>

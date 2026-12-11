@@ -15,6 +15,7 @@ const VIEWS = {
   network: { title: "People", load: () => import("./views/people.js") },
   data: { title: "Data", load: () => import("./views/data.js") },
   contribute: { title: "Add a study", load: () => import("./views/contribute.js") },
+  about: { title: "About and contact", load: () => import("./views/about.js") },
 };
 const SITE = "Organic Research Atlas";
 

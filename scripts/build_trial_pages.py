@@ -680,8 +680,10 @@ def build_trial_html(project, catalog):
     ]
     tab_labels = {"connections": "Links"}  # the tab bar has room for five letters
     current = ' aria-current="page"'
+    # About sits in the top bar and the footer; the phone tab bar keeps six tabs and shows it as an icon up top.
     topnav_html = "".join(
-        f'<a href="{href}"{current if key == "trials" else ""}>{label}</a>' for key, label, href in nav_links
+        f'<a href="{href}"{current if key == "trials" else ""}>{label}</a>'
+        for key, label, href in nav_links + [("about", "About", "../../?view=about")]
     )
     tabbar_html = "".join(
         f'<a href="{href}"{current if key == "trials" else ""}>'
@@ -717,6 +719,7 @@ def build_trial_html(project, catalog):
     <nav class="nav" aria-label="Sections">{topnav_html}</nav>
     <div class="topbar-tools">
       <button type="button" class="search-trigger" id="archive-search-open">{search_svg}<span>Search this trial's papers</span><kbd>/</kbd></button>
+      <a class="topbar-icon only-narrow" href="../../?view=about" aria-label="About and contact" title="About and contact"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="5.7"/><path d="M8 7.3v3.5M8 5.2v.1"/></svg></a>
       <a class="btn btn-sun" href="../../?view=contribute" id="contribute-link" aria-label="Add a study">Add<span class="hide-narrow">a study</span></a>
     </div>
   </header>
@@ -802,7 +805,7 @@ def build_trial_html(project, catalog):
 
   <footer class="app-foot">
     <span>{foot_left}</span>
-    <span><a href="../../">Map</a><a href="../../?view=trials">All trials</a><a href="../../?view=data">Download the data</a>
+    <span><a href="../../">Map</a><a href="../../?view=trials">All trials</a><a href="../../?view=data">Download the data</a><a href="../../?view=about">About and contact</a>
       <a class="ext" href="https://github.com/{GITHUB_REPO}/blob/main/CHANGELOG.md" target="_blank" rel="noopener">What changed</a></span>
   </footer>
 

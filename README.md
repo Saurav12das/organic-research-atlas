@@ -13,6 +13,7 @@ Six views share one top bar, one search (`/` or `Ctrl+K` / `⌘K`) and one visua
 - **People** (`?view=network`): a sortable, searchable directory of credited researchers with a filter by country (`?country=`), a chart of how each researcher is documented, and the cross-study links the data can actually document.
 - **Data** (`?view=data`): SQLite, JSON and CSV downloads, the licence, how complete the records are (by field and by study), what each table holds, example queries and how to cite in plain text or BibTeX.
 - **Add a study** (`?view=contribute`): paste a DOI to fill in the citation from Crossref and OpenAlex, describe the study and one finding, and open a pre-filled GitHub issue for review.
+- **About and contact** (`?view=about`): why the atlas exists and what it is for (connection, communication and networking), how its findings divide between food, environment and society (counted live from the data), how to join the network, and who to write to.
 - **Trial pages** (`/trials/<id>/`): a full profile for studies with a `profile` block in `content/projects/<id>.json` (currently the [Rodale Institute Farming Systems Trial](https://saurav12das.github.io/organic-research-atlas/trials/rodale-fst/)): design and treatments, milestones, results by system with the years each value covers, findings, a filterable publication archive with a topic-by-decade chart, people, datasets and stewardship. These pages are generated as complete HTML by `scripts/build_trial_pages.py`, so they are readable and indexable without JavaScript.
 
 ## How the front end is organised
@@ -24,7 +25,7 @@ There is no build step and no framework. The site is static HTML, one stylesheet
 | `index.html` | The shell: top bar, the seven view containers, search dialog |
 | `css/atlas.css` | All styles, including design tokens, the phone layout and print rules |
 | `js/app.js` | Loads the data, routes between views, owns the global search |
-| `js/views/*.js` | One module per view (`map`, `evidence`, `connections`, `trials`, `people`, `data`, `contribute`), loaded on first use |
+| `js/views/*.js` | One module per view (`map`, `evidence`, `connections`, `trials`, `people`, `data`, `contribute`, `about`), loaded on first use |
 | `js/lib/store.js` | Loads `data/atlas.json` and derives the lookups the views share |
 | `js/lib/present.js`, `charts.js`, `search.js`, `util.js` | Shared rendering of findings, header bands, callouts and citations; chart builders; synonym search; small helpers |
 | `js/lib/series.js` | Results by system: shapes a series and draws it (bars for one period, lines for several), with its table view and readouts |
@@ -52,14 +53,14 @@ Blue and orange mark direction only; neither means "better". Text is always in i
 
 ## Working with the data
 
-- [Modular source files](content/) (`content/metadata.json`, `content/sources.json`, `content/researchers.json`, and one file per trial under `content/projects/`) are the editable source of truth (currently **24 studies** [20 trials and cohorts plus 3 systematic reviews and 1 cohort added for balance on food and health], **37 researchers**, **48 structured evidence findings**, **16 result series holding 59 values**, **71 Rodale FST archived publication records**, and **75 primary sources**).
+- [Modular source files](content/) (`content/metadata.json`, `content/sources.json`, `content/researchers.json`, and one file per trial under `content/projects/`) are the editable source of truth (currently **24 studies** [20 trials and cohorts plus 3 systematic reviews and 1 cohort added for balance on food and health], **37 researchers**, **53 structured evidence findings**, **16 result series holding 59 values**, **71 Rodale FST archived publication records**, and **79 primary sources**).
 - [SQLite database](data/atlas.sqlite) contains the complete index, protocol-level evidence, trial publication archives (`publications`, `publication_tags`, `publication_researchers`), and `shared_projects` relationship view.
 - [Compiled JSON](data/atlas.json) is generated for the static web app and downstream tools.
 - [Directory CSV](data/researchers.csv) contains one row per researcher and project credit (and the app exports filtered CSVs directly), while [Publications CSV](data/publications.csv) exports trial bibliographic archives with verification provenance.
 - [Series CSV](data/series.csv) contains one row per value in a result series, with its system, period, unit, reference system and source.
 - The review date describes the indexed source check. A role or affiliation refers to the cited project or publication and may have changed. Points represent approximate trial towns, regions, or research institutions.
 
-Inclusion reflects public documentation, and `shared_projects` identifies a documented research connection. Researchers named in public sources have not thereby joined a network; collaboration signals are strictly opt-in. Submit additions, opt-in profiles, or corrections using the [Add a study](https://saurav12das.github.io/organic-research-atlas/?view=contribute) form or the [review form](https://github.com/Saurav12das/organic-research-atlas/issues/new?template=add-researcher.yml).
+Inclusion reflects public documentation, and `shared_projects` identifies a documented research connection. Researchers named in public sources have not thereby joined a network; collaboration signals are strictly opt-in. Submit additions, opt-in profiles, or corrections using the [Add a study](https://saurav12das.github.io/organic-research-atlas/?view=contribute) form or the [review form](https://github.com/Saurav12das/organic-research-atlas/issues/new?template=add-researcher.yml). To join the network without GitHub, write to the address on the [About and contact](https://saurav12das.github.io/organic-research-atlas/?view=about) page.
 
 ### Database structure (Schema v4)
 
@@ -126,7 +127,7 @@ ORDER BY project, a.name, b.name;
 
 ### How a finding's number is chosen
 
-The same rule applies whichever way a result points. When the source gives a number for the finding's main outcome, the finding shows it in its number box: one value (`estimate`, with its 95% interval when reported) or the range the source gives across crops, systems or fractions (`estimate_low`, `estimate_high`, drawn as a span). Each number carries an `estimate_label` saying what it measures. A number the atlas computed from the paper's own figures, such as a percentage from two reported yields, says so in `estimate_note`. A finding that quotes figures but has no single number either links the values behind it (a series with its `evidence_id`) or says why in `estimate_note`. A 95% interval that includes no difference is shown as "No clear difference", whatever the point estimate. `python3 -m unittest` checks all of this (`test_numbers_are_shown_whichever_way_they_point`).
+The same rule applies whichever way a result points. When the source gives a number for the finding's main outcome, the finding shows it in its number box: one value (`estimate`, with its 95% interval when reported) or the range the source gives across crops, systems or fractions (`estimate_low`, `estimate_high`, drawn as a span). Each number carries an `estimate_label` saying what it measures. A number the atlas computed from the paper's own figures, such as a percentage from two reported yields, says so in `estimate_note`. A finding that quotes figures but has no single number either links the values behind it (a series with its `evidence_id`) or says why in `estimate_note`. A 95% interval that includes no difference is shown as "No clear difference", whatever the point estimate. `python3 -m unittest` checks all of this (`test_numbers_are_shown_whichever_way_they_point`). A paper in a study's archive backs at most one finding, so no paper is counted twice in the charts or the Connections view (`test_findings_linked_from_the_archive_cite_the_same_paper`); when one paper reports several results, the finding's text and `estimate_note` carry the others.
 
 ### Adding results by system
 

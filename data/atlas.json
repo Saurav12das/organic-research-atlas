@@ -465,6 +465,30 @@
       "title": "Barański et al. · Higher antioxidant and lower cadmium concentrations and lower incidence of pesticide residues in organically grown crops (British Journal of Nutrition)",
       "url": "https://pubmed.ncbi.nlm.nih.gov/24968103/",
       "doi": "10.1017/S0007114514001366"
+    },
+    {
+      "id": "pa-footprint-2025",
+      "title": "Graham et al. · Carbon footprint of organic and conventional arable crop systems (modelled)",
+      "url": "https://doi.org/10.1017/S1742170525100069",
+      "doi": "10.1017/S1742170525100069"
+    },
+    {
+      "id": "pa-tillage-2022",
+      "title": "Pearsons et al. · Reduced tillage, long-term yields and grain quality",
+      "url": "https://doi.org/10.3390/su14020631",
+      "doi": "10.3390/su14020631"
+    },
+    {
+      "id": "pa-vegetables-2020",
+      "title": "Mukherjee et al. · Nutritional level of vegetables under organic and conventional management",
+      "url": "https://doi.org/10.3390/su12218965",
+      "doi": "10.3390/su12218965"
+    },
+    {
+      "id": "pa-weeds-2010",
+      "title": "Ryan et al. · Apparent maize tolerance to weed competition in organic systems",
+      "url": "https://doi.org/10.1111/j.1365-3180.2009.00750.x",
+      "doi": "10.1111/j.1365-3180.2009.00750.x"
     }
   ],
   "researchers": [
@@ -1318,7 +1342,11 @@
         "pa-oats-2022",
         "pa-maize-2025",
         "pa-biota-1990",
-        "pa-ergo-2026"
+        "pa-ergo-2026",
+        "pa-footprint-2025",
+        "pa-tillage-2022",
+        "pa-vegetables-2020",
+        "pa-weeds-2010"
       ],
       "stewardship": {
         "status": "atlas_indexed",
@@ -2977,6 +3005,131 @@
       "transition_status": "Conversion (<5 yrs)"
     },
     {
+      "id": "rodale-fst-e19",
+      "project_id": "rodale-fst",
+      "source_id": "pa-footprint-2025",
+      "year": 2025,
+      "outcome_domain": "Greenhouse gases",
+      "exposure": "Manure-based and legume-based organic systems, modelled baseline",
+      "comparator": "Conventional system",
+      "outcome": "Greenhouse gas emissions per hectare per year (carbon footprint)",
+      "finding": "In the baseline models, the conventional system had the highest emissions per hectare, 1.25–1.72 t CO₂-eq per hectare per year. The manure-based organic system was 25–37% lower (0.94–1.09 t) and the legume-based organic system 52–74% lower (0.33–0.83 t). Per kilogram of maize, emissions were 0.19–0.26 kg CO₂-eq in the conventional system, 0.13–0.16 kg in the manure-based and 0.07–0.17 kg in the legume-based system.",
+      "limitation": "Modelled, not measured in the field. Each range spans two models, an IPCC Tier 3 model (COMET-Farm) and a Tier 2 model (Cool Farm Tool), and the Tier 3 model gave emissions about 27% higher. The baseline leaves out CO₂ from composting the manure; counting it is a secondary, modelled analysis based on estimated, not measured, composting emissions. The authors call for better measurement of emissions from compost and other organic fertility sources, a full life-cycle assessment and in-field measurements.",
+      "measure": "Percent difference in greenhouse gas emissions per hectare",
+      "estimate": null,
+      "unit": "%",
+      "ci95_low": null,
+      "ci95_high": null,
+      "estimate_low": -74,
+      "estimate_high": -25,
+      "estimate_label": "Emissions per hectare: legume-based −74 to −52%, manure-based −37 to −25%, against conventional",
+      "estimate_qualifier": null,
+      "estimate_note": "Baseline models only. Counting estimated CO₂ from composting the manure raised the manure-based system's emissions by 103–122%; the abstract does not give the adjusted totals, so the atlas does not set them against the conventional system.",
+      "sampling_depth_cm": null,
+      "esm_standardized": null,
+      "transition_status": "Mature (>=5 yrs)"
+    },
+    {
+      "id": "rodale-fst-e20",
+      "project_id": "rodale-fst",
+      "source_id": "pa-tillage-2022",
+      "year": 2022,
+      "outcome_domain": "Crop yield",
+      "exposure": "Reduced tillage in the conventional, legume-based and manure-based systems",
+      "comparator": "Full tillage in the same systems",
+      "outcome": "Maize and wheat grain yield, and grain quality",
+      "finding": "Maize and wheat yields were 10–13% lower under reduced tillage, but grain quality, including protein, fat, starch, energy and mineral concentrations, was not significantly affected by it. Quality differed more between farming systems, and not in one direction: maize protein was highest in the manure-based system (8.1%) and soybean protein in the legume-based system (40.4%), while wheat protein (12.9%), ash (2.0%) and sulfur (1430 ppm) were highest in the conventional system. Oat quality was largely consistent between the two organic systems.",
+      "limitation": "The headline number compares tillage regimes, not organic and conventional management, and the abstract does not break it down by system or by year. For grain quality it gives a value only for the highest system in each crop, so the size of those differences is not shown.",
+      "measure": "Percent difference in grain yield",
+      "estimate": null,
+      "unit": "%",
+      "ci95_low": null,
+      "ci95_high": null,
+      "estimate_low": -13,
+      "estimate_high": -10,
+      "estimate_label": "Maize and wheat yield, reduced against full tillage",
+      "estimate_qualifier": null,
+      "estimate_note": null,
+      "sampling_depth_cm": null,
+      "esm_standardized": null,
+      "transition_status": "Mature (>=5 yrs)"
+    },
+    {
+      "id": "rodale-fst-e21",
+      "project_id": "rodale-fst",
+      "source_id": "pa-vegetables-2020",
+      "year": 2020,
+      "outcome_domain": "Food composition",
+      "exposure": "Tomatoes from the manure-based organic system, 2005",
+      "comparator": "Tomatoes from the conventional system, 2005",
+      "outcome": "Vitamin C in tomatoes, peppers and carrots",
+      "finding": "Tomatoes from the manure-based organic system had 40% more vitamin C than conventional tomatoes in 2005. A non-native mycorrhizal inoculum lowered carrot vitamin C in 2004 in both systems, by 87% in conventional and 28% in manure-based plots. The authors conclude that the manure-based system tended to raise nutrient concentrations in vegetables, and that the inoculum's effects were inconclusive.",
+      "limitation": "Two seasons, 2004 and 2005, with vegetables grown only in the manure-based and conventional systems. The 40% difference is for one crop in one year, and the abstract does not say whether it was statistically significant; it describes the overall pattern as a tendency.",
+      "measure": "Percent difference in vitamin C content",
+      "estimate": 40,
+      "unit": "%",
+      "ci95_low": null,
+      "ci95_high": null,
+      "estimate_low": null,
+      "estimate_high": null,
+      "estimate_label": "Tomato vitamin C, manure-based against conventional, 2005",
+      "estimate_qualifier": null,
+      "estimate_note": null,
+      "sampling_depth_cm": null,
+      "esm_standardized": null,
+      "transition_status": "Mature (>=5 yrs)"
+    },
+    {
+      "id": "rodale-fst-e22",
+      "project_id": "rodale-fst",
+      "source_id": "pa-ergo-2026",
+      "year": 2026,
+      "outcome_domain": "Food composition",
+      "exposure": "Legume-based and manure-based organic systems, under full and reduced tillage",
+      "comparator": "Conventional system under the same tillage regimes",
+      "outcome": "Ergothioneine in grain and soil",
+      "finding": "Grain ergothioneine, and the share of it partitioned from soil into grain, were highest in the conventional reduced-tillage system, where herbicide use (glyphosate, atrazine and 2,4-D) raised oxidative stress. The organic systems held more microbial biomass and more residual soil ergothioneine but moved less of it into grain. Reduced tillage raised grain ergothioneine in every system.",
+      "limitation": "Cross-sectional across treatments. Oxidative stress was represented by a semi-quantitative index built from literature-based toxicity weights, not measured in the plants, and microbial biomass explained little of the variation in grain ergothioneine (R² below 0.2).",
+      "measure": null,
+      "estimate": null,
+      "unit": null,
+      "ci95_low": null,
+      "ci95_high": null,
+      "estimate_low": null,
+      "estimate_high": null,
+      "estimate_label": null,
+      "estimate_qualifier": null,
+      "estimate_note": "No headline number: the abstract reports which system was highest, not by how much.",
+      "sampling_depth_cm": null,
+      "esm_standardized": null,
+      "transition_status": "Mature (>=5 yrs)"
+    },
+    {
+      "id": "rodale-fst-e23",
+      "project_id": "rodale-fst",
+      "source_id": "pa-weeds-2010",
+      "year": 2010,
+      "outcome_domain": "Pest & weed ecology",
+      "exposure": "Manure-based and legume-based organic maize, in an experiment nested in the trial, 2005–06",
+      "comparator": "Conventional maize",
+      "outcome": "Weed biomass and maize yield, under standard management and kept weed-free",
+      "finding": "Under standard management all systems produced equivalent maize yields, although weedy plant biomass in the organic treatments was four to seven times that in conventional maize. Kept weed-free, the organic systems showed a higher yield capacity, which with greater crop competitiveness explained the apparent tolerance. Mechanical weed control worked poorly in the organic systems, and the authors give this as the main reason organic maize did not out-yield conventional maize under standard management.",
+      "limitation": "Two seasons. Weed density was manipulated to span a wide range of infestation, and the authors describe soil resource availability and faster crop growth as probable, not demonstrated, causes.",
+      "measure": "Ratio of weed biomass, organic to conventional",
+      "estimate": null,
+      "unit": "×",
+      "ci95_low": null,
+      "ci95_high": null,
+      "estimate_low": 4,
+      "estimate_high": 7,
+      "estimate_label": "Weed biomass in maize, organic against conventional",
+      "estimate_qualifier": null,
+      "estimate_note": null,
+      "sampling_depth_cm": null,
+      "esm_standardized": null,
+      "transition_status": "Mature (>=5 yrs)"
+    },
+    {
       "id": "russell-ranch-e1",
       "project_id": "russell-ranch",
       "source_id": "ranch-carbon",
@@ -4052,8 +4205,8 @@
         "matthew-ryan"
       ],
       "venue": "Weed Research 50(1):25-36",
-      "doi": null,
-      "url": "https://www.ars.usda.gov/research/publications/publication/?seqNo115=230036",
+      "doi": "10.1111/j.1365-3180.2009.00750.x",
+      "url": "https://doi.org/10.1111/j.1365-3180.2009.00750.x",
       "topics": [
         "Weeds"
       ],
@@ -4064,7 +4217,7 @@
       "finding": "Under standard management, organic and conventional corn yields were comparable despite four to seven times as much weed biomass in organic corn. Weed-free plots revealed greater yield potential in the organic systems.",
       "evidence_basis": "Article abstract",
       "status": "verified",
-      "evidence_id": null
+      "evidence_id": "rodale-fst-e23"
     },
     {
       "id": "rodale-fst-p27",
@@ -4230,7 +4383,7 @@
       "finding": "Across two seasons, most mineral differences were inconsistent or not statistically significant. Carrot vitamin C did not differ significantly by farming system in either year.",
       "evidence_basis": "Published article",
       "status": "verified",
-      "evidence_id": null
+      "evidence_id": "rodale-fst-e21"
     },
     {
       "id": "rodale-fst-p32",
@@ -4368,7 +4521,7 @@
       "finding": "Reduced tillage changed yields but not grain quality overall. Wheat yield was lower under reduced tillage in the organic manure rotation.",
       "evidence_basis": "Published article",
       "status": "verified",
-      "evidence_id": null
+      "evidence_id": "rodale-fst-e20"
     },
     {
       "id": "rodale-fst-p36",
@@ -4607,7 +4760,7 @@
       "finding": "In baseline models, annual emissions per hectare were 25–37% lower for organic manure and 52–74% lower for organic legume than for conventional management. These are model estimates, not field measurements.",
       "evidence_basis": "Modeled result",
       "status": "verified",
-      "evidence_id": null
+      "evidence_id": "rodale-fst-e19"
     },
     {
       "id": "rodale-fst-p43",
@@ -5410,7 +5563,7 @@
       "finding": "Grain ergothioneine and its partitioning from soil to grain were highest in the conventional reduced-tillage system. Organic systems held more microbial biomass and residual soil ergothioneine but moved less of it into grain, and reduced tillage raised grain ergothioneine in every system.",
       "evidence_basis": "Article abstract",
       "status": "verified",
-      "evidence_id": null
+      "evidence_id": "rodale-fst-e22"
     },
     {
       "id": "rodale-fst-pending-02",
