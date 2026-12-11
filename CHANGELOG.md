@@ -14,8 +14,73 @@ The first versioned release. Schema version 4.
 
 ### Dataset
 
-- 20 studies, 40 findings, 33 researchers, 71 sources and 71 archived papers,
+- 24 studies, 48 findings, 37 researchers, 75 sources and 71 archived papers,
   with sources last reviewed on 2026-12-07.
+- **Numbers are shown whichever way a result points.** Until now a finding
+  could carry only one value, so results reported as a range stayed in the
+  text. On the Rodale FST page that left only two numbers, both lower for the
+  organic systems (maize yield −25% in 1981–84, and a −7.6% profit gap the
+  atlas computed), while +16 to +132% soil carbon was in words. A finding
+  can now hold a reported range (`estimate_low`, `estimate_high`), a label
+  saying what its number measures (`estimate_label`, required), a qualifier
+  (`about`, `at least`, `more than`) and a note on how a number was computed
+  or why there is none (`estimate_note`). A range that spans no difference
+  is shown as both higher and lower, and a 95% interval that includes no
+  difference as "No clear difference". Findings with a number box rise from
+  11 to 20 (FST: from 2 to 6). A test now fails if a finding quotes a
+  percentage without a number, linked values or a note.
+- Every finding was re-read against its paper's abstract (41 of 48 have
+  one; see below). Corrections:
+  - Rodale FST 1999 drought: the soybean results are assigned to their
+    systems (legume-based 196%, manure-based 152% of conventional), the four
+    results show as a −62 to +96% range, a soybean series joins the maize one,
+    and the abstract's statement that organic maize out-yielded conventional
+    in four of the five drought years 1984–1998 is added.
+  - Rodale FST soil carbon 2025: total nitrogen, higher in both organic
+    systems, is added, with the authors' caveat on manure brought in from
+    outside the manure-based system. The same caveat is added to the 2021
+    soil carbon finding (+16 to +132%).
+  - Rodale FST 2005 (Pimentel et al.): "~30% less fossil energy" is removed
+    because the abstract gives no figure and the full text was not checked.
+  - Rodale FST nitrogen-15 study (Harris et al. 1994): now checked against
+    its abstract. It adds that both sources lost 39% of input, the
+    year-by-year losses, the study years (1987–88) and the larger microbial
+    biomass in the legume-based system.
+  - Weed biomass (more than 4–6×) and weed seed bank (more than +40%) in the
+    organic systems now show as numbers, as lower bounds.
+  - Beltsville: maize −41% to −24% by rotation and soybean −19% shown as one
+    range; no consistent difference in wheat added.
+  - DOK 2022: rewritten to say which systems gained and lost carbon; the
+    conventional system with manure held steady.
+  - SysCom Kenya: replaced a single +12% for maize at one site with the
+    abstract's full result, −13% to +12% for maize and baby corn and −50% to
+    −30% for cabbage, French beans and potato.
+  - SysCom India: the second crop cycle, soybean and the gross margin
+    reversal (+29% conventional, then +25% organic) are added.
+  - Watsonville: lower phosphorus and potassium in organic berries added.
+  - Nafferton: "increased" corrected to "higher than conventional"; the
+    organic rotation's carbon was stable only in the subsoil.
+  - NutriNet-Santé cancer: absolute risk reduction (0.6%) added.
+  - Depth and soil-mass labels removed from findings about yield, grain or
+    fruit, where they did not apply.
+  - Wording: the FST conventional system is "Conventional", not
+    "Conventional (Control)"; Glenlea's comparison is "Conventional rotations
+    with synthetic inputs, and restored native prairie", not "chemical-
+    intensive".
+  - Not checkable from an abstract: Foulum, WICST, SysCom Bolivia, Drinkwater
+    et al. 1998, Beltsville 2009, CEFS and Neely-Kinyon have none online, and
+    Glenlea's source is a general review. They are unchanged.
+- **New studies on food and health**, so that the evidence on organic food is
+  not drawn from two French and Cypriot studies alone: the Million Women Study
+  (Bradbury et al. 2014; 623,080 UK women; all cancer RR 1.03, 95% CI
+  0.99–1.07), and three reviews, Dangour et al. 2009 (no difference in
+  nutrient quality), Smith-Spangler et al. 2012 (no strong evidence organic
+  food is more nutritious; detectable pesticide residues 30 percentage points
+  less likely) and Barański et al. 2014 (polyphenols +19% to +69%; protein,
+  amino acids and fibre lower; residues 11% against 46% of samples). Figures
+  come from the abstracts, and for Bradbury and Barański also from the
+  open-access full text. Differences in percentage points have their own
+  scale (`unit` `pp`).
 - The Rodale Farming Systems Trial design is corrected. The trial has four
   replications in a split-split plot design: tillage is the main plot,
   cropping system the sub-plot and three rotation entry points the
@@ -30,14 +95,15 @@ The first versioned release. Schema version 4.
 - The Rodale Farming Systems Trial carries 18 findings from 18 papers, up
   from 2. The 16 additions are papers already in the trial's archive. Each
   finding was written after re-reading the paper's published abstract, except
-  Drinkwater et al. 1998 and Harris et al. 1994, which rest on the archive
-  record because no abstract could be retrieved. They cover crop yield, soil,
+  Drinkwater et al. 1998, which rests on the archive record because no
+  abstract could be retrieved. They cover crop yield, soil,
   nutrient cycling, weeds, economics, food composition and soil biota, and
   include results that do not favour the organic systems. A paper in a
-  study's archive that backs a finding now links to it.
+  study's archive that backs a finding now links to it. A finding that has
+  results by system links to them ("Values for each system").
 - **New: results by system.** A `series` block on a study records one measure
   for each management system over one or more periods, with the paper it was
-  read from. Fifteen series (57 values) across five trials are included.
+  read from. Sixteen series (59 values) across five trials are included.
   Eight come from records already checked in this atlas, one from the abstract
   of Lorenz et al. 2025 (Rodale FST soil carbon stocks), and six were read from
   the tables of two open-access papers (Forster et al. 2013 for SysCom India,

@@ -308,6 +308,76 @@ class AtlasBuildTests(unittest.TestCase):
         text = findings[drought["evidence_id"]]["finding"]
         for system in ("MNR", "LEG"):
             self.assertIn(f"{100 + mean(drought, (system,), 1999):.0f}%", text)
+        # The soybean results from the same drought year, and the range that spans all four.
+        soybean = series["rodale-fst-s8"]
+        self.assertEqual(soybean["evidence_id"], drought["evidence_id"])
+        for system in ("MNR", "LEG"):
+            self.assertIn(f"{100 + mean(soybean, (system,), 1999):.0f}%", text)
+        values = [p["value"] for s in (drought, soybean) for p in s["points"]]
+        finding = findings[drought["evidence_id"]]
+        self.assertEqual((finding["estimate_low"], finding["estimate_high"]), (min(values), max(values)))
+
+    def test_numbers_are_shown_whichever_way_they_point(self):
+        """A finding that quotes a percentage carries a number, links the values behind it, or says why not.
+
+        Before this rule, only results that were lower for the organic system had a number box:
+        positive results such as +16 to +132% soil carbon were reported as ranges, which the
+        schema could not hold, and stayed in the text.
+        """
+        import re
+
+        import build_trial_pages
+
+        linked = {s["evidence_id"] for s in self.catalog["series"] if s.get("evidence_id")}
+        quotes = re.compile(r"\d\s?%|percentage points|\d+ points")
+        for e in self.catalog["evidence"]:
+            if not quotes.search(e["finding"]):
+                continue
+            numbered = e.get("estimate") is not None or e.get("estimate_low") is not None
+            with self.subTest(finding=e["id"]):
+                self.assertTrue(numbered or e["id"] in linked or e.get("estimate_note"),
+                                "quotes a percentage but has no number box, no linked values and no note")
+
+        # Every number names what it measures, and a number the atlas computed says so.
+        for e in self.catalog["evidence"]:
+            if e.get("estimate") is not None or e.get("estimate_low") is not None:
+                self.assertTrue(e.get("estimate_label"), e["id"])
+
+        # On the FST page, the positive ranges are shown as prominently as the negative values.
+        html = build_trial_pages.build_trial_pages(self.catalog, build_data.ROOT)["trials/rodale-fst/index.html"]
+        for value in ("+16 to +132%", "−62 to +96%", "more than +40%", "more than 4–6×", "−25%", "−7.6%"):
+            self.assertIn(f"<strong>{value}</strong>", html)
+
+    def test_direction_follows_the_interval_and_the_range(self):
+        import build_trial_pages
+
+        rr = {"measure": "Adjusted relative risk", "unit": "RR", "estimate": 1.03, "ci95_low": 0.99, "ci95_high": 1.07}
+        self.assertEqual(build_trial_pages.direction(rr)[0], "zero")
+        self.assertEqual(build_trial_pages.direction({**rr, "ci95_low": 1.02, "ci95_high": 1.15})[0], "pos")
+        pct = {"measure": "Percent difference", "unit": "%"}
+        self.assertEqual(build_trial_pages.direction({**pct, "estimate_low": 16, "estimate_high": 132})[0], "pos")
+        self.assertEqual(build_trial_pages.direction({**pct, "estimate_low": -41, "estimate_high": -19})[0], "neg")
+        self.assertEqual(build_trial_pages.direction({**pct, "estimate_low": -62, "estimate_high": 96})[0], "mixed")
+        points = {"measure": "Risk difference, percentage points", "unit": "pp", "estimate": -30, "ci95_low": -37, "ci95_high": -23}
+        self.assertEqual(build_trial_pages.direction(points)[0], "neg")
+        self.assertEqual(build_trial_pages.estimate_parts(points)["value"], "−30 points")
+
+    def test_rejects_malformed_numbers(self):
+        good = {"id": "x", "measure": "Percent difference", "unit": "%", "estimate_low": 16, "estimate_high": 132,
+                "estimate_label": "Soil carbon"}
+        build_data.check_estimate(good)
+        cases = {
+            "go together": {**good, "estimate_high": None},
+            "replaces a single estimate": {**good, "estimate": 20},
+            "must be below": {**good, "estimate_low": 132, "estimate_high": 16},
+            "needs its measure": {**good, "measure": None},
+            "needs an estimate_label": {**good, "estimate_label": " "},
+            "describe a number": {"id": "x", "estimate_label": "Soil carbon"},
+            "Unknown estimate_qualifier": {**good, "estimate_qualifier": "roughly"},
+        }
+        for message, bad in cases.items():
+            with self.subTest(message), self.assertRaisesRegex(ValueError, message):
+                build_data.check_estimate(bad)
 
     def test_findings_linked_from_the_archive_cite_the_same_paper(self):
         """A paper in a study's archive that backs a finding must be the paper the finding cites."""

@@ -19,7 +19,8 @@ export function niceTicks(min, max, target = 5) {
  * Horizontal row chart: one row per item, with either a bar from a baseline
  * (`kind: "bar"`) or a point with an interval (`kind: "interval"`).
  *
- * rows: [{ id, label, sub, tag, value, lo, hi, text, tone }]   tone: "pos" | "neg" | ""
+ * rows: [{ id, label, sub, tag, value, lo, hi, range, text, tone }]   tone: "pos" | "neg" | ""
+ * range: true draws lo..hi as one span (a reported range, not an interval round a point).
  * scale: { min, max, ticks, log, baseline, format(tick) }
  * zone: { from, to } shades part of the plot (for example "below 1").
  * ends: [left, right] names the two directions under the axis.
@@ -37,12 +38,16 @@ export function rowChart({ rows, scale, kind = "bar", axisLabel = "", attr = "da
     ${scale.ticks.map((t) => html`<i class="${t === scale.baseline ? "is-base" : ""}" style="left:${pos(t).toFixed(2)}%"></i>`)}
   </div>`;
 
-  return html`<div class="rc rc--${kind}">
+  return html`<div class="rc rc--${kind} ${rows.some((r) => r.range) ? "rc--ranges" : ""}">
     ${rows.map((row) => {
       const x = pos(row.value);
       const tone = row.tone ? `tone-${row.tone}` : "";
       let marks;
-      if (kind === "bar") {
+      if (row.range && row.lo != null && row.hi != null) {
+        // A reported range has no single value: draw the whole span, no point inside it.
+        const lo = pos(row.lo);
+        marks = html`<i class="rc-span ${tone}" style="left:${lo.toFixed(2)}%;width:${Math.max(0.6, pos(row.hi) - lo).toFixed(2)}%"></i>`;
+      } else if (kind === "bar") {
         const left = Math.min(x, base);
         const width = Math.abs(x - base);
         marks = html`<i class="rc-bar ${tone} ${row.value < scale.baseline ? "is-neg" : "is-pos"}" style="left:${left.toFixed(2)}%;width:${width.toFixed(2)}%"></i>`;
@@ -61,7 +66,12 @@ export function rowChart({ rows, scale, kind = "bar", axisLabel = "", attr = "da
     <div class="rc-row rc-axis" aria-hidden="true">
       <span class="rc-label">${axisLabel}</span>
       <span class="rc-plot">
-        ${scale.ticks.map((t) => html`<em class="${t === scale.baseline ? "is-base" : ""}" style="left:${pos(t).toFixed(2)}%">${scale.format(t)}</em>`)}
+        ${scale.ticks.map((t, i) => {
+          // Every other label counted from the baseline is minor, so a narrow screen can drop it and keep 0.
+          const from = scale.ticks.indexOf(scale.baseline);
+          const minor = from >= 0 && (i - from) % 2 !== 0;
+          return html`<em class="${t === scale.baseline ? "is-base" : ""} ${minor ? "is-minor" : ""}" style="left:${pos(t).toFixed(2)}%">${scale.format(t)}</em>`;
+        })}
       </span>
       <span class="rc-value"></span>
     </div>

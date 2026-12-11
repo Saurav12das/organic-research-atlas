@@ -26,31 +26,78 @@ def signed(n):
     return ("−" + text) if n < 0 else ("+" + text if n > 0 else text)
 
 
-def estimate_parts(ev):
-    """(value, detail) for a numeric estimate, or None when the source reports no single number."""
-    est = ev.get("estimate")
-    if est is None:
+def scale_of(ev):
+    """'pct' or 'ratio' for a finding with a number (one value or a range), None without one."""
+    if ev.get("estimate") is None and ev.get("estimate_low") is None:
         return None
+    if ev.get("unit") == "pp":
+        return "points"
     measure = ev.get("measure") or ""
-    low, high = ev.get("ci95_low"), ev.get("ci95_high")
-    if ev.get("unit") == "%" or measure.lower().startswith("percent"):
-        ci = f"95% CI {signed(low)} to {signed(high)}%" if low is not None else None
-        value = signed(est) + "%"
+    return "pct" if ev.get("unit") == "%" or measure.lower().startswith("percent") else "ratio"
+
+
+def format_value(ev, v, scale):
+    """One value on a finding's scale: "+12%", "HR 0.75", "0.297", "4×"."""
+    if scale == "pct":
+        return signed(v) + "%"
+    if scale == "points":
+        return signed(v) + " points"
+    if ev.get("unit") == "×":
+        return f"{v:g}×"
+    return (ev["unit"] + " " if ev.get("unit") in ("HR", "RR") else "") + f"{v:g}"
+
+
+def estimate_parts(ev):
+    """{value, label, note, detail} for a finding's number, or None when the source reports none.
+    Mirrors estimateParts in js/lib/present.js: a range reads "+16 to +132%", a qualifier "at least +40%"."""
+    scale = scale_of(ev)
+    if not scale:
+        return None
+    est, lo, hi = ev.get("estimate"), ev.get("estimate_low"), ev.get("estimate_high")
+    if est is not None:
+        value = format_value(ev, est, scale)
+    elif scale == "pct":
+        value = f"{signed(lo)} to {signed(hi)}%"
+    elif scale == "points":
+        value = f"{signed(lo)} to {signed(hi)} points"
+    elif ev.get("unit") == "×":
+        value = f"{lo:g}–{hi:g}×"
     else:
-        ci = f"95% CI {low:g}–{high:g}" if low is not None else None
-        value = ("HR " if ev.get("unit") == "HR" else "") + f"{est:g}"
-    return value, " · ".join(x for x in (measure, ci) if x)
+        value = f"{format_value(ev, lo, scale)}–{hi:g}"
+    if ev.get("estimate_qualifier"):
+        value = f"{ev['estimate_qualifier']} {value}"
+    low, high = ev.get("ci95_low"), ev.get("ci95_high")
+    ci = None
+    if low is not None:
+        if scale == "pct":
+            ci = f"95% CI {signed(low)} to {signed(high)}%"
+        elif scale == "points":
+            ci = f"95% CI {signed(low)} to {signed(high)} points"
+        else:
+            ci = f"95% CI {low:g}–{high:g}"
+    detail = " · ".join(x for x in (ev.get("measure"), "range reported" if est is None else None, ci) if x)
+    return {"value": value, "label": ev.get("estimate_label"), "note": ev.get("estimate_note"), "detail": detail}
 
 
 def direction(ev):
-    """("pos" | "neg" | "zero", label) for a numeric estimate: where it sits against its comparator."""
+    """("pos" | "neg" | "mixed" | "zero", label): where a finding's number sits against its comparator.
+    Mirrors direction in js/lib/present.js; a range that spans the comparator is "mixed"."""
+    scale = scale_of(ev)
+    if not scale:
+        return None
+    base = 1 if scale == "ratio" else 0
+    measure = ev.get("measure") or ""
+    versus = "than at baseline" if "baseline" in measure.lower() else "than the comparator"
+    if ev.get("ci95_low") is not None and ev["ci95_low"] <= base <= ev["ci95_high"]:
+        return "zero", "No clear difference: the 95% interval includes none"
     est = ev.get("estimate")
     if est is None:
-        return None
-    measure = ev.get("measure") or ""
-    is_pct = ev.get("unit") == "%" or measure.lower().startswith("percent")
-    base = 0 if is_pct else 1
-    versus = "than at baseline" if "baseline" in measure.lower() else "than the comparator"
+        lo, hi = ev["estimate_low"], ev["estimate_high"]
+        if lo >= base and hi > base:
+            return "pos", f"Higher {versus}"
+        if hi <= base and lo < base:
+            return "neg", f"Lower {versus}"
+        return "mixed", f"Both higher and lower {versus}"
     if est > base:
         return "pos", f"Higher {versus}"
     if est < base:
@@ -107,7 +154,7 @@ def series_table(series):
     depth = f' · {escape(series["depth_cm"])}' if series.get("depth_cm") else ""
     note = f'<p class="sr-note">{escape(series["note"])}</p>' if series.get("note") else ""
     return (
-        f'<figure class="sr" data-series="{escape(series["id"])}"><figcaption><h3>{escape(series["measure"])}</h3>'
+        f'<figure class="sr" data-series="{escape(series["id"])}" id="series-{escape(series["id"])}"><figcaption><h3>{escape(series["measure"])}</h3>'
         f'<p><span>{escape(unit)}{depth}</span></p></figcaption>'
         f'<div class="table-scroll"><table class="plain sr-data"><thead><tr><th scope="col">System</th>{head}</tr></thead>'
         f'<tbody>{rows}</tbody></table></div>'
@@ -317,11 +364,20 @@ def build_trial_html(project, catalog):
             chips.append(f'<span class="badge">{transition_labels[ev["transition_status"]]}</span>')
         est = estimate_parts(ev)
         way = direction(ev)
-        estimate_html = (
-            f'<div class="estimate"><span class="estimate-dir"><i aria-hidden="true"></i>{escape(way[1])}</span>'
-            f'<strong>{escape(est[0])}</strong><span class="estimate-detail">{escape(est[1])}</span></div>'
-            if est else '<div class="estimate estimate-none"><span>Reported without a single effect size</span></div>'
-        )
+        note_html = f'<span class="estimate-note">{escape(ev["estimate_note"])}</span>' if ev.get("estimate_note") else ""
+        if est:
+            label_html = f'<span class="estimate-label">{escape(est["label"])}</span>' if est["label"] else ""
+            estimate_html = (
+                f'<div class="estimate"><span class="estimate-dir"><i aria-hidden="true"></i>{escape(way[1])}</span>'
+                f'<strong>{escape(est["value"])}</strong>{label_html}<span class="estimate-detail">{escape(est["detail"])}</span>{note_html}</div>'
+            )
+        else:
+            estimate_html = f'<div class="estimate estimate-none"><span>Reported without a single effect size</span>{note_html}</div>'
+        linked = [s for s in series_list if s.get("evidence_id") == ev["id"]]
+        series_html = (
+            '<p class="finding-series"><b>Values for each system:</b> '
+            + " · ".join(f'<a href="#series-{escape(s["id"])}">{escape(s["measure"])}</a>' for s in linked) + "</p>"
+        ) if linked else ""
         foot = (ext_link(src["url"], "Read the source") if src.get("url") else "") + (
             f'<span class="doi">doi:{escape(src["doi"])}</span>' if src.get("doi") else ""
         )
@@ -333,7 +389,7 @@ def build_trial_html(project, catalog):
             f'<div class="finding-meta"><span class="domain">{escape(ev["outcome_domain"])}</span>{year_html}</div>'
             f'<div class="finding-main"><h4>{escape(ev["outcome"])}</h4>'
             f'<p class="finding-vs"><b>{escape(ev["exposure"])}</b> <span>compared with</span> <b>{escape(ev["comparator"])}</b></p>'
-            f'<p class="finding-text">{escape(ev["finding"])}</p>{chips_html}{caveat_html}</div>'
+            f'<p class="finding-text">{escape(ev["finding"])}</p>{chips_html}{caveat_html}{series_html}</div>'
             f'<div class="finding-aside">{estimate_html}<div class="finding-foot">{foot}'
             f'<span class="cite-links"><button type="button" class="link-btn" data-cite="{escape(ev["id"])}">Copy citation</button>'
             f'<button type="button" class="link-btn" data-cite-bib="{escape(ev["id"])}">BibTeX</button></span></div></div>'

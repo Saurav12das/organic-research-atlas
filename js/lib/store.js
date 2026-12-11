@@ -1,6 +1,7 @@
 // Loads data/atlas.json once and derives the indexes every view shares.
 import { fold, uniq } from "./util.js";
 import { shapeSeries } from "./series.js";
+import { scaleOf } from "./present.js";
 
 export const CATEGORIES = {
   field: { label: "Field trial", plural: "Field trials", short: "Field", cls: "cat-field" },
@@ -20,19 +21,23 @@ const CONTINENTS = {
 };
 
 const SHORT_NAMES = {
+  "baranski-review": "Barański 2014 review",
   beltsville: "Beltsville FSP",
   "cal-core": "CAL-CORE",
   cefs: "CEFS",
   "cornell-grain": "Cornell Organic Grain",
+  "dangour-review": "Dangour 2009 review",
   dok: "DOK",
   foulum: "Foulum",
   glenlea: "Glenlea",
+  "million-women": "Million Women Study",
   nafferton: "Nafferton NFSC",
   "neely-kinyon": "Neely-Kinyon",
   nutrinet: "NutriNet-Santé",
   organiko: "ORGANIKO",
   "rodale-fst": "Rodale FST",
   "russell-ranch": "Russell Ranch",
+  "smith-spangler-review": "Stanford 2012 review",
   "upper-marlboro": "Maryland squash study",
   watsonville: "California strawberry study",
   wicst: "WICST",
@@ -96,7 +101,8 @@ export function derive(data) {
   const evidence = data.evidence.map((e) => {
     const project = projects.get(e.project_id);
     const item = { ...e, project, source: sources.get(e.source_id) || null };
-    item.scale = e.estimate == null ? null : (e.unit === "%" || /^percent/i.test(e.measure || "")) ? "pct" : "ratio";
+    item.scale = scaleOf(e);
+    item.series = [];
     item.text = fold([
       project.name, project.country, e.outcome_domain, e.outcome, e.exposure, e.comparator, e.finding, e.limitation,
       e.measure, e.sampling_depth_cm, e.transition_status, item.source?.title, ...project.crops, ...project.practices,
@@ -130,6 +136,8 @@ export function derive(data) {
     const project = projects.get(raw.project_id);
     const item = { ...shapeSeries(raw), project };
     project?.series.push(item);
+    // A finding stated in words can point at the values behind it.
+    if (raw.evidence_id) evidence.find((e) => e.id === raw.evidence_id)?.series.push(item);
     return item;
   });
 

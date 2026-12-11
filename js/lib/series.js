@@ -73,13 +73,13 @@ const diffText = (n) => signed(round1(n)) + "%";
  * (percent difference from the reference system). A series stored as a
  * difference is always drawn as one.
  */
-export function seriesFigure(s, { mode = "value", showTrial = false, base = "" } = {}) {
+export function seriesFigure(s, { mode = "value", showTrial = false, base = "", anchor = false } = {}) {
   const asDiff = mode === "diff" || s.kind === "relative";
   const multi = s.periods.length > 1;
   const unit = asDiff ? `% difference from ${s.referenceLabel.toLowerCase()}` : s.unit;
   const sourceUrl = safeUrl(s.ref?.url);
   const reportedOnly = s.periods.every((p) => p.basis === "reported");
-  return html`<figure class="sr" data-series="${s.id}">
+  return html`<figure class="sr" data-series="${s.id}" ${anchor ? html`id="series-${s.id}"` : ""}>
     <figcaption>
       ${showTrial ? html`<a class="sr-trial" href="${base}?trial=${s.project.id}" data-trial="${s.project.id}">${s.project.short || s.project.name}</a>` : ""}
       <h3>${s.measure}</h3>

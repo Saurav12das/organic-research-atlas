@@ -1,0 +1,64 @@
+{
+  "id": "dangour-review",
+  "name": "Nutritional quality of organic foods: systematic review",
+  "design": "Meta-analysis",
+  "period": "Literature 1958–2008",
+  "start_year": 1958,
+  "city": "London",
+  "region": "England",
+  "country": "United Kingdom",
+  "lat": 51.52,
+  "lng": -0.13,
+  "location_type": "Research institution",
+  "focus": "A systematic review of 50 years of studies that compared the nutrient content of organically and conventionally produced crops and livestock products.",
+  "topics": [
+    "Food composition",
+    "Nutrition",
+    "Systematic review"
+  ],
+  "practices": [],
+  "crops": [],
+  "soil": null,
+  "soil_group": null,
+  "climate": null,
+  "climate_zone": null,
+  "sources": [
+    "lshtm-nutrients-2009"
+  ],
+  "contributions": [
+    {
+      "researcher_id": "alan-dangour",
+      "institution": "Department of Epidemiology and Population Health, London School of Hygiene & Tropical Medicine",
+      "role": "First author, 2009 systematic review",
+      "source_id": "lshtm-nutrients-2009"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "dangour-review-e1",
+      "source_id": "lshtm-nutrients-2009",
+      "year": 2009,
+      "outcome_domain": "Food composition",
+      "exposure": "Organically produced crops and livestock products",
+      "comparator": "Conventionally produced crops and livestock products",
+      "outcome": "Nutrient content",
+      "finding": "Of 162 studies (137 on crops, 25 on livestock products), 55 were of satisfactory quality. In those, conventional crops had more nitrogen, and organic crops more phosphorus and higher titratable acidity. No difference was found in the other 8 of 11 crop nutrient categories, or in livestock products. The authors conclude there is no evidence of a difference in nutrient quality.",
+      "limitation": "Restricted to the most commonly reported nutrients and to peer-reviewed articles with English abstracts published up to February 2008. The review compared nutrient content only, not contaminants such as pesticide residues, and not health outcomes.",
+      "measure": null,
+      "estimate": null,
+      "unit": null,
+      "ci95_low": null,
+      "ci95_high": null,
+      "estimate_low": null,
+      "estimate_high": null,
+      "estimate_label": null,
+      "estimate_qualifier": null,
+      "estimate_note": "No single number: the review reports which nutrient categories differed, not one pooled difference.",
+      "sampling_depth_cm": null,
+      "esm_standardized": null,
+      "transition_status": "Not applicable"
+    }
+  ],
+  "nutrient_source": "Not applicable (literature review)",
+  "control_arm": "Conventionally produced foods in the same studies"
+}

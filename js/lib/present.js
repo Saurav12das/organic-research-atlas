@@ -34,35 +34,83 @@ export const GLOSSARY = {
   established: { term: "Established system", text: "Organic management in place for five years or more, past the conversion phase." },
   reference: { term: "Reference system", text: "The system the others are compared with, usually the conventional arm of the same trial. Differences are percentages of its value in the same period." },
   reported: { term: "Reported year", text: "The atlas record gives the year a value was published but not the year it was sampled, so it is placed where it was published. Hollow marks show these." },
+  range: { term: "Range reported", text: "The source gives several numbers for this outcome, for different crops, systems or fractions, rather than one effect size. The box shows the lowest and highest of them, whichever way they point." },
   narrative: { term: "No single effect size", text: "The source describes the result in words, or across many comparisons, without one headline number. The finding is listed with its direction and its main caveat." },
   pooled: { term: "Why nothing is pooled", text: "The studies differ in crop, outcome, duration and design. An average across them would not describe any real field, so each result stays on the scale its authors reported." },
 };
 /** A term a reader can select for its definition. */
 export const term = (key, label, cls = "") => html`<button type="button" class="term ${cls}" data-term="${key}">${label || GLOSSARY[key]?.term}</button>`;
 
-/** "pos" when the estimate is above the comparator, "neg" when below, null when no number is reported. */
+/**
+ * The scale a finding's number sits on: "pct" (difference in percent), "points" (a difference in
+ * percentage points, such as a risk difference), "ratio", or null when it has none.
+ */
+export function scaleOf(e) {
+  if (e.estimate == null && e.estimate_low == null) return null;
+  if (e.unit === "pp") return "points";
+  return e.unit === "%" || /^percent/i.test(e.measure || "") ? "pct" : "ratio";
+}
+const baseOf = (scale) => (scale === "ratio" ? 1 : 0);
+/** True when a finding carries a number: one value or a reported range. */
+export const hasNumber = (e) => e.estimate != null || e.estimate_low != null;
+/** Where a finding's number sits on its scale: the value, or the middle of a reported range. */
+export const numberAt = (e) => (e.estimate != null ? e.estimate : e.estimate_low != null ? (e.estimate_low + e.estimate_high) / 2 : null);
+
+/**
+ * "pos" when the number is above the comparator, "neg" when below, "mixed" when a reported range
+ * spans both sides, "zero" for no difference or a 95% interval that includes none, null when the
+ * source gives no number.
+ */
 export function direction(e) {
-  if (e.estimate == null) return null;
-  const base = e.scale === "ratio" ? 1 : 0;
+  const scale = e.scale || scaleOf(e);
+  if (!scale) return null;
+  const base = baseOf(scale);
+  if (e.ci95_low != null && e.ci95_low <= base && e.ci95_high >= base) return "zero";
+  if (e.estimate == null) {
+    if (e.estimate_low >= base && e.estimate_high > base) return "pos";
+    if (e.estimate_high <= base && e.estimate_low < base) return "neg";
+    return "mixed";
+  }
   return e.estimate > base ? "pos" : e.estimate < base ? "neg" : "zero";
 }
 export function directionLabel(e) {
   const dir = direction(e);
   if (!dir) return "";
   const versus = /baseline/i.test(e.measure || "") ? "than at baseline" : "than the comparator";
-  return dir === "pos" ? `Higher ${versus}` : dir === "neg" ? `Lower ${versus}` : "No difference";
+  if (dir === "zero") return e.ci95_low != null ? "No clear difference: the 95% interval includes none" : "No difference";
+  return dir === "pos" ? `Higher ${versus}` : dir === "neg" ? `Lower ${versus}` : `Both higher and lower ${versus}`;
 }
 
-/** { value, detail } for a numeric estimate, or null when the source reports no single number. */
+/** One value on a finding's scale, as text: "+12%", "−30 points", "HR 0.75", "0.297", "4×". */
+function formatValue(e, v, scale) {
+  if (scale === "pct") return signed(v) + "%";
+  if (scale === "points") return signed(v) + " points";
+  if (e.unit === "×") return `${v}×`;
+  return (e.unit === "HR" || e.unit === "RR" ? e.unit + " " : "") + v;
+}
+
+/**
+ * { value, label, ci, note, detail } for a finding's number, or null when the source reports none.
+ * A reported range reads "+16 to +132%"; a qualifier reads "about −30%" or "more than +40%".
+ */
 export function estimateParts(e) {
-  if (e.estimate == null) return null;
-  if (e.scale === "pct") {
-    const ci = e.ci95_low != null ? `95% CI ${signed(e.ci95_low)} to ${signed(e.ci95_high)}%` : null;
-    return { value: signed(e.estimate) + "%", ci, detail: [e.measure, ci].filter(Boolean).join(" · ") };
+  const scale = e.scale || scaleOf(e);
+  if (!scale) return null;
+  let value;
+  if (e.estimate != null) value = formatValue(e, e.estimate, scale);
+  else if (scale === "pct") value = `${signed(e.estimate_low)} to ${signed(e.estimate_high)}%`;
+  else if (scale === "points") value = `${signed(e.estimate_low)} to ${signed(e.estimate_high)} points`;
+  else if (e.unit === "×") value = `${e.estimate_low}–${e.estimate_high}×`;
+  else value = `${formatValue(e, e.estimate_low, scale)}–${e.estimate_high}`;
+  if (e.estimate_qualifier) value = `${e.estimate_qualifier} ${value}`;
+  let ci = null;
+  if (e.ci95_low != null) {
+    ci = scale === "pct" ? `95% CI ${signed(e.ci95_low)} to ${signed(e.ci95_high)}%`
+      : scale === "points" ? `95% CI ${signed(e.ci95_low)} to ${signed(e.ci95_high)} points`
+      : `95% CI ${e.ci95_low}–${e.ci95_high}`;
   }
-  const prefix = e.unit === "HR" ? "HR " : "";
-  const ci = e.ci95_low != null ? `95% CI ${e.ci95_low}–${e.ci95_high}` : null;
-  return { value: prefix + e.estimate, ci, detail: [e.measure, ci].filter(Boolean).join(" · ") };
+  const range = e.estimate == null ? "range reported" : null;
+  return { value, label: e.estimate_label || null, ci, note: e.estimate_note || null, detail: [e.measure, range, ci].filter(Boolean).join(" · ") };
 }
 
 export function methodChips(e) {
@@ -83,9 +131,11 @@ export function sourceLink(source, label) {
 
 /**
  * One finding. `showTrial` adds the trial name (omit inside a trial's own page),
- * `query` highlights search matches.
+ * `query` highlights search matches. A finding with results by system names them:
+ * as links down the trial page (`seriesAnchors`), as buttons that open them elsewhere,
+ * or not at all (`showSeries: false`, where they are already shown beside it).
  */
-export function findingBlock(e, { showTrial = true, query = null, base = "", idPrefix = "" } = {}) {
+export function findingBlock(e, { showTrial = true, query = null, base = "", idPrefix = "", seriesAnchors = false, showSeries = true } = {}) {
   const est = estimateParts(e);
   const src = e.source;
   const dir = direction(e);
@@ -102,15 +152,20 @@ export function findingBlock(e, { showTrial = true, query = null, base = "", idP
       <p class="finding-text">${mark(e.finding, query)}</p>
       ${methodChips(e)}
       ${e.limitation ? html`<p class="caveat"><b>Caveat.</b> ${mark(e.limitation, query)}</p>` : ""}
+      ${showSeries && e.series?.length ? html`<p class="finding-series"><b>Values for each system:</b> ${e.series.map((s, i) => html`${i ? " · " : ""}${seriesAnchors
+        ? html`<a href="#series-${s.id}">${s.measure}</a>`
+        : html`<button type="button" class="link-btn" data-open-series="${s.id}">${s.measure}</button>`}`)}</p>` : ""}
     </div>
     <div class="finding-aside">
       ${est
         ? html`<div class="estimate">
             <span class="estimate-dir"><i aria-hidden="true"></i>${directionLabel(e)}</span>
             <strong>${est.value}</strong>
-            <span class="estimate-detail">${measureTerm ? term(measureTerm, e.measure) : e.measure}${est.ci ? html` · ${term("ci", est.ci)}` : ""}</span>
+            ${est.label ? html`<span class="estimate-label">${est.label}</span>` : ""}
+            <span class="estimate-detail">${measureTerm ? term(measureTerm, e.measure) : e.measure}${e.estimate == null ? html` · ${term("range", "range reported")}` : ""}${est.ci ? html` · ${term("ci", est.ci)}` : ""}</span>
+            ${est.note ? html`<span class="estimate-note">${est.note}</span>` : ""}
           </div>`
-        : html`<div class="estimate estimate-none">${term("narrative", "Reported without a single effect size")}</div>`}
+        : html`<div class="estimate estimate-none">${term("narrative", "Reported without a single effect size")}${e.estimate_note ? html`<span class="estimate-note">${e.estimate_note}</span>` : ""}</div>`}
       <div class="finding-foot">
         ${sourceLink(src, "Read the source")}
         ${src?.doi ? html`<span class="doi">doi:${src.doi}</span>` : ""}

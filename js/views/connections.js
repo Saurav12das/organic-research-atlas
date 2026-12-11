@@ -5,7 +5,7 @@
 // a free-form network would make of it.
 import { $, $$, html, setHTML, plural, bindTips } from "../lib/util.js";
 import { CATEGORIES } from "../lib/store.js";
-import { hero, siteFoot, callout, direction, estimateParts, domainShort, term } from "../lib/present.js";
+import { hero, siteFoot, callout, direction, estimateParts, hasNumber, domainShort, term } from "../lib/present.js";
 import { layoutFlow, flowFigure, focusFlow } from "../lib/flow.js";
 
 const one = (key, label = key) => (key ? [{ key: String(key), label: String(label) }] : []);
@@ -26,9 +26,12 @@ const STARTS = [
 const RESULTS = {
   pos: { key: "pos", label: "Higher", long: "Higher than the comparator", tone: "pos" },
   neg: { key: "neg", label: "Lower", long: "Lower than the comparator", tone: "neg" },
-  zero: { key: "zero", label: "No difference", long: "No difference from the comparator", tone: "none" },
-  none: { key: "none", label: "In words only", long: "Described in words, no single number", tone: "none" },
+  mixed: { key: "mixed", label: "Both ways", long: "Higher in some measures, lower in others", tone: "none" },
+  zero: { key: "zero", label: "No clear difference", long: "No clear difference from the comparator", tone: "none" },
+  none: { key: "none", label: "In words only", long: "Described in words, no number", tone: "none" },
 };
+// Grey strands carry no single direction: a mixed result, no difference, or words only.
+const NO_DIRECTION = "No single direction: both ways, no clear difference, or words only";
 const resultOf = (f) => RESULTS[direction(f) || "none"];
 
 export function mount({ atlas, route, root }) {
@@ -37,9 +40,11 @@ export function mount({ atlas, route, root }) {
   const findings = atlas.evidence;
   const items = findings.map((f) => ({ id: f.id, f, tone: resultOf(f).tone }));
   const total = items.length;
-  const tally = { pos: 0, neg: 0, none: 0 };
-  for (const item of items) tally[item.tone] += 1;
-  const numbered = findings.filter((f) => f.estimate != null).length;
+  const tally = { pos: 0, neg: 0, mixed: 0, zero: 0, none: 0 };
+  for (const f of findings) tally[resultOf(f).key] += 1;
+  const numberedSplit = ["pos", "neg", "mixed", "zero"].filter((k) => tally[k])
+    .map((k) => `${tally[k]} ${RESULTS[k].label.toLowerCase()}`).join(", ");
+  const numbered = findings.filter(hasNumber).length;
   let model = null;
 
   // The shape of the data decides the shape of the diagram, so say what that shape is.
@@ -65,7 +70,7 @@ export function mount({ atlas, route, root }) {
         { value: atlas.projectList.length, label: "studies they pass through", tone: "sun" },
         { value: atlas.countries.length, label: "countries", tone: "cool" },
         { value: new Set(findings.map((f) => f.outcome_domain)).size, label: "outcome areas", tone: "clover" },
-        { value: numbered, unit: ` of ${total}`, label: "report a single number", tone: "warm" },
+        { value: numbered, unit: ` of ${total}`, label: "report a number or range", tone: "warm" },
       ],
     })}
     <div class="page">
@@ -84,7 +89,7 @@ export function mount({ atlas, route, root }) {
         <div class="legend-inline flow-legend" aria-label="Strand colours">
           <span><i class="key-bar key-cool"></i>${RESULTS.pos.long}</span>
           <span><i class="key-bar key-warm"></i>${RESULTS.neg.long}</span>
-          <span><i class="key-bar key-none"></i>${term("narrative", RESULTS.none.long)}</span>
+          <span><i class="key-bar key-none"></i>${term("narrative", NO_DIRECTION)}</span>
         </div>
         <p class="flow-hint" aria-hidden="true">Swipe sideways to follow a strand to its result →</p>
         <div id="cx-flow"></div>
@@ -138,7 +143,7 @@ export function mount({ atlas, route, root }) {
     $("#cx-title", el).textContent = `From ${first.label.toLowerCase()} to result`;
     $("#cx-lead", el).textContent = [
       leadText,
-      `${numbered} of ${total} findings report a single number (${tally.pos} higher, ${tally.neg} lower); the other ${tally.none} are described in words only.`,
+      `${numbered} of ${total} findings report a number or a range (${numberedSplit}); the other ${tally.none} are described in words only.`,
     ].join(" ");
     setHTML($("#cx-flow", el), flowFigure(model, {
       label: `Flow diagram: ${total} findings from ${first.label.toLowerCase()} to result. The table below lists the same findings.`,
@@ -242,7 +247,7 @@ export function mount({ atlas, route, root }) {
           <span>${node.col.label} · ${plural(mine.length, "finding")}${node.col.id === "study" ? "" : ` from ${plural(studies, "study", "studies")}`}</span>
           <span class="tip-rows">
             ${[["pos", "cool"], ["neg", "warm"], ["none", "none"]].filter(([tone]) => count(tone)).map(([tone, key]) => html`<span class="tip-row">
-              <i class="key-bar key-${key}"></i><span class="v">${count(tone)}</span><span>${RESULTS[tone].long}</span><span></span></span>`)}
+              <i class="key-bar key-${key}"></i><span class="v">${count(tone)}</span><span>${tone === "none" ? NO_DIRECTION : RESULTS[tone].long}</span><span></span></span>`)}
           </span>
           <span>Select to keep this path lit</span>`;
       }

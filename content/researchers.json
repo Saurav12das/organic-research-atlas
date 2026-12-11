@@ -229,5 +229,33 @@
     "orcid": null,
     "profile_url": null,
     "collaboration_signals": []
+  },
+  {
+    "id": "kathryn-bradbury",
+    "name": "Kathryn E. Bradbury",
+    "orcid": "0000-0003-3345-7333",
+    "profile_url": "https://orcid.org/0000-0003-3345-7333",
+    "collaboration_signals": []
+  },
+  {
+    "id": "alan-dangour",
+    "name": "Alan D. Dangour",
+    "orcid": "0000-0001-6908-1273",
+    "profile_url": "https://orcid.org/0000-0001-6908-1273",
+    "collaboration_signals": []
+  },
+  {
+    "id": "crystal-smith-spangler",
+    "name": "Crystal M. Smith-Spangler",
+    "orcid": null,
+    "profile_url": null,
+    "collaboration_signals": []
+  },
+  {
+    "id": "marcin-baranski",
+    "name": "Marcin Barański",
+    "orcid": "0000-0003-1088-9010",
+    "profile_url": "https://orcid.org/0000-0003-1088-9010",
+    "collaboration_signals": []
   }
 ]

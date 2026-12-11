@@ -7,7 +7,7 @@ A source-linked atlas of long-term organic farming trials and diet studies: wher
 Six views share one top bar, one search (`/` or `Ctrl+K` / `⌘K`) and one visual language. Every view keeps its state in the URL, so any filter, comparison or selected study can be shared as a link.
 
 - **Map** (`/`): an index of every study beside a world map. Filter by name, study type, region, topic or years running. Selecting a study swaps the index for its full record (findings, results by system, design, people and sources) without leaving the map. `?trial=<id>` links straight to a study.
-- **Evidence** (`?view=evidence`): every published comparison with its effect size where one is reported, its sampling protocol and its main caveat. Charts show the findings by outcome, when each was published, percent differences (coloured by direction, tagged by conversion phase) and ratios with their 95% intervals against a marked "no difference" line. Scales are kept apart and nothing is pooled. **Results by system** shows the numbers behind a result for each management system, as measured values or as the difference from the reference system (`?series=diff`). Selecting any chart mark opens the finding in place. A coverage table shows which outcomes have been measured under which practices, crops, climates and designs. Search understands agronomy shorthand (`AMF`, `SOC`, `tillage`, `drought`).
+- **Evidence** (`?view=evidence`): every published comparison with its effect size where one is reported, its sampling protocol and its main caveat. Charts show the findings by outcome, when each was published, percent differences (coloured by direction, tagged by conversion phase, with a reported range drawn as a span) and ratios with their 95% intervals against a marked "no difference" line. Scales are kept apart and nothing is pooled. **Results by system** shows the numbers behind a result for each management system, as measured values or as the difference from the reference system (`?series=diff`). Selecting any chart mark opens the finding in place. A coverage table shows which outcomes have been measured under which practices, crops, climates and designs. Search understands agronomy shorthand (`AMF`, `SOC`, `tillage`, `drought`).
 - **Connections** (`?view=connections`): a flow diagram with one strand per finding, running from where it was measured, through the study, to the outcome and the result. The first column can be the region, country, climate, study type, practice, crop, researcher or decade (`?from=`); the study column can be hidden (`?studies=0`). Selecting a box keeps everything connected to it lit and narrows the table beneath (`?pick=<column>:<key>`); selecting a strand opens the finding.
 - **Trials** (`?view=trials`): how many studies were under way in each year, all studies on one time axis (filter by region with `?region=`), and up to four compared side by side, including their results by system. `?compare=a,b,c` and `?like=<id>` are shareable.
 - **People** (`?view=network`): a sortable, searchable directory of credited researchers with a filter by country (`?country=`), a chart of how each researcher is documented, and the cross-study links the data can actually document.
@@ -43,7 +43,7 @@ Colour is used for meaning, and each set was checked with a colour-vision-defici
 | Study type | field `#076941`, diet `#c32e85`, observational `#ac7d1b` | all pairs pass |
 | Management systems in a result series (at most four) | `#076941`, `#2b6cb0`, `#ac7d1b`, `#c32e85`; organic systems take green then blue, the conventional arm straw, anything else magenta | all pairs pass (worst pair ΔE 8.2 under protanopia, 18.1 in normal vision) |
 | Direction of a difference | above the comparator `#0f73a8`, below `#c2571a` | pass (ΔE 19.7 under simulation, 27.3 in normal vision) |
-| Strands in the Connections diagram | the direction pair above, plus a neutral green-grey `#7f958a` for findings described in words | pass (worst pair ΔE 12.3 under simulation, 16.5 in normal vision; all at least 3:1 against white) |
+| Strands in the Connections diagram | the direction pair above, plus a neutral green-grey `#7f958a` for findings with no single direction (in words only, a range spanning both ways, or no clear difference) | pass (worst pair ΔE 12.3 under simulation, 16.5 in normal vision; all at least 3:1 against white) |
 | Counts in tables | one green ramp, light to dark | single hue |
 
 The ground is white (`#ffffff`), with a pale green wash (`#f1f6f3`) for hover rows and table heads. Boxes, buttons, inputs and popups have square corners; only point marks (map markers, chart dots, legend dots) are round.
@@ -52,7 +52,7 @@ Blue and orange mark direction only; neither means "better". Text is always in i
 
 ## Working with the data
 
-- [Modular source files](content/) (`content/metadata.json`, `content/sources.json`, `content/researchers.json`, and one file per trial under `content/projects/`) are the editable source of truth (currently **20 global trials**, **33 researchers**, **40 structured evidence findings**, **15 result series holding 57 values**, **71 Rodale FST archived publication records** [70 cataloged 1983–2026 + 1 pending 2026], and **71 primary sources**).
+- [Modular source files](content/) (`content/metadata.json`, `content/sources.json`, `content/researchers.json`, and one file per trial under `content/projects/`) are the editable source of truth (currently **24 studies** [20 trials and cohorts plus 3 systematic reviews and 1 cohort added for balance on food and health], **37 researchers**, **48 structured evidence findings**, **16 result series holding 59 values**, **71 Rodale FST archived publication records**, and **75 primary sources**).
 - [SQLite database](data/atlas.sqlite) contains the complete index, protocol-level evidence, trial publication archives (`publications`, `publication_tags`, `publication_researchers`), and `shared_projects` relationship view.
 - [Compiled JSON](data/atlas.json) is generated for the static web app and downstream tools.
 - [Directory CSV](data/researchers.csv) contains one row per researcher and project credit (and the app exports filtered CSVs directly), while [Publications CSV](data/publications.csv) exports trial bibliographic archives with verification provenance.
@@ -71,7 +71,7 @@ Inclusion reflects public documentation, and `shared_projects` identifies a docu
 | `sources` | One HTTPS source URL, title, and DOI when recorded |
 | `project_sources` | One project–source link |
 | `project_tags` | One topic, crop, or practice per project |
-| `evidence` | One published contrast or observation, including `outcome_domain`, exposure, comparator, outcome, measurement scale, `estimate`, `unit`, 95% CI, `sampling_depth_cm`, `esm_standardized`, `transition_status`, finding, limitation, and source |
+| `evidence` | One published contrast or observation, including `outcome_domain`, exposure, comparator, outcome, measurement scale, `estimate`, `unit`, 95% CI, `sampling_depth_cm`, `esm_standardized`, `transition_status`, finding, limitation, and source. A number is either one `estimate` or a reported range (`estimate_low`, `estimate_high`), always named by `estimate_label`; `estimate_qualifier` marks `about`, `at least` or `more than`, and `estimate_note` says how the atlas computed a number or why a finding that quotes figures has none |
 | `publications` | One archived trial publication (journal article, preprint, chapter/thesis, report/synthesis, or pending record) with year, authors, venue, DOI/URL, outcome, reported finding, `evidence_basis`, verification `status`, and optional `evidence_id` link |
 | `publication_tags` | One research topic or studied crop per archived publication |
 | `publication_researchers` | Verified link between an archived trial publication and an indexed researcher (capturing cross-trial bridges such as Rodale FST ↔ Cornell OCS and Rodale FST ↔ USDA-ARS Beltsville FSP) |
@@ -124,6 +124,10 @@ JOIN sources sb ON sb.id = x.source_b
 ORDER BY project, a.name, b.name;
 ```
 
+### How a finding's number is chosen
+
+The same rule applies whichever way a result points. When the source gives a number for the finding's main outcome, the finding shows it in its number box: one value (`estimate`, with its 95% interval when reported) or the range the source gives across crops, systems or fractions (`estimate_low`, `estimate_high`, drawn as a span). Each number carries an `estimate_label` saying what it measures. A number the atlas computed from the paper's own figures, such as a percentage from two reported yields, says so in `estimate_note`. A finding that quotes figures but has no single number either links the values behind it (a series with its `evidence_id`) or says why in `estimate_note`. A 95% interval that includes no difference is shown as "No clear difference", whatever the point estimate. `python3 -m unittest` checks all of this (`test_numbers_are_shown_whichever_way_they_point`).
+
 ### Adding results by system
 
 A finding says what a paper concluded. A **series** records the numbers behind it: one measure, for each management system, over one or more periods. Add a `series` list to the study's file in `content/projects/`:
@@ -159,7 +163,7 @@ The build refuses a series that breaks any of these rules:
 - every other system has a value in every period, years are whole numbers with `year_start` ≤ `year_end`, and no point is repeated;
 - `time_basis` is `measured` when the paper states the years, and `reported` when it does not (use the publication year; the site draws these hollow and says so).
 
-Copy numbers from the paper's text or tables. Use `basis: "figure"` only when a value had to be read off a chart, and say so in `note`. One period draws as bars; two or more draw as lines over time, so adding the period-by-period values from a trial's papers is what turns a comparison into a trajectory. The example above uses `time_basis: "reported"` because the atlas record does not yet carry the measurement years. In version 1.0.0, four of the 15 series hold two measured periods (the SysCom India trial, crop cycles 2007–2008 and 2009–2010, read from Forster et al. 2013, Tables 3 and 4); the other eleven hold a single period.
+Copy numbers from the paper's text or tables. Use `basis: "figure"` only when a value had to be read off a chart, and say so in `note`. One period draws as bars; two or more draw as lines over time, so adding the period-by-period values from a trial's papers is what turns a comparison into a trajectory. The example above uses `time_basis: "reported"` because the atlas record does not yet carry the measurement years. In version 1.0.0, four of the 16 series hold two measured periods (the SysCom India trial, crop cycles 2007–2008 and 2009–2010, read from Forster et al. 2013, Tables 3 and 4); the other twelve hold a single period.
 
 ## Updating, curating, literature watching & serving
 

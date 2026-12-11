@@ -1,0 +1,64 @@
+{
+  "id": "million-women",
+  "name": "Million Women Study: organic food and cancer",
+  "design": "Prospective cohort",
+  "period": "Recruited 1996–2001, cancers followed to 2011",
+  "start_year": 1996,
+  "city": "Oxford",
+  "region": "England",
+  "country": "United Kingdom",
+  "lat": 51.75,
+  "lng": -1.26,
+  "location_type": "Research institution",
+  "focus": "A cohort of 623,080 middle-aged women in England and Scotland that linked how often they reported eating organic food with cancer incidence over the following 9.3 years.",
+  "topics": [
+    "Human health",
+    "Cancer epidemiology",
+    "Organic diets"
+  ],
+  "practices": [],
+  "crops": [],
+  "soil": null,
+  "soil_group": null,
+  "climate": null,
+  "climate_zone": null,
+  "sources": [
+    "uk-mws-2014"
+  ],
+  "contributions": [
+    {
+      "researcher_id": "kathryn-bradbury",
+      "institution": "Cancer Epidemiology Unit, Nuffield Department of Population Health, University of Oxford",
+      "role": "First author, 2014 cancer analysis",
+      "source_id": "uk-mws-2014"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "million-women-e1",
+      "source_id": "uk-mws-2014",
+      "year": 2014,
+      "outcome_domain": "Human health & biomarkers",
+      "exposure": "Women who usually or always ate organic food",
+      "comparator": "Women who never ate organic food",
+      "outcome": "Incident cancer, all sites",
+      "finding": "Among 623,080 women followed for a mean of 9.3 years, with 53,769 cancers, usually or always eating organic food was not associated with a lower incidence of all cancer, soft tissue sarcoma (RR 1.37, 95% CI 0.82–2.27) or breast cancer (RR 1.09, 95% CI 1.02–1.15), but was associated with a lower incidence of non-Hodgkin lymphoma (RR 0.79, 95% CI 0.65–0.96). The authors conclude there was little or no decrease in cancer incidence, except possibly for non-Hodgkin lymphoma.",
+      "limitation": "Organic food consumption was self-reported, and first asked about at the 3-year resurvey. The authors note that the higher breast cancer risk could well reflect residual confounding.",
+      "measure": "Adjusted relative risk",
+      "estimate": 1.03,
+      "unit": "RR",
+      "ci95_low": 0.99,
+      "ci95_high": 1.07,
+      "estimate_low": null,
+      "estimate_high": null,
+      "estimate_label": "All cancer, usually or always against never",
+      "estimate_qualifier": null,
+      "estimate_note": null,
+      "sampling_depth_cm": null,
+      "esm_standardized": null,
+      "transition_status": "Not applicable"
+    }
+  ],
+  "nutrient_source": "Not applicable (observational cohort)",
+  "control_arm": "Women who reported never eating organic food"
+}

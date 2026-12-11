@@ -65,6 +65,11 @@
       "unit": "%",
       "ci95_low": null,
       "ci95_high": null,
+      "estimate_low": null,
+      "estimate_high": null,
+      "estimate_label": "Soil carbon to 2 m, 19 years",
+      "estimate_qualifier": null,
+      "estimate_note": null,
       "sampling_depth_cm": "0–200 cm",
       "esm_standardized": true,
       "transition_status": "Mature (>=5 yrs)"

@@ -91,7 +91,7 @@ function openFinding(id) {
   const linked = atlas.series.filter((s) => s.evidence_id === e.id);
   openDialog(html`
     <div class="pop-trial"><b>${e.project.name}</b><span>${e.project.place} · ${e.project.span.long}</span></div>
-    ${findingBlock(e, { showTrial: false, idPrefix: "pop-" })}
+    ${findingBlock(e, { showTrial: false, idPrefix: "pop-", showSeries: false })}
     ${linked.length ? html`<h3 class="pop-sub">The numbers behind it</h3><div class="series-grid">${linked.map((s) => seriesFigure(s))}</div>` : ""}
     <div class="pop-actions">
       <a class="btn btn-primary" href="?view=evidence&finding=${e.id}" data-nav="evidence">Show in the evidence list</a>

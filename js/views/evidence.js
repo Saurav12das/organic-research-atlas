@@ -1,7 +1,7 @@
 // Evidence view: every structured finding, summarised first, then listed in full.
 import { $, $$, html, setHTML, plural, debounce, countBy, bindTips, download, toCSV, safeUrl, signed, fold } from "../lib/util.js";
 import { parseQuery, matches, mark } from "../lib/search.js";
-import { findingBlock, estimateParts, PUB_STATUS, DOMAINS, domainShort, domainIcon, direction, directionLabel, TRANSITION_LABELS, hero, callout, siteFoot, term } from "../lib/present.js";
+import { findingBlock, estimateParts, hasNumber, numberAt, PUB_STATUS, DOMAINS, domainShort, domainIcon, direction, directionLabel, TRANSITION_LABELS, hero, callout, siteFoot, term } from "../lib/present.js";
 import { rowChart, stackBars, stripPlot, niceTicks, seqStep } from "../lib/charts.js";
 import { seriesFigure } from "../lib/series.js";
 import { CATEGORIES } from "../lib/store.js";
@@ -31,7 +31,7 @@ export function mount({ atlas, route, root }) {
   const state = { q: "", domain: "", quant: false, group: "domain", axis: "practices", attr: null, mode: "value" };
   const byId = new Map(atlas.evidence.map((e) => [e.id, e]));
   const total = atlas.evidence.length;
-  const withEstimate = atlas.evidence.filter((e) => e.estimate != null).length;
+  const withEstimate = atlas.evidence.filter(hasNumber).length;
   const withInterval = atlas.evidence.filter((e) => e.ci95_low != null).length;
   const domainCount = new Set(atlas.evidence.map((e) => e.outcome_domain)).size;
   const years = atlas.evidence.map((e) => e.year).filter(Boolean);
@@ -85,7 +85,7 @@ export function mount({ atlas, route, root }) {
         </figure>
         <figure class="chart span-7" id="ev-pct-fig">
           <figcaption><h3>Percent difference from the comparator</h3>
-            <p>The organic system against its comparison arm, by ${term("conversion", "conversion phase")}. Zero is no difference.</p></figcaption>
+            <p>The organic system against its comparison arm, by ${term("conversion", "conversion phase")}. Zero is no difference. A ${term("range", "reported range")} is drawn as a span from its lowest to its highest value.<span id="ev-pct-note"></span></p></figcaption>
           <div id="ev-pct"></div>
         </figure>
         <figure class="chart span-5" id="ev-ratio-fig">
@@ -164,7 +164,7 @@ export function mount({ atlas, route, root }) {
   const attrValues = (e, axis) => attrValuesOf(e.project, axis);
   const pass = (e, query, { domain = true, attr = true } = {}) =>
     matches(e.text, query) &&
-    (!state.quant || e.estimate != null) &&
+    (!state.quant || hasNumber(e)) &&
     (!domain || !state.domain || e.outcome_domain === state.domain) &&
     (!attr || !state.attr || attrValues(e, state.attr.axis).includes(state.attr.value));
 
@@ -188,7 +188,7 @@ export function mount({ atlas, route, root }) {
     const base = atlas.evidence.filter((e) => pass(e, query, { domain: false }));
     setHTML($("#ev-domains"), domains.length
       ? stackBars(domains.map(([key, n]) => {
-          const numeric = base.filter((e) => e.outcome_domain === key && e.estimate != null).length;
+          const numeric = base.filter((e) => e.outcome_domain === key && hasNumber(e)).length;
           return { key, label: domainShort(key), icon: domainIcon(key), n, parts: [{ n: numeric, cls: "" }, { n: n - numeric, cls: "is-light" }] };
         }), { active: state.domain, attr: "data-domain" })
       : html`<p class="chart-empty">No findings match.</p>`);
@@ -209,7 +209,7 @@ export function mount({ atlas, route, root }) {
       .map(([domain]) => ({
         key: domain, label: domainShort(domain), icon: domainIcon(domain),
         dots: atlas.evidence.filter((e) => e.outcome_domain === domain && e.year).map((e) => ({
-          id: e.id, x: e.year, hollow: e.estimate == null,
+          id: e.id, x: e.year, hollow: !hasNumber(e),
           cls: `${CATEGORIES[e.project.cat].cls} ${shown.has(e.id) ? "" : "is-dim"}`,
           title: `${e.outcome}, ${e.project.short}, ${e.year}`,
         })),
@@ -220,20 +220,31 @@ export function mount({ atlas, route, root }) {
   const PHASE_ORDER = ["Conversion (<5 yrs)", "Transition + established", "Mature (>=5 yrs)"];
   function renderCharts(items) {
     const phase = (e) => { const i = PHASE_ORDER.indexOf(e.transition_status); return i < 0 ? PHASE_ORDER.length : i; };
-    const pct = items.filter((e) => e.scale === "pct").sort((a, b) => phase(a) - phase(b) || a.estimate - b.estimate);
-    const ratio = items.filter((e) => e.scale === "ratio").sort((a, b) => a.estimate - b.estimate);
-    const sub = (e) => [e.project.short, e.year, e.scale === "ratio" ? e.measure : null].filter(Boolean).join(" · ");
-    const tone = (e) => (direction(e) === "zero" ? "" : direction(e));
+    // A lower bound ("at least", "more than") has no far end to draw, so it is counted here and read in its card.
+    // So is a difference in percentage points, which is not a percent difference and has no chart of its own.
+    const isBound = (e) => e.estimate_qualifier === "at least" || e.estimate_qualifier === "more than";
+    const drawn = items.filter((e) => e.scale && e.scale !== "points" && !isBound(e));
+    const bounds = items.filter((e) => e.scale && isBound(e)).length;
+    const points = items.filter((e) => e.scale === "points").length;
+    const pct = drawn.filter((e) => e.scale === "pct").sort((a, b) => phase(a) - phase(b) || numberAt(a) - numberAt(b));
+    const ratio = drawn.filter((e) => e.scale === "ratio").sort((a, b) => numberAt(a) - numberAt(b));
+    const sub = (e) => [e.project.short, e.year, e.estimate_label || (e.scale === "ratio" ? e.measure : null)].filter(Boolean).join(" · ");
+    const tone = (e) => { const d = direction(e); return d === "zero" || d === "mixed" ? "none" : d; };
+    $("#ev-pct-note").textContent = [
+      bounds ? ` ${plural(bounds, "finding gives", "findings give")} only a lower bound and ${bounds === 1 ? "is" : "are"} read in the list below, not drawn.` : "",
+      points ? ` ${plural(points, "finding is a difference", "findings are differences")} in percentage points, read in the list below.` : "",
+    ].join("");
 
     $("#ev-pct-fig").hidden = !pct.length;
     if (pct.length) {
-      const values = pct.map((e) => e.estimate);
+      const values = pct.flatMap((e) => (e.estimate != null ? [e.estimate] : [e.estimate_low, e.estimate_high]));
       const { lo, hi, ticks } = niceTicks(Math.min(0, ...values), Math.max(0, ...values), 4);
       setHTML($("#ev-pct"), rowChart({
         kind: "bar", attr: "data-open-finding",
         rows: pct.map((e) => ({
-          id: e.id, label: e.outcome, sub: sub(e), tag: TRANSITION_LABELS[e.transition_status] || "", value: e.estimate,
-          text: signed(e.estimate) + "%", tone: tone(e),
+          id: e.id, label: e.outcome, sub: sub(e), tag: TRANSITION_LABELS[e.transition_status] || "",
+          value: numberAt(e), lo: e.estimate_low, hi: e.estimate_high, range: e.estimate == null,
+          text: estimateParts(e).value, tone: tone(e),
         })),
         scale: { min: lo, max: hi, ticks, baseline: 0, format: (t) => (t === 0 ? "0" : signed(t) + "%") },
         ends: ["lower", "higher"],
@@ -241,14 +252,15 @@ export function mount({ atlas, route, root }) {
     }
     $("#ev-ratio-fig").hidden = !ratio.length;
     if (ratio.length) {
-      const min = Math.min(...ratio.map((e) => e.ci95_low ?? e.estimate)) * 0.8;
-      const max = Math.max(1, ...ratio.map((e) => e.ci95_high ?? e.estimate)) * 1.3;
+      const min = Math.min(...ratio.map((e) => e.ci95_low ?? e.estimate_low ?? e.estimate)) * 0.8;
+      const max = Math.max(1, ...ratio.map((e) => e.ci95_high ?? e.estimate_high ?? e.estimate)) * 1.3;
       const ticks = [0.05, 0.1, 0.25, 0.5, 1, 2, 4].filter((t) => t >= min && t <= max);
       setHTML($("#ev-ratio"), rowChart({
         kind: "interval", attr: "data-open-finding",
         rows: ratio.map((e) => ({
-          id: e.id, label: e.outcome, sub: sub(e), value: e.estimate, lo: e.ci95_low, hi: e.ci95_high, tone: tone(e),
-          text: e.ci95_low != null ? `${e.estimate} (${e.ci95_low}–${e.ci95_high})` : String(e.estimate),
+          id: e.id, label: e.outcome, sub: sub(e), value: numberAt(e), lo: e.ci95_low ?? e.estimate_low, hi: e.ci95_high ?? e.estimate_high,
+          range: e.estimate == null, tone: tone(e),
+          text: e.ci95_low != null ? `${e.estimate} (${e.ci95_low}–${e.ci95_high})` : estimateParts(e).value,
         })),
         scale: { min, max, ticks, log: true, baseline: 1, format: (t) => String(t) },
         zone: { from: min, to: 1 },
@@ -391,10 +403,12 @@ export function mount({ atlas, route, root }) {
     const query = parseQuery(state.q);
     const items = atlas.evidence.filter((e) => pass(e, query));
     const header = ["id", "study", "country", "year", "outcome_domain", "outcome", "exposure", "comparator", "measure", "estimate", "unit",
-      "ci95_low", "ci95_high", "sampling_depth_cm", "esm_standardized", "transition_status", "finding", "limitation", "source", "source_url", "doi"];
+      "ci95_low", "ci95_high", "estimate_low", "estimate_high", "estimate_label", "estimate_qualifier", "estimate_note",
+      "sampling_depth_cm", "esm_standardized", "transition_status", "finding", "limitation", "source", "source_url", "doi"];
     download("organic-research-atlas-findings.csv", toCSV(header, items.map((e) => [
       e.id, e.project.name, e.project.country, e.year, e.outcome_domain, e.outcome, e.exposure, e.comparator, e.measure, e.estimate, e.unit,
-      e.ci95_low, e.ci95_high, e.sampling_depth_cm, e.esm_standardized, e.transition_status, e.finding, e.limitation,
+      e.ci95_low, e.ci95_high, e.estimate_low, e.estimate_high, e.estimate_label, e.estimate_qualifier, e.estimate_note,
+      e.sampling_depth_cm, e.esm_standardized, e.transition_status, e.finding, e.limitation,
       e.source?.title, e.source?.url, e.source?.doi,
     ])), "text/csv");
   });
@@ -427,7 +441,7 @@ export function mount({ atlas, route, root }) {
     const e = byId.get(target.dataset.openFinding);
     if (!e) return null;
     const est = estimateParts(e);
-    return html`<b>${e.outcome}</b>${est ? html`<span class="v">${est.value}</span> <span>${directionLabel(e).toLowerCase()} · ${est.detail}</span>` : html`<span>Described in words, no single effect size</span>`}<br>
+    return html`<b>${e.outcome}</b>${est ? html`<span class="v">${est.value}</span> <span>${directionLabel(e).toLowerCase()}${est.label ? ` · ${est.label}` : ""} · ${est.detail}</span>` : html`<span>Described in words, no single effect size</span>`}<br>
       <span>${e.exposure} compared with ${e.comparator}</span><br><span>${e.project.name}, ${e.year} · select to read</span>`;
   });
 

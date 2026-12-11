@@ -3,7 +3,7 @@
 // citation copying and deep links to papers.
 import { $, $$, fold, plural, copyText, toast, debounce, html, setHTML, bindTips } from "./lib/util.js";
 import { parseQuery, matches } from "./lib/search.js";
-import { citePublication, bibtexPublication, citeFinding, bibtexFinding, findingBlock, term } from "./lib/present.js";
+import { citePublication, bibtexPublication, citeFinding, bibtexFinding, findingBlock, term, scaleOf } from "./lib/present.js";
 import { shapeSeries, seriesFigure, seriesCoverage, bindSeries } from "./lib/series.js";
 import { seqStep } from "./lib/charts.js";
 import { bindTerms } from "./lib/popup.js";
@@ -15,9 +15,10 @@ const sources = new Map(data.sources.map((s) => [s.id, s]));
 const pubs = new Map(data.publications.map((p) => [p.id, { ...p, project }]));
 const findings = new Map(data.evidence.map((e) => [e.id, {
   ...e, project, source: sources.get(e.source_id) || null,
-  scale: e.estimate == null ? null : (e.unit === "%" || /^percent/i.test(e.measure || "")) ? "pct" : "ratio",
+  scale: scaleOf(e), series: [],
 }]));
 const series = (data.series || []).map((raw) => ({ ...shapeSeries(raw), project }));
+for (const s of series) if (s.evidence_id) findings.get(s.evidence_id)?.series.push(s);
 const INITIAL = 10;
 
 // ---------- Site map ----------
@@ -76,7 +77,7 @@ function initFindings() {
     const finding = findings.get(el.dataset.finding);
     if (!finding) continue;
     const holder = document.createElement("div");
-    setHTML(holder, findingBlock(finding, { showTrial: false, base: "../../" }));
+    setHTML(holder, findingBlock(finding, { showTrial: false, base: "../../", seriesAnchors: true }));
     el.replaceWith(holder.firstElementChild);
   }
 }
@@ -87,7 +88,7 @@ function initSeries() {
   if (!grid || !series.length) return;
   let mode = "value";
   const canDiff = series.some((s) => s.kind === "value");
-  const render = () => setHTML(grid, series.map((s) => seriesFigure(s, { mode, base: "../../" })));
+  const render = () => setHTML(grid, series.map((s) => seriesFigure(s, { mode, base: "../../", anchor: true })));
   if (canDiff) {
     const seg = document.createElement("div");
     seg.className = "seg";

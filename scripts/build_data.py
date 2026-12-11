@@ -49,11 +49,17 @@ CREATE TABLE evidence(
     exposure TEXT NOT NULL, comparator TEXT NOT NULL, outcome TEXT NOT NULL,
     finding TEXT NOT NULL, limitation TEXT NOT NULL, measure TEXT, estimate REAL, unit TEXT,
     ci95_low REAL, ci95_high REAL,
+    estimate_low REAL, estimate_high REAL, estimate_label TEXT,
+    estimate_qualifier TEXT CHECK(estimate_qualifier IN ('about', 'at least', 'more than') OR estimate_qualifier IS NULL),
+    estimate_note TEXT,
     sampling_depth_cm TEXT, esm_standardized INTEGER CHECK(esm_standardized IN (0, 1) OR esm_standardized IS NULL),
     transition_status TEXT,
     CHECK (estimate IS NULL OR measure IS NOT NULL),
     CHECK ((ci95_low IS NULL) = (ci95_high IS NULL)),
-    CHECK (ci95_low IS NULL OR (estimate IS NOT NULL AND ci95_low <= estimate AND estimate <= ci95_high)));
+    CHECK (ci95_low IS NULL OR (estimate IS NOT NULL AND ci95_low <= estimate AND estimate <= ci95_high)),
+    CHECK ((estimate_low IS NULL) = (estimate_high IS NULL)),
+    CHECK (estimate_low IS NULL OR (estimate IS NULL AND ci95_low IS NULL AND measure IS NOT NULL AND estimate_low < estimate_high)),
+    CHECK ((estimate IS NULL AND estimate_low IS NULL) OR estimate_label IS NOT NULL));
 CREATE TABLE publications(
     id TEXT PRIMARY KEY, project_id TEXT NOT NULL REFERENCES projects,
     catalog_id INTEGER, year INTEGER, doc_type TEXT NOT NULL, section TEXT,
@@ -205,6 +211,41 @@ def validate_series(raw, pid, vocab, source_ids, project_pub_ids, project_ev_ids
         "systems": systems,
         "points": points,
     }
+
+
+ESTIMATE_QUALIFIERS = ("about", "at least", "more than")
+
+
+def check_estimate(e):
+    """A finding's number box: one reported value or a reported range, always named.
+
+    The same rule applies whichever way a result points: when the source gives a number for
+    the finding's main outcome, the finding carries it, as `estimate` (one value, with an
+    optional 95% interval) or as `estimate_low`/`estimate_high` (the range the source gives
+    across crops, systems or fractions). `estimate_label` names what the number measures.
+    `estimate_qualifier` marks an approximate value ("about") or a lower bound ("at least", "more than").
+    `estimate_note` says how the number was obtained when the atlas computed it, or why a
+    finding that quotes figures has no number box.
+    """
+    fid = e.get("id")
+    est, low, high = e.get("estimate"), e.get("estimate_low"), e.get("estimate_high")
+    if (low is None) != (high is None):
+        raise ValueError(f"estimate_low and estimate_high go together for {fid}")
+    if low is not None:
+        if est is not None or e.get("ci95_low") is not None:
+            raise ValueError(f"A reported range replaces a single estimate and its interval for {fid}")
+        if not low < high:
+            raise ValueError(f"estimate_low must be below estimate_high for {fid}: {low!r}, {high!r}")
+    numbered = est is not None or low is not None
+    if numbered and not e.get("measure"):
+        raise ValueError(f"A number needs its measure for {fid}")
+    if numbered and not (e.get("estimate_label") or "").strip():
+        raise ValueError(f"A number needs an estimate_label saying what it measures for {fid}")
+    if not numbered and (e.get("estimate_label") or e.get("estimate_qualifier")):
+        raise ValueError(f"estimate_label and estimate_qualifier describe a number, and {fid} has none")
+    q = e.get("estimate_qualifier")
+    if q is not None and q not in ESTIMATE_QUALIFIERS:
+        raise ValueError(f"Unknown estimate_qualifier for {fid}: {q!r}")
 
 
 def series_ref(item, publications, sources, evidence):
@@ -426,6 +467,7 @@ def load_content(content_dir=CONTENT):
             esm = e.get("esm_standardized")
             if esm is not None and not isinstance(esm, bool):
                 raise ValueError(f"esm_standardized must be boolean or null for {e.get('id')}: {esm!r}")
+            check_estimate(e)
             used_sources.add(e["source_id"])
             project_ev_ids.add(e["id"])
             evidence.append({
@@ -444,6 +486,11 @@ def load_content(content_dir=CONTENT):
                 "unit": e.get("unit"),
                 "ci95_low": e.get("ci95_low"),
                 "ci95_high": e.get("ci95_high"),
+                "estimate_low": e.get("estimate_low"),
+                "estimate_high": e.get("estimate_high"),
+                "estimate_label": e.get("estimate_label"),
+                "estimate_qualifier": e.get("estimate_qualifier"),
+                "estimate_note": e.get("estimate_note"),
                 "sampling_depth_cm": e.get("sampling_depth_cm"),
                 "esm_standardized": esm,
                 "transition_status": ts,

@@ -396,6 +396,7 @@ textarea.field { min-height: 72px; resize: vertical; line-height: 1.45; }
 }
 .finding.dir-pos { --dir: var(--cool); --dir-tint: var(--cool-tint); }
 .finding.dir-neg { --dir: var(--warm); --dir-tint: var(--warm-tint); }
+.finding.dir-mixed { --dir: var(--ink-3); }
 .finding-main, .finding-aside { display: contents; }
 .finding-meta { order: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; color: var(--ink-2); font-size: var(--fs-xs); }
 .finding-meta .domain {
@@ -409,18 +410,23 @@ textarea.field { min-height: 72px; resize: vertical; line-height: 1.45; }
 .finding-vs b { color: var(--ink); font-weight: 600; }
 .finding-vs span { color: var(--ink-3); }
 .estimate { order: 4; display: grid; gap: 3px; padding: 12px 14px; border-radius: 0; background: var(--dir-tint); }
-.estimate strong { font-size: 2rem; font-weight: 700; line-height: 1.05; letter-spacing: -0.02em; white-space: nowrap; }
+.estimate strong { font-size: 2rem; font-weight: 700; line-height: 1.05; letter-spacing: -0.02em; text-wrap: balance; }
 .estimate-dir { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-xs); font-weight: 700; }
 .estimate-dir i { width: 0; height: 0; border: 5px solid transparent; }
 .dir-pos .estimate-dir i { border-top: 0; border-bottom: 8px solid var(--cool); }
 .dir-neg .estimate-dir i { border-bottom: 0; border-top: 8px solid var(--warm); }
 .dir-zero .estimate-dir i { width: 9px; height: 3px; border: 0; background: var(--ink-3); }
+.dir-mixed .estimate-dir i { border-width: 6px 4px; border-color: var(--ink-3) transparent; }
+.estimate-label { color: var(--ink); font-size: var(--fs-sm); font-weight: 600; line-height: 1.3; }
 .estimate-detail { color: var(--ink-2); font-size: var(--fs-xs); line-height: 1.45; }
+.estimate-note { margin-top: 3px; padding-top: 6px; border-top: 1px solid var(--rule); color: var(--ink-2); font-size: var(--fs-xs); line-height: 1.45; }
 .estimate-none { color: var(--ink-2); font-size: var(--fs-sm); }
 .finding-text { order: 5; font-size: var(--fs-md); line-height: 1.55; }
 .method { order: 6; display: flex; flex-wrap: wrap; gap: 5px; }
 .caveat { order: 7; padding: 8px 12px; border-left: 3px solid var(--sun); border-radius: 0; background: var(--sun-tint); color: var(--ink-2); font-size: var(--fs-sm); }
 .caveat b { color: var(--ink); font-weight: 700; }
+.finding-series { order: 7; color: var(--ink-2); font-size: var(--fs-sm); }
+.finding-series b { color: var(--ink); font-weight: 600; }
 .finding-foot { order: 8; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; font-size: var(--fs-sm); }
 .finding-foot .doi { color: var(--ink-3); font-size: var(--fs-xs); overflow-wrap: anywhere; }
 .cite-links { display: inline-flex; flex-wrap: wrap; gap: 2px 12px; }
@@ -574,6 +580,8 @@ textarea.field { min-height: 72px; resize: vertical; line-height: 1.45; }
 
 .rc { --rc-label: 42%; --rc-value: 50px; display: grid; }
 .rc--interval { --rc-label: 36%; --rc-value: 128px; }
+/* A range ("−62 to +96%") needs a wider value column than one number. */
+.rc--bar.rc--ranges { --rc-value: 92px; }
 .rc-row {
   display: grid; grid-template-columns: minmax(0, var(--rc-label)) minmax(0, 1fr) var(--rc-value); gap: 0 10px; align-items: center;
   width: 100%; padding: 0; border: 0; background: none; text-align: left;
@@ -590,11 +598,16 @@ button.rc-row:hover .rc-label b { text-decoration: underline; text-decoration-th
 .rc-bar { position: absolute; top: 50%; height: 14px; margin-top: -7px; background: var(--field); }
 .rc-bar.tone-pos, .rc-dot.tone-pos, .rc-whisker.tone-pos { background: var(--cool); }
 .rc-bar.tone-neg, .rc-dot.tone-neg, .rc-whisker.tone-neg { background: var(--warm); }
+.rc-bar.tone-none, .rc-dot.tone-none, .rc-whisker.tone-none { background: var(--ink-3); }
 .rc-bar.is-pos { border-radius: 0; }
 .rc-bar.is-neg { border-radius: 0; }
 .rc-whisker { position: absolute; top: 50%; height: 2px; margin-top: -1px; background: var(--field); }
 .rc-dot { position: absolute; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: var(--field); box-shadow: 0 0 0 2px var(--surface); }
-button.rc-row:hover .rc-bar, button.rc-row:hover .rc-dot, button.rc-row:hover .rc-whisker { filter: brightness(0.82); }
+/* A reported range: the whole span, lighter than a bar and capped at both ends, with no point inside. */
+.rc-span { position: absolute; top: 50%; height: 14px; margin-top: -7px; background: color-mix(in srgb, var(--ink-3) 45%, transparent); border-inline: 2px solid var(--ink-3); }
+.rc-span.tone-pos { background: color-mix(in srgb, var(--cool) 45%, transparent); border-color: var(--cool); }
+.rc-span.tone-neg { background: color-mix(in srgb, var(--warm) 45%, transparent); border-color: var(--warm); }
+button.rc-row:hover .rc-bar, button.rc-row:hover .rc-dot, button.rc-row:hover .rc-whisker, button.rc-row:hover .rc-span { filter: brightness(0.82); }
 button.rc-row:hover { background: var(--wash); }
 .rc-tag { display: inline-block !important; margin-top: 3px !important; padding: 0 6px; border-radius: 0; background: var(--sunken); color: var(--ink-2) !important; }
 .rc-ends .rc-plot { min-height: 20px; }
@@ -1229,6 +1242,9 @@ button.sr-row:hover .sr-label { text-decoration: underline; text-decoration-thic
   .chart { padding: 14px 14px 12px; }
   .rc { --rc-label: 40%; }
   .rc--interval { --rc-label: 34%; --rc-value: 104px; }
+  .rc--bar.rc--ranges { --rc-value: 60px; }
+  .rc--ranges .rc-value, .rc--interval .rc-value { white-space: normal; line-height: 1.25; }
+  .rc-axis em.is-minor { visibility: hidden; }
   .meter { grid-template-columns: minmax(0, 1fr) 96px; }
   .meter-label { grid-column: 1 / -1; padding-bottom: 3px; }
   .pop { max-height: calc(100dvh - 24px); border-radius: 0; }

@@ -50,6 +50,11 @@
       "unit": "ratio",
       "ci95_low": 0.237,
       "ci95_high": 0.373,
+      "estimate_low": null,
+      "estimate_high": null,
+      "estimate_label": "Urinary pyrethroid biomarker",
+      "estimate_qualifier": null,
+      "estimate_note": null,
       "sampling_depth_cm": null,
       "esm_standardized": null,
       "transition_status": "Not applicable"
