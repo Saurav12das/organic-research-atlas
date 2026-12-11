@@ -14,8 +14,19 @@ The first versioned release. Schema version 4.
 
 ### Dataset
 
-- 20 studies, 40 findings, 33 researchers, 70 sources and 71 archived papers,
+- 20 studies, 40 findings, 33 researchers, 71 sources and 71 archived papers,
   with sources last reviewed on 2026-12-07.
+- The Rodale Farming Systems Trial design is corrected. The trial has four
+  replications in a split-split plot design: tillage is the main plot,
+  cropping system the sub-plot and three rotation entry points the
+  sub-sub-plots, 72 plots in all. It had eight replications of each system
+  until 2008, when four of the eight blocks were placed under reduced
+  tillage. The record previously gave eight replications as current. Each
+  system's rotation and tillage operations now follow the same source,
+  Supplementary Files S4 and S2 of Das et al. 2026
+  (doi:10.1016/j.jafr.2026.102661), which the trial page names under the
+  design. That paper's archive record, until now a pending placeholder, is
+  complete.
 - The Rodale Farming Systems Trial carries 18 findings from 18 papers, up
   from 2. The 16 additions are papers already in the trial's archive. Each
   finding was written after re-reading the paper's published abstract, except
@@ -58,6 +69,9 @@ The first versioned release. Schema version 4.
   button for the rest, so a trial with many findings stays readable.
 - The Trials and Add a study headers use the pale blue and pale green bands of
   the other views.
+- A trial page names the document its design statement was checked against,
+  directly under that statement (`profile.design_source`, which must be one of
+  the study's sources).
 - Evidence: charts redrawn. Findings by outcome split into "with an effect
   size" and "described in words"; one dot per finding on a publication-year
   axis; percent differences coloured by direction and tagged by conversion

@@ -362,6 +362,15 @@ def load_content(content_dir=CONTENT):
         if profile is not None:
             for idx, ds in enumerate(profile.get("datasets") or []):
                 require_https(ds.get("url"), f"project {pid} dataset[{idx}]")
+            design_source = profile.get("design_source")
+            if design_source is not None:
+                # The design statement names the document it was checked against.
+                if design_source.get("source_id") not in raw["sources"]:
+                    raise ValueError(
+                        f"profile.design_source for {pid} must cite one of the project's sources: {design_source.get('source_id')!r}"
+                    )
+                if not profile.get("experimental_design"):
+                    raise ValueError(f"profile.design_source for {pid} needs an experimental_design to describe")
 
         project = {
             "id": pid,

@@ -415,7 +415,7 @@ def build_trial_html(project, catalog):
     archive_summary = (
         f"{len(pub_list)} papers, reports and theses from {pub_years[0]} to {pub_years[-1]}. "
         f"{verified_cnt} have a summary checked against the source, {review_cnt - len(pending_pubs)} are listed by title or measures only"
-        + (f", and {len(pending_pubs)} are waiting for details." if pending_pubs else ".")
+        + (f", and {len(pending_pubs)} {'is' if len(pending_pubs) == 1 else 'are'} waiting for details." if pending_pubs else ".")
     ) if pub_list else ""
 
     # People
@@ -505,8 +505,19 @@ def build_trial_html(project, catalog):
         for anchor, label, count in nav_items
     )
 
+    # Name the document the design statement was checked against, directly under that statement
+    design_source = profile.get("design_source") or {}
+    design_src = sources_by_id.get(design_source.get("source_id"), {})
+    design_source_html = ""
+    if design_src.get("url") and profile.get("experimental_design"):
+        who = design_src["title"].split(" · ")[0]
+        cited_pub = next((pb for pb in pub_list if design_src.get("doi") and (pb.get("doi") or "").lower() == design_src["doi"].lower()), None)
+        label = f"{who} {cited_pub['year']}" if cited_pub and cited_pub.get("year") else who
+        detail = f', {escape(design_source["detail"])}' if design_source.get("detail") else ""
+        design_source_html = f'<p class="design-source">Design as described in {ext_link(design_src["url"], escape(label))}{detail}.</p>'
     design_html = "".join(
-        f'<p class="prose">{escape(profile[key])}</p>' for key in ("experimental_design", "established_context") if profile.get(key)
+        f'<p class="prose">{escape(profile[key])}</p>' + (design_source_html if key == "experimental_design" else "")
+        for key in ("experimental_design", "established_context") if profile.get(key)
     ) or f'<p class="prose">{escape(project["focus"])}</p>'
     milestones_section = (
         f'<section class="block" id="milestones"><div class="block-head"><div><h2>Milestones</h2></div></div>'

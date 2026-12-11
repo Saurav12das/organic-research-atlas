@@ -52,7 +52,7 @@ Blue and orange mark direction only; neither means "better". Text is always in i
 
 ## Working with the data
 
-- [Modular source files](content/) (`content/metadata.json`, `content/sources.json`, `content/researchers.json`, and one file per trial under `content/projects/`) are the editable source of truth (currently **20 global trials**, **33 researchers**, **40 structured evidence findings**, **15 result series holding 57 values**, **71 Rodale FST archived publication records** [69 cataloged 1983–2026 + 2 pending 2026], and **70 primary sources**).
+- [Modular source files](content/) (`content/metadata.json`, `content/sources.json`, `content/researchers.json`, and one file per trial under `content/projects/`) are the editable source of truth (currently **20 global trials**, **33 researchers**, **40 structured evidence findings**, **15 result series holding 57 values**, **71 Rodale FST archived publication records** [70 cataloged 1983–2026 + 1 pending 2026], and **71 primary sources**).
 - [SQLite database](data/atlas.sqlite) contains the complete index, protocol-level evidence, trial publication archives (`publications`, `publication_tags`, `publication_researchers`), and `shared_projects` relationship view.
 - [Compiled JSON](data/atlas.json) is generated for the static web app and downstream tools.
 - [Directory CSV](data/researchers.csv) contains one row per researcher and project credit (and the app exports filtered CSVs directly), while [Publications CSV](data/publications.csv) exports trial bibliographic archives with verification provenance.

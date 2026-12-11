@@ -173,6 +173,53 @@ class AtlasBuildTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Unknown stewardship status"):
                 build_data.load_content(tmp_content)
 
+    def test_trial_design_states_its_replication_and_names_its_source(self):
+        """Rodale FST has four replications since 2008 (eight before); the design text cites the paper it was checked against."""
+        import re
+
+        import build_trial_pages
+
+        rodale = next(p for p in self.catalog["projects"] if p["id"] == "rodale-fst")
+        profile = rodale["profile"]
+        self.assertEqual(profile["replications"], "4 replications (8 until 2008)")
+        design = profile["experimental_design"]
+        self.assertIn("Split-split plot", design)
+        self.assertIn("four replications", design)
+        self.assertIn("eight replications", design)
+        # Tillage x systems x entry points x replications gives the stated plot count.
+        factors = [int(n) for n in re.search(r"(\d+) × (\d+) × (\d+) × (\d+) = (\d+) plots", design).groups()]
+        self.assertEqual(factors[0] * factors[1] * factors[2] * factors[3], factors[4])
+        self.assertEqual(factors[1], len(profile["treatments"]))
+        self.assertEqual(f"{factors[4]} plots", profile["plot_count"])
+        # No part of the record still describes the current trial as eight replications per system.
+        record = (build_data.CONTENT / "projects" / "rodale-fst.json").read_text(encoding="utf-8")
+        self.assertNotIn("8 replications per system", record)
+        self.assertNotIn("Split since 2008", record)
+
+        # The cited design source is one of the trial's sources and a verified paper in its archive.
+        source_id = profile["design_source"]["source_id"]
+        self.assertIn(source_id, rodale["sources"])
+        source = next(s for s in self.catalog["sources"] if s["id"] == source_id)
+        paper = next(
+            p for p in self.catalog["publications"]
+            if p["project_id"] == "rodale-fst" and (p.get("doi") or "").lower() == source["doi"].lower()
+        )
+        self.assertEqual(paper["status"], "verified")
+        self.assertEqual(paper["doc_type"], "Journal article")
+
+        html = build_trial_pages.build_trial_pages(self.catalog, build_data.ROOT)["trials/rodale-fst/index.html"]
+        self.assertIn("72 plots, 4 replications (8 until 2008)", html)
+        self.assertRegex(html, r'class="design-source">Design as described in <a [^>]*href="https://doi\.org/' + re.escape(source["doi"]))
+
+        with TemporaryDirectory() as tmp:
+            tmp_content = self._content_copy(tmp)
+            path = tmp_content / "projects" / "rodale-fst.json"
+            bad = json.loads(path.read_text(encoding="utf-8"))
+            bad["profile"]["design_source"]["source_id"] = "nl-meta"
+            path.write_text(json.dumps(bad), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "must cite one of the project's sources"):
+                build_data.load_content(tmp_content)
+
     def _content_copy(self, tmp):
         tmp_content = Path(tmp) / "content"
         (tmp_content / "projects").mkdir(parents=True)
