@@ -17,5 +17,5 @@ window.ATLAS_CONFIG = {
   //   email: true once the project sends email through your own SMTP (Supabase's built-in
   //          mailer reaches only your Supabase team); turns on sign-in links and password resets
   //   providers: optional extra sign-in buttons that are switched on in Supabase, e.g. ["github", "google"]
-  supabase: { url: "", anonKey: "", email: false, providers: [] }
+  supabase: { url: "https://bqepicybtxdiujwuwksb.supabase.co", anonKey: "sb_publishable_PI-5uLsT0ishC0zTPY91DQ_TjAgS_za", email: false, providers: [] }
 };
