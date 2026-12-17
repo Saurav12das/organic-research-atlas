@@ -228,7 +228,7 @@ export function mount({ atlas, route, root }) {
         <p>Studies sent in through <a href="?view=contribute" data-nav="contribute">Add a study</a>. Check each against the paper. Publishing shows it on the atlas as a community submission, credited to the sender; it stays out of the curated dataset and its downloads until it is added to content/ (Copy as atlas JSON). A study is published only once the sender's site account is approved.</p></div>
         ${state.studiesMissing ? "" : html`<div class="block-tools"><div class="seg" role="group" aria-label="Show studies">${STUDY_FILTERS.map(([key, text]) => html`<button type="button" data-study-filter="${key}" aria-pressed="${String(state.studyFilter === key)}">${text}${c ? html` <span class="n">${count(key)}</span>` : ""}</button>`)}</div></div>`}</div>
       ${state.studiesMissing ? callout({ tone: "sun", glyph: "alert", title: "Study submissions are not set up on the database yet",
-          body: ["Run supabase/migrations/20261219000000_study_submissions.sql in the Supabase SQL editor (see supabase/README.md). Until then, Add a study cannot send anything."] })
+          body: ["Upgrade the database with supabase/live-upgrade/README.md: it adds study submissions together with account approval. Until then, Add a study cannot send anything."] })
         : state.studies.length ? html`<ul class="queue account-list">${state.studies.map(studyCard)}</ul>`
         : html`<div class="empty panel"><strong>${state.studyFilter === "submitted" ? "No studies are waiting." : "No studies here."}</strong>${state.studyFilter === "submitted" ? "Studies sent in through Add a study appear here." : ""}</div>`}
     </section>`;
@@ -294,13 +294,13 @@ export function mount({ atlas, route, root }) {
     if (!state.profile?.is_admin) {
       setHTML(el, html`${head()}<div class="page">${callout({ tone: "sky", glyph: "info", title: "This page is for atlas admins",
         body: [html`You are signed in as ${state.user.email}, which is not an atlas admin. Program leads approve their team in their program's Team tab: <a href="?view=programs" data-nav="programs">Programs</a>.`,
-          "Admins are added by the site's maintainers in the database (see supabase/README.md, “Make yourself an admin”)."] })}</div>${siteFoot(atlas)}`);
+          "Admins are added by the site's maintainers in the database (see supabase/README.md, “Make yourself an atlas admin”)."] })}</div>${siteFoot(atlas)}`);
       return;
     }
     setHTML(el, html`${head()}<div class="page admin-page">
       <nav class="crumb" aria-label="Breadcrumb"><a href="?view=programs" data-nav="programs">Programs</a><span aria-hidden="true">/</span><span>Admin</span></nav>
       ${state.missing ? callout({ tone: "sun", glyph: "alert", title: "Account approval is not set up on the database yet",
-          body: ["Run supabase/migrations/20261218000000_account_approval.sql in the Supabase SQL editor (see supabase/README.md). Until then, accounts are not reviewed and only program requests are shown."] })
+          body: ["Upgrade the database with supabase/live-upgrade/README.md: it adds account approval and study submissions together, after a backup. Until then, accounts are not reviewed and only program requests are shown."] })
         : state.error ? callout({ tone: "rose", glyph: "alert", title: "Something went wrong", body: state.error }) : ""}
       ${state.missing ? "" : accountsSection()}
       ${studiesSection()}

@@ -277,13 +277,40 @@ Check them once:
   messages an hour. The guide therefore keeps "Confirm email" off until the project has its own
   SMTP. Every new account still waits for an admin.
 
+## The admin page
+
+**URL:** <https://saurav12das.github.io/organic-research-atlas/?view=admin>. It is also linked
+from *Programs*: the *Atlas admin* panel has *Open the admin dashboard*, and *Admin dashboard*
+sits next to your name.
+
+**Prerequisites:**
+
+1. You are signed in on the site (*Programs → Sign in*) with your own account.
+2. That account's profile has `is_admin = true`, which step 3 sets. Otherwise the page says
+   *This page is for atlas admins*. The page only decides what to show: each admin function
+   checks `is_admin` again in the database.
+3. Nothing else. The live site already names the project in `js/config.js`.
+
+**What it shows, before and after step 4:**
+
+| Section | Before step 4 (now) | After step 4 |
+|---|---|---|
+| Site accounts | *Account approval is not set up on the database yet* | Accounts, waiting first, with *Approve* / *Reject* |
+| Program lead requests | Listed | Listed. *Approve as lead* waits until that person's account is approved. |
+| Study submissions | *Study submissions are not set up on the database yet* | Studies, waiting first, with *Publish* / *Ask for changes* / *Decline* |
+| Proposed programs | Listed | Listed |
+
+Until the commit that fixes it reaches `main`, the live page's notices still say to run a single
+migration file in the SQL editor. Follow this runbook instead: one file alone skips the backup
+and the checks, and study submissions need account approval first.
+
 ## Step 7: try it on the site
 
 These are real actions on the live project: use addresses you control.
 
 - **As a visitor** (private window): *Programs* and the FST page show the same team and counts as
   before. *Evidence* loads, with no community submissions yet. *Add a study* asks you to sign in.
-- **As yourself:** *Open the admin dashboard*. The counts under *Site accounts* match verify
+- **As yourself:** open <https://saurav12das.github.io/organic-research-atlas/?view=admin>. The counts under *Site accounts* match verify
   row 4. Approve the waiting people you recognise from `1b`.
 - **With a second address** (optional, the full path):
   1. Create the account in a private window, or under *Authentication → Users → Add user*.
@@ -323,7 +350,8 @@ What the rollback keeps and changes:
   flag and the admin-list row from step 3.
 - **Lost:** only what the upgrade recorded, namely account decisions and notes, and studies sent in.
 - **Changed:** `updated_at` on profiles stays at the upgrade time.
-- **Stricter than before, in two harmless ways** (measured: these are the only schema differences):
+- **Stricter than before, in two harmless ways** (measured: these are the only schema differences;
+  see *Grant changes*):
   - The six trigger functions are no longer executable by everyone. A trigger function cannot be
     called directly anyway.
   - Where `15729a1` was live, `anon` and `authenticated` lose INSERT/DELETE grants on `profiles`
@@ -333,6 +361,30 @@ What the rollback keeps and changes:
 The backup from step 2 is the last resort, behind the rollback. Restoring it into the live project
 has not been rehearsed against Supabase. Do not improvise it: a single table's rows can be put back
 with `pg_restore --data-only -t <table>`, but ask first.
+
+## Grant changes (measured)
+
+The rehearsal copies grant `anon` and `authenticated` everything on new tables by default, as
+Supabase does. Comparing each copy's grants before and after step 4 gives the full list of
+changes to objects that already existed. The upgraded schema equals a fresh `setup.sql` project,
+so nothing else changes.
+
+| Change | From 131e497 | From 15729a1 | Effect |
+|---|---|---|---|
+| `GRANT UPDATE (access_note) ON public.profiles TO authenticated` | added | added | People can edit the note they leave for the admins (new column) |
+| `REVOKE ALL ON FUNCTION private.<6 trigger functions> FROM PUBLIC`: `guard_item`, `guard_membership`, `guard_profile`, `guard_program`, `handle_new_user`, `touch_updated_at` | added | added | None in practice. A trigger function cannot be called directly, and `private` is not exposed. The first run of the first migration had left these with the default grant; a fresh setup now revokes it too. |
+| `public.profiles` for `anon` and `authenticated`: `SELECT, INSERT, REFERENCES, DELETE, TRIGGER, TRUNCATE` becomes `SELECT, REFERENCES, TRIGGER, TRUNCATE` | no change | INSERT and DELETE removed | None in practice. No policy ever allowed inserting or deleting a profile; the sign-up trigger creates them. |
+
+The new objects get their own grants, and step 5 checks them:
+
+- visitors cannot read `study_submissions` (row 11);
+- visitors can call `published_studies` (row 12);
+- none of the 11 admin functions is callable by visitors (row 13);
+- signed-in people can call all 11, each of which checks for an admin inside (row 14).
+
+The rollback does not put the removed grants back. It ends with the current first migration's
+grants, which are the stricter ones, and the rehearsal measured exactly the differences in this
+table.
 
 ## What changes for people
 

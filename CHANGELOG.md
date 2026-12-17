@@ -53,7 +53,8 @@ The current version is recorded in `content/metadata.json` and copied into
   verification follows, with a per-table content fingerprint that must match
   the preflight. A rollback refuses to discard decisions or studies unless told
   to. All of it was rehearsed on copies of both earlier versions of the first
-  migration.
+  migration. The admin dashboard and *Add a study* point to this runbook, not to a
+  single migration file, while a database waits for the upgrade.
 - **First migration, safe to re-run with Supabase's rights.** It replaces the
   sign-up trigger on `auth.users` only when the trigger is missing or wrong,
   because dropping a trigger needs owner rights that Supabase keeps for its

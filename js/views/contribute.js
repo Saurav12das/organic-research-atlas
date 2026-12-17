@@ -465,7 +465,7 @@ export function mount({ atlas, root }) {
     const signOut = html`<button type="button" class="link-btn" data-sign-out>Sign out</button>`;
     if (state.missing) {
       setHTML(box, html`<p class="send-who">Signed in as <b>${name}</b> · ${signOut}</p>
-        ${callout({ tone: "sun", glyph: "alert", title: "Sending studies is not set up on the database yet", body: "An atlas admin needs to run supabase/migrations/20261219000000_study_submissions.sql (see supabase/README.md). Copy the record as JSON below meanwhile." })}`);
+        ${callout({ tone: "sun", glyph: "alert", title: "Sending studies is not set up on the database yet", body: "An atlas admin needs to upgrade the database first (supabase/live-upgrade/README.md). Copy the record as JSON below meanwhile." })}`);
       return;
     }
     if (account === "rejected") {

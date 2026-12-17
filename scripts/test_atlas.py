@@ -911,6 +911,13 @@ class LiveUpgradeTests(unittest.TestCase):
                 self.assertEqual(ver[v][0], pre[p][0])
         self.assertIn("row 19 of 5-verify.sql", pre[24][1])
 
+    def test_the_site_sends_admins_to_the_runbook(self):
+        root = build_data.ROOT
+        pages = {name: (root / "js" / "views" / name).read_text(encoding="utf-8") for name in ("admin.js", "contribute.js")}
+        for name, text in pages.items():
+            self.assertNotIn("Run supabase/migrations/", text, f"{name}: one migration alone skips the backup and checks")
+            self.assertIn("supabase/live-upgrade/README.md", text, name)
+
     def test_no_real_address_or_secret_in_the_folder(self):
         import re
         allowed = {"you@your-institute.org"}
