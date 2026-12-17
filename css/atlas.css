@@ -902,6 +902,7 @@ label.form-row { gap: 0; }
 .send-who { font-size: var(--fs-sm); overflow-wrap: anywhere; }
 .send-field { display: grid; gap: 4px; font-size: var(--fs-sm); }
 .send-field.check { display: flex; align-items: baseline; gap: 8px; }
+.send-field + .btn-row { margin-top: 10px; }
 #c-mine .queue-row.is-new { outline: 2px solid var(--field); outline-offset: 2px; }
 
 /* A study sent in through Add a study and published by an atlas admin (lib/submissions.js). */

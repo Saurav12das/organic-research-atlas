@@ -319,7 +319,8 @@ export function mount({ atlas, root }) {
       esm_standardized: ev.esm_standardized, transition_status: ev.transition_status, nutrient_source: p.nutrient_source,
       collaboration_note: val("c-signal") || null,
       license: $("#c-license", el)?.value || "CC-BY-4.0",
-      training_consent: Boolean($("#c-consent", el)?.checked),
+      // No training_consent: this form does not ask about AI training. A new study keeps the
+      // database default (false, not consented), and an edit leaves an earlier answer as it was.
     };
   }
 
@@ -480,7 +481,6 @@ export function mount({ atlas, root }) {
       ${editing ? html`<p class="form-hint">Editing “${editing.study_name}”. Saving sends it back for review.</p>` : ""}
       <label class="send-field"><span class="label">Licence for what you send</span>
         <select class="select" id="c-license"><option value="CC-BY-4.0">CC BY 4.0: reuse with credit</option><option value="CC0-1.0">CC0: no rights reserved</option></select></label>
-      <label class="check send-field"><input type="checkbox" id="c-consent"> It may be used to train open agricultural AI models (OpenAgData)</label>
       <div class="btn-row">
         <button type="button" class="btn btn-primary" id="c-submit">${editing ? "Save and send back for review" : "Send for review"}</button>
         ${editing ? html`<button type="button" class="btn" id="c-cancel-edit">Stop editing</button>` : ""}
@@ -488,7 +488,6 @@ export function mount({ atlas, root }) {
       <p class="form-status" id="c-send-status" role="status" aria-live="polite"></p>
       <p class="note-line">An atlas admin checks every study against the paper before it appears on the atlas, credited to the name on your <a href="?view=programs" data-nav="programs">profile</a>.</p>`);
     $("#c-license", el).value = editing?.license || "CC-BY-4.0";
-    $("#c-consent", el).checked = editing ? Boolean(editing.training_consent) : Boolean(state.profile?.training_consent_default);
   }
 
   function renderMine() {

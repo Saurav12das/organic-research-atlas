@@ -24,6 +24,12 @@ The current version is recorded in `content/metadata.json` and copied into
   (`supabase/migrations/20261219000000_study_submissions.sql`, 61 checks in
   CI). The outcome area is now a required choice, and the worked example
   cannot be sent.
+- **Add a study no longer asks about AI training.** The checkbox "It may be
+  used to train open agricultural AI models (OpenAgData)" is gone, so the
+  form does not give senders a reason to hesitate. A new study is recorded
+  as not consented (the database default), whatever the sender's profile
+  default. Editing a study keeps the answer it already has, and admins still
+  see it. The licence choice is unchanged.
 - **Program workspaces** (`?view=programs`). The people who run a study can
   sign in and share papers, findings, datasets, methods and news with their
   team or, after a program lead approves, with everyone. A program's first

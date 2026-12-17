@@ -765,6 +765,21 @@ class StudySubmissionTests(unittest.TestCase):
         # The admin views are not for visitors.
         self.assertIn("public.submission_counts() from public, anon;", m)
 
+    def test_add_a_study_does_not_ask_about_ai_training(self):
+        # No checkbox, so no answer is sent: a new study keeps the database default (not
+        # consented), and an edit leaves an earlier answer as it was.
+        for gone in ("c-consent", "OpenAgData", "train open", "training_consent_default"):
+            self.assertNotIn(gone, self.contribute)
+        code = "\n".join(line for line in self.contribute.splitlines() if not line.strip().startswith("//"))
+        self.assertNotIn("training_consent", code)
+        self.assertIn('<select class="select" id="c-license">', self.contribute)
+        self.assertIn("training_consent boolean not null default false,", self.migration)
+        # Answers already recorded stay visible to admins and in the published record.
+        admin = (build_data.ROOT / "js" / "views" / "admin.js").read_text(encoding="utf-8")
+        self.assertIn('s.training_consent ? "may" : "may not"', admin)
+        self.assertIn("training_consent: Boolean(row.training_consent)",
+                      (build_data.ROOT / "js" / "lib" / "submissions.js").read_text(encoding="utf-8"))
+
     def test_every_policy_is_for_signed_in_people(self):
         policies = [line for line in self.migration.splitlines() if line.startswith("create policy")]
         self.assertEqual(len(policies), 4)

@@ -198,6 +198,10 @@ What the database enforces, whatever the page does:
   `public.published_studies()`, which returns the study, the finding, its licence and the
   sender's chosen name and affiliation, never the sender's id, email, the admins' notes or the
   sender's note to the admins.
+- *Add a study* does not ask whether a study may be used to train AI models. The page never sends
+  `training_consent`, so a new study keeps the column's default (`false`, not consented) whatever
+  the sender's profile default, and an edit leaves the answer a study already has. Admins still
+  see each study's recorded answer. Program items keep their own per-item opt-in.
 - A sender reads and changes only their own studies, only while they wait, and cannot set the
   status, the review fields, the credit line or move a study to someone else. Each account may
   have 10 studies waiting at once. A rejected account cannot send or edit.
