@@ -77,6 +77,7 @@ Tested: a non-owner can create the trigger on a first run, and a re-run is a no-
 | How many accounts, and who becomes approved or waiting | rows 11–15 and `1b` |
 | Whether the sign-up trigger is in place, and the owner rights step 4 needs | rows 25–26 |
 | Whether the API exposes `private` | step 0 and row 27 |
+| What `public.rls_auto_enable` is, and whether an event trigger runs it | step 1c |
 | That the session pooler accepts `pg_dump`, and whether `postgres` may read `auth` and `storage` tables | step 2 |
 | How the SQL editor handles a script with its own `begin`/`commit` | not tested; use `psql`, as rehearsed |
 | Auth URL settings and email delivery | step 6 |
@@ -141,6 +142,7 @@ is explained by the table below.
 | 4, 5 already applied | Someone ran a migration before. Step 4 is safe to run again (rehearsed), but compare closely in step 5. |
 | 7 atlas policies missing | Step 4 puts them back. Note which ones. |
 | 8, 9 not from the repository | Added by hand. Step 4 leaves them as they are. Check what they allow: a policy added by hand can widen access. |
+| 9 lists `public.rls_auto_enable` | Seen on the live project. Run step 1c below before going on. |
 | 10 storage bucket | Missing: step 4 creates it. |
 | 11, 12 accounts without a profile | Those people cannot use the program features before or after the upgrade. Note who; ask before step 4. |
 | 25 sign-up trigger | Not `in place`: step 4 has to replace it, which needs owner rights on `auth.users` (row 26). Without them, step 4 stops and changes nothing. |
@@ -157,6 +159,56 @@ In `1b`, read the column `after_upgrade` for each person:
 - `waiting for an admin`: everyone else. They can still sign in. Their earlier requests are kept,
   and `what_changes` says what waits for approval. After step 4, approve the people you
   recognise under *Admin → Site accounts*.
+
+### Step 1c: the extra function `rls_auto_enable` (seen on the live project)
+
+The live preflight lists one function that is not part of the atlas: `public.rls_auto_enable`. As
+seen in the dashboard, it:
+
+- loops over `pg_event_trigger_ddl_commands()` for `CREATE TABLE`, `CREATE TABLE AS` and `SELECT INTO`;
+- for a table or partitioned table in `public`, runs `ALTER TABLE … ENABLE ROW LEVEL SECURITY`;
+- catches any error and logs it.
+
+Check it read-only, and keep the output. The backup in step 2 holds the function, but not the event
+trigger that runs it.
+
+```bash
+psql "$ATLAS_DB" -X -f supabase/live-upgrade/1c-rls-auto-enable.sql > ~/atlas-upgrade/1c-rls-auto-enable.txt
+```
+
+| Row | Expect | If not |
+|---|---|---|
+| 1 function | returns `event_trigger` | Another return type means it is not run by DDL at all, so it cannot touch step 4. But `public` is exposed through the API: look at what it does. |
+| 3 security | `invoker`, or `definer` with a `search_path` | A `definer` without a `search_path` makes 5-verify row 10 FAIL, naming only `public.rls_auto_enable`. That is not caused by the upgrade, so it is not a reason to roll back. Fixing it is a separate change. |
+| 4 body | enables yes, forces no, catches yes, raises no, other statements none | **forces YES:** stop. `study_submissions` would get forced RLS, and with row 8's "bypasses RLS: no" the admin and published-studies functions would see no rows. **Raises, or no catch:** an error in it stops step 4, which then changes nothing. **Other statements:** read the body before step 4. |
+| 5 event triggers | on `ddl_command_end`, enabled | **none or disabled:** it never runs, so it has no effect on the upgrade. **Another event:** `pg_event_trigger_ddl_commands()` fails outside `ddl_command_end`, before its catch, so step 4 would stop (changing nothing); ask first. |
+| 6 already there | `yes`, or `no` | `yes`: the first migration already ran under it, which is direct evidence that they coexist. `no`: it was added later; the rehearsal below covers that case. |
+| 7, 8 RLS | none without it; none forced | A table listed here existed before the upgrade. Note it. |
+
+Run 1c again just before step 4. The body md5 in row 1 should be unchanged.
+
+**Rehearsed** with a reconstruction attached to `ddl_command_end` for every command (the widest
+case), in three variants:
+
+- security invoker;
+- security definer without a `search_path`;
+- one whose `ALTER` always fails, to exercise the catch.
+
+| | Result |
+|---|---|
+| Preflight | the only `look` is row 9, naming this function, as live |
+| Step 4 | applied in 85–92 ms (66 ms without it); 0 errors |
+| What the event trigger did | It ran after each of the 188 DDL commands in step 4. It acted on exactly one, `public.study_submissions`: RLS enabled, or the error caught and logged. The 7 existing tables are `create table if not exists` and produce no command. |
+| Step 5 | 0 FAIL, except row 10 for the definer variant, which names only `public.rls_auto_enable`; fingerprint before = after |
+| Schema compared with the same upgrade without it | identical, apart from the function's own definition |
+| Access-rule suites after the upgrade | 58, 48 and 61 checks pass |
+| Rollback, then step 4 again | both succeed. The rollback creates no table, so the event trigger does nothing; the function and its event trigger are left as they were. |
+
+Nothing in step 4 or the rollback names this function or any event trigger, or grants or revokes
+across all of `public`. The study table's own migration enables RLS on it a few statements later in
+the same transaction, so the event trigger changes nothing that step 4 does not do itself. The
+rehearsal's `postgres` is a superuser, which bypasses even forced RLS, so the effect of a forcing
+body could not be shown here. Rows 4 and 8 cover that case.
 
 ## Step 2: backup (Free plan: there are no project backups, so this is the backup)
 
@@ -407,6 +459,7 @@ table.
 | File | What it is |
 |---|---|
 | `1a-preflight.sql` | Step 1, read-only: 28 checks and the numbers step 5 compares with |
+| `1c-rls-auto-enable.sql` | Step 1c, read-only: the extra function on the live project, and the event trigger that runs it |
 | `1b-accounts-preview.sql` | Step 1, read-only: each account and what the upgrade decides for it (lists email addresses) |
 | `3-admin.sql` | Step 3: makes one existing account an atlas admin. Holds a placeholder, never a real address. |
 | `4-apply.sql` | Step 4: the three migrations in one transaction, with checks before and after. Generated by `scripts/build_data.py`; do not edit. |

@@ -55,6 +55,8 @@ The current version is recorded in `content/metadata.json` and copied into
   to. All of it was rehearsed on copies of both earlier versions of the first
   migration. The admin dashboard and *Add a study* point to this runbook, not to a
   single migration file, while a database waits for the upgrade.
+  Step 1c checks, read-only, an extra event-trigger function found on the
+  live project (`rls_auto_enable`); the upgrade was rehearsed with it in place.
 - **First migration, safe to re-run with Supabase's rights.** It replaces the
   sign-up trigger on `auth.users` only when the trigger is missing or wrong,
   because dropping a trigger needs owner rights that Supabase keeps for its

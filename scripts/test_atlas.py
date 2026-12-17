@@ -816,8 +816,8 @@ class LiveUpgradeTests(unittest.TestCase):
         cls.files = {p.name: p.read_text(encoding="utf-8") for p in sorted(cls.dir.iterdir())}
 
     def test_the_folder_holds_the_runbook_and_its_steps(self):
-        self.assertEqual(set(self.files), {"README.md", "1a-preflight.sql", "1b-accounts-preview.sql", "3-admin.sql",
-                                           "4-apply.sql", "5-verify.sql", "rollback.sql"})
+        self.assertEqual(set(self.files), {"README.md", "1a-preflight.sql", "1b-accounts-preview.sql", "1c-rls-auto-enable.sql",
+                                           "3-admin.sql", "4-apply.sql", "5-verify.sql", "rollback.sql"})
         runbook = self.files["README.md"]
         for name in self.files:
             if name != "README.md":
@@ -874,7 +874,7 @@ class LiveUpgradeTests(unittest.TestCase):
 
     def test_checks_are_read_only(self):
         import re
-        for name in ("1a-preflight.sql", "1b-accounts-preview.sql", "5-verify.sql"):
+        for name in ("1a-preflight.sql", "1b-accounts-preview.sql", "1c-rls-auto-enable.sql", "5-verify.sql"):
             code = "\n".join(line.split("--")[0] for line in self.files[name].splitlines())
             code = re.sub(r"'[^']*'", "''", code)  # string literals hold words like 'insert'
             statements = [s.strip() for s in code.split(";") if s.strip()]
