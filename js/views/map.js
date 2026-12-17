@@ -5,6 +5,8 @@ import { CATEGORIES } from "../lib/store.js";
 import { parseQuery, matches, mark } from "../lib/search.js";
 import { findingBlock, sourceLink } from "../lib/present.js";
 import { seriesFigure } from "../lib/series.js";
+import { publishedStudies } from "../lib/community.js";
+import { asFinding } from "../lib/submissions.js";
 
 const L = window.L;
 const ESRI = "https://server.arcgisonline.com/ArcGIS/rest/services/";
@@ -325,6 +327,7 @@ export function mount({ atlas, route, root }) {
             <button type="button" class="btn detail-more-btn" id="detail-more-btn" aria-expanded="false" aria-controls="detail-more">Show ${moreFindings.length} more findings</button>` : ""}
           ${p.pubs.length ? html`<p style="margin-top:12px"><a href="${p.page_url || ""}#publications">${plural(p.pubs.length, "archived publication")} from this trial</a></p>` : ""}
         </section>
+        <section class="detail-section" id="detail-community" hidden></section>
 
         ${p.series.length ? html`<section class="detail-section">
           <h3>Results by system <span class="n">${p.series.length}</span></h3>
@@ -370,7 +373,25 @@ export function mount({ atlas, route, root }) {
     const p = selected && atlas.projects.get(selected);
     $("#side-list").hidden = Boolean(p);
     detailEl.hidden = !p;
-    if (p) renderDetail(p);
+    if (p) {
+      renderDetail(p);
+      showCommunity(p);
+    }
+  }
+
+  // Published community submissions about this study, loaded after the panel is drawn so the
+  // curated record never waits on the program database. They are listed apart from the findings.
+  function showCommunity(p) {
+    publishedStudies().then((rows) => {
+      const block = $("#detail-community");
+      const mine = rows.filter((row) => row.atlas_project_id === p.id);
+      if (!block || selected !== p.id || !mine.length) return;
+      setHTML(block, html`
+        <h3>Community submissions <span class="n">${mine.length}</span></h3>
+        <p class="detail-note">Sent in through Add a study and published after an atlas admin checked them. They are not part of the curated findings or counts above.</p>
+        ${mine.map((row) => findingBlock(asFinding(row, atlas), { showTrial: false, showSeries: false }))}`);
+      block.hidden = false;
+    }).catch(() => { /* the program database is unreachable: the curated record stands alone */ });
   }
 
   const urlState = () => ({ trial: selected, q: filters.q, type: filters.type, region: filters.region, topic: filters.topic, age: filters.age });

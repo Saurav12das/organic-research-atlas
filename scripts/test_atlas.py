@@ -727,5 +727,79 @@ class KnowledgeGraphTests(unittest.TestCase):
         self.assertNotIn("@", "".join(l for l in setup.splitlines() if "admin_emails" in l and "insert" in l),
                          "no admin email is committed")
 
+
+class StudySubmissionTests(unittest.TestCase):
+    """Add a study sends to the program database and an atlas admin publishes it
+    (supabase/migrations/20261219000000_study_submissions.sql). The rules themselves are tested
+    against Postgres in supabase/tests/study_submissions_test.sql."""
+
+    @classmethod
+    def setUpClass(cls):
+        root = build_data.ROOT
+        cls.migration = (root / "supabase" / "migrations" / "20261219000000_study_submissions.sql").read_text(encoding="utf-8")
+        cls.contribute = (root / "js" / "views" / "contribute.js").read_text(encoding="utf-8")
+
+    def test_add_a_study_sends_to_the_database_not_a_github_issue(self):
+        self.assertIn("community.saveStudy(row, editing)", self.contribute)
+        # The old flow built a pre-filled issue; GitHub dropped its "Request" choice.
+        for gone in ("&title=", "kind=", "Atlas record —", "submissionFormUrl"):
+            self.assertNotIn(gone, self.contribute)
+        alt = self.contribute[self.contribute.index('<div class="submit-alt">'):]
+        alt = alt[:alt.index("</div>")]
+        self.assertEqual(self.contribute.count("/issues/new"), alt.count("/issues/new"),
+                         "GitHub links stay under Something else? only (corrections, stewardship)")
+
+    def test_visitors_read_published_studies_only(self):
+        m = self.migration
+        self.assertIn("alter table public.study_submissions enable row level security;", m)
+        self.assertIn("revoke all on public.study_submissions from anon;", m)
+        self.assertIn("grant execute on function public.published_studies(text) to anon, authenticated;", m)
+        self.assertIn("where s.status = 'published'", m)
+        signature = m[m.index("create or replace function public.published_studies"):]
+        columns = signature[signature.index("returns table (") + 15:signature.index(")\nlanguage sql")]
+        names = {column.split()[0] for column in columns.split(",")}
+        self.assertEqual(len(names), 34)
+        for private_column in ("submitted_by", "email", "review_note", "collaboration_note", "reviewed_by", "reviewed_at", "status"):
+            self.assertNotIn(private_column, names)
+        self.assertIn("submitter_name", names)
+        # The admin views are not for visitors.
+        self.assertIn("public.submission_counts() from public, anon;", m)
+
+    def test_every_policy_is_for_signed_in_people(self):
+        policies = [line for line in self.migration.splitlines() if line.startswith("create policy")]
+        self.assertEqual(len(policies), 4)
+        for line in policies:
+            self.assertIn("to authenticated", line)
+
+    def test_publishing_waits_for_an_approved_account(self):
+        self.assertIn("private.user_approved(old.submitted_by)", self.migration)
+        admin = (build_data.ROOT / "js" / "views" / "admin.js").read_text(encoding="utf-8")
+        self.assertIn('approved ? "" : raw(`disabled aria-describedby="${why}"`)', admin)
+
+    def test_the_page_explains_the_database_checks_it_names(self):
+        import re
+        names = set(re.findall(r"\[/([a-z_|]+)/,", self.contribute))
+        checks = {n for group in names for n in group.split("|") if n.endswith("_check") and n != "_check"}
+        self.assertTrue(checks)
+        declared = set(re.findall(r"constraint study_submissions_([a-z_]+_check)", self.migration))
+        # Column checks get their names from Postgres: <table>_<column>_check.
+        columns = {f"{c}_check" for c in re.findall(r"^  ([a-z0-9_]+) [^\n]*\bcheck \(", self.migration, re.M)}
+        self.assertEqual(checks - declared - columns, set(), "every check the page explains exists")
+
+    def test_ci_runs_the_study_submission_checks(self):
+        workflow = (build_data.ROOT / ".github" / "workflows" / "validate.yml").read_text(encoding="utf-8")
+        self.assertIn("supabase/tests/study_submissions_test.sql", workflow)
+        self.assertIn('grep -q "All study submission checks passed." submissions.log', workflow)
+
+    def test_community_submissions_stay_out_of_the_curated_exports(self):
+        root = build_data.ROOT
+        for script in ("build_data.py", "build_trial_pages.py"):
+            self.assertNotIn("study_submissions", (root / "scripts" / script).read_text(encoding="utf-8"))
+        present = (root / "js" / "lib" / "present.js").read_text(encoding="utf-8")
+        self.assertIn('<span class="badge badge-community">Community submission</span>', present)
+        guide = (root / "supabase" / "README.md").read_text(encoding="utf-8")
+        self.assertIn("20261219000000_study_submissions.sql", guide)
+
+
 if __name__ == "__main__":
     unittest.main()

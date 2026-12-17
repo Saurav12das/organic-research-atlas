@@ -44,6 +44,8 @@ const measure = (page) => page.evaluate(() => {
   const browser = await chromium.launch();
   for (const [w, h] of WIDTHS) {
     const page = await browser.newPage({ viewport: { width: w, height: h } });
+    // The live program database is never contacted from a check.
+    await page.route(/supabase\.co/, (r) => r.abort());
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
     for (const [label, path] of [["trial page", "trials/rodale-fst/"], ["evidence", "?view=evidence"], ["map panel", "?view=map&trial=syscom-india"]]) {

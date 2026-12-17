@@ -54,6 +54,8 @@ jobs:
           grep -q "All policy checks passed." policies.log
           psql -v ON_ERROR_STOP=1 -d atlas_test -f supabase/tests/account_approval_test.sql 2>&1 | tee accounts.log
           grep -q "All account approval checks passed." accounts.log
+          psql -v ON_ERROR_STOP=1 -d atlas_test -f supabase/tests/study_submissions_test.sql 2>&1 | tee submissions.log
+          grep -q "All study submission checks passed." submissions.log
       - name: Accounts made before account approval are approved or left waiting as documented
         run: |
           createdb atlas_backfill

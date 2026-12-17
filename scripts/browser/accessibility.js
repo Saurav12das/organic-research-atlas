@@ -44,6 +44,8 @@ const inspect = (page) => page.evaluate(() => {
   const browser = await chromium.launch();
   for (const [w, h] of [[1280, 800], [390, 844]]) {
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, reducedMotion: "reduce" });
+    // The live program database is never contacted from a check.
+    await ctx.route(/supabase\.co/, (r) => r.abort());
     const page = await ctx.newPage();
     const cdp = await ctx.newCDPSession(page);
     for (const path of PAGES) {

@@ -5,6 +5,8 @@ import { findingBlock, estimateParts, hasNumber, numberAt, PUB_STATUS, DOMAINS, 
 import { rowChart, stackBars, stripPlot, niceTicks, seqStep } from "../lib/charts.js";
 import { seriesFigure } from "../lib/series.js";
 import { CATEGORIES } from "../lib/store.js";
+import { publishedStudies } from "../lib/community.js";
+import { asFinding } from "../lib/submissions.js";
 
 // Short reading notes shown above a group of findings.
 const DOMAIN_NOTES = {
@@ -28,8 +30,12 @@ const GROUPS = { domain: "Group by outcome", study: "Group by study", year: "New
 
 export function mount({ atlas, route, root }) {
   const el = $("#evidence-root", root);
-  // finding: the one a link opened (?finding=id), kept marked until the reader filters again.
-  const state = { q: "", domain: "", quant: false, group: "domain", axis: "practices", attr: null, mode: "value", finding: "" };
+  // finding: the one a link opened (?finding=id), kept marked until the reader filters again;
+  // submission: the same for a community submission (?submission=uuid).
+  const state = { q: "", domain: "", quant: false, group: "domain", axis: "practices", attr: null, mode: "value", finding: "", submission: "" };
+  // Studies sent in through Add a study and published by an admin (lib/submissions.js), when the
+  // program database is switched on and answers. Never part of the counts and charts above them.
+  let community = [];
   const byId = new Map(atlas.evidence.map((e) => [e.id, e]));
   const total = atlas.evidence.length;
   const withEstimate = atlas.evidence.filter(hasNumber).length;
@@ -134,6 +140,13 @@ export function mount({ atlas, route, root }) {
       <div id="ev-findings" class="findings-wide"></div>
     </section>
 
+    <section class="block community-block" id="ev-community" aria-labelledby="ev-community-title" hidden style="scroll-margin-top:calc(var(--topbar-h) + 70px)">
+      <div class="block-head"><div>
+        <h2 id="ev-community-title">Community submissions <span class="n" id="ev-community-n"></span></h2>
+        <p>Studies sent in through <a href="?view=contribute" data-nav="contribute">Add a study</a> and published by an atlas admin after checking them against the paper. They are not part of the curated dataset, so the charts, counts and downloads on this page leave them out.</p></div></div>
+      <div id="ev-community-list" class="findings-wide"></div>
+    </section>
+
     <section class="block" id="ev-archive-block" hidden>
       <div class="block-head">
         <div><h2 id="ev-archive-title">Archived papers</h2>
@@ -174,7 +187,9 @@ export function mount({ atlas, route, root }) {
     const items = atlas.evidence.filter((e) => pass(e, query));
 
     // Filter summary
-    $("#ev-count").textContent = items.length === total ? `${total} findings` : `${items.length} of ${total} findings`;
+    const extra = community.filter((e) => passCommunity(e, query)).length;
+    $("#ev-count").textContent = (items.length === total ? `${total} findings` : `${items.length} of ${total} findings`)
+      + (extra ? ` + ${plural(extra, "community submission")}` : "");
     setHTML($("#ev-active"), [
       state.domain ? html`<button type="button" class="chip" aria-pressed="true" data-clear="domain">${state.domain} ×</button>` : "",
       state.attr ? html`<button type="button" class="chip" aria-pressed="true" data-clear="attr">${AXES[state.attr.axis].label}: ${state.attr.value} ×</button>` : "",
@@ -198,6 +213,7 @@ export function mount({ atlas, route, root }) {
     renderCharts(items);
     renderSeries(query);
     renderFindings(items, query);
+    renderCommunity(query);
     markFinding();
     renderArchive(query);
     renderMatrix(query);
@@ -332,6 +348,35 @@ export function mount({ atlas, route, root }) {
     }));
   }
 
+  // A community submission passes the same filters; one about a study the atlas does not hold
+  // has no study properties, so a "where the evidence is thin" cell leaves it out.
+  function passCommunity(e, query) {
+    return matches(e.text, query) &&
+      (!state.quant || hasNumber(e)) &&
+      (!state.domain || e.outcome_domain === state.domain) &&
+      (!state.attr || (e.project && attrValues(e, state.attr.axis).includes(state.attr.value)));
+  }
+
+  function renderCommunity(query) {
+    const block = $("#ev-community");
+    block.hidden = !community.length;
+    if (!community.length) return;
+    const list = community.filter((e) => passCommunity(e, query));
+    $("#ev-community-n").textContent = list.length === community.length ? String(community.length) : `${list.length} of ${community.length}`;
+    setHTML($("#ev-community-list"), list.length
+      ? list.map((e) => findingBlock(e, { query, showSeries: false }))
+      : html`<p class="empty">None of the ${plural(community.length, "community submission")} matches these filters.</p>`);
+  }
+
+  // Loaded after the page is drawn, so the curated atlas never waits on the database.
+  function loadCommunity() {
+    publishedStudies().then((rows) => {
+      community = rows.map((row) => asFinding(row, atlas));
+      render();
+      if (state.submission) requestAnimationFrame(() => goToFinding(selectedKey()));
+    }).catch(() => { /* the program database is unreachable: show the curated atlas alone */ });
+  }
+
   function renderArchive(query) {
     const block = $("#ev-archive-block");
     const pubs = query ? atlas.publications.filter((p) => matches(p.text, query)).sort((a, b) => (b.year || 0) - (a.year || 0)) : [];
@@ -393,10 +438,10 @@ export function mount({ atlas, route, root }) {
     q: state.q, outcome: state.domain, quant: state.quant ? 1 : "",
     group: state.group !== "domain" ? state.group : "",
     by: state.attr ? state.attr.axis : "", is: state.attr ? state.attr.value : "",
-    series: state.mode === "diff" ? "diff" : "", finding: state.finding,
+    series: state.mode === "diff" ? "diff" : "", finding: state.finding, submission: state.submission,
   });
   // Filtering again is a new reading: the finding a link opened is no longer singled out.
-  const update = () => { state.finding = ""; render(); sync(); };
+  const update = () => { state.finding = ""; state.submission = ""; render(); sync(); };
 
   $("#ev-q").addEventListener("input", debounce(() => { state.q = $("#ev-q").value.trim(); update(); }, 140));
   $("#ev-quant").addEventListener("change", (e) => { state.quant = e.target.checked; update(); });
@@ -452,9 +497,10 @@ export function mount({ atlas, route, root }) {
   // motion turns off), brought into view at once rather than by a long smooth scroll that a touch
   // of the trackpad cancels, checked again once fonts and charts have settled, and focused so a
   // keyboard or screen reader continues from it.
+  const selectedKey = () => state.finding || (state.submission ? "s-" + state.submission : "");
   function markFinding() {
-    for (const el of $$(".finding.is-selected", $("#ev-findings"))) { el.classList.remove("is-selected"); el.removeAttribute("aria-current"); }
-    const target = state.finding && document.getElementById("finding-" + state.finding);
+    for (const node of $$(".finding.is-selected", el)) { node.classList.remove("is-selected"); node.removeAttribute("aria-current"); }
+    const target = selectedKey() && document.getElementById("finding-" + selectedKey());
     if (!target) return null;
     target.classList.add("is-selected");
     target.setAttribute("aria-current", "true");
@@ -464,14 +510,14 @@ export function mount({ atlas, route, root }) {
 
   function goToFinding(id) {
     const target = markFinding();
-    if (!target || state.finding !== id) return;
+    if (!target || selectedKey() !== id) return;
     const inView = () => {
       const box = target.getBoundingClientRect();
       return box.top >= 0 && box.top < innerHeight * 0.6;
     };
     target.scrollIntoView({ block: "start" });
     target.focus({ preventScroll: true });
-    const settle = () => { if (state.finding === id && target.isConnected && !inView()) target.scrollIntoView({ block: "start" }); };
+    const settle = () => { if (selectedKey() === id && target.isConnected && !inView()) target.scrollIntoView({ block: "start" }); };
     document.fonts?.ready.then(() => requestAnimationFrame(settle));
     setTimeout(settle, 600);
   }
@@ -490,14 +536,17 @@ export function mount({ atlas, route, root }) {
       $("#ev-group").value = state.group;
       $("#ev-axis").value = state.axis;
       state.finding = byId.has(params.get("finding")) ? params.get("finding") : "";
-      // A finding the link's filters would hide is shown by clearing them.
-      if (state.finding && !pass(byId.get(state.finding), parseQuery(state.q))) {
+      state.submission = !state.finding && /^[0-9a-f-]{36}$/i.test(params.get("submission") || "") ? params.get("submission").toLowerCase() : "";
+      // A finding the link's filters would hide is shown by clearing them. A community submission
+      // may not have loaded yet, so a link to one always opens the list unfiltered.
+      if ((state.finding && !pass(byId.get(state.finding), parseQuery(state.q))) || state.submission) {
         state.q = ""; state.domain = ""; state.quant = false; state.attr = null;
         $("#ev-q").value = ""; $("#ev-quant").checked = false;
         sync();
       }
       render();
-      if (state.finding) requestAnimationFrame(() => goToFinding(state.finding));
+      if (selectedKey()) requestAnimationFrame(() => goToFinding(selectedKey()));
+      loadCommunity();
     },
   };
 }

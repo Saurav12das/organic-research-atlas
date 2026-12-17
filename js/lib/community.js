@@ -263,6 +263,51 @@ export const community = {
     return new Map(data.map((r) => [r.user_id, r.account_status]));
   },
 
+  // ---------- Study submissions (Add a study) ----------
+  /** Where a confirmation email sent from Add a study brings the person back to. */
+  contributeUrl() {
+    return SITE_ROOT + "?view=contribute";
+  },
+  /** The signed-in person's own studies, newest first, with the admins' notes. */
+  async myStudies() {
+    const user = await this.user();
+    if (!user) return [];
+    const sb = await client();
+    const { data, error } = await sb.from("study_submissions").select("*").eq("submitted_by", user.id).order("created_at", { ascending: false });
+    fail(error);
+    return data;
+  },
+  /** Sends a new study, or saves changes to one that waits (which sends it back for review). */
+  async saveStudy(fields, id = null) {
+    const sb = await client();
+    const query = id ? sb.from("study_submissions").update(fields).eq("id", id) : sb.from("study_submissions").insert(fields);
+    const { data, error } = await query.select("id, status").single();
+    fail(error);
+    return data;
+  },
+  async withdrawStudy(id) {
+    const sb = await client();
+    fail((await sb.from("study_submissions").delete().eq("id", id)).error);
+  },
+  /** For admins: studies with status "submitted", "changes_requested", "published" or "declined"; null for all. */
+  async adminSubmissions(status = "submitted") {
+    const sb = await client();
+    const { data, error } = await sb.rpc("admin_submissions", { p_status: status });
+    fail(error);
+    return data;
+  },
+  async reviewSubmission(id, status, note = "") {
+    const sb = await client();
+    fail((await sb.rpc("review_submission", { p_id: id, p_status: status, p_note: note || null })).error);
+    publishedCache = null;
+  },
+  async submissionCounts() {
+    const sb = await client();
+    const { data, error } = await sb.rpc("submission_counts");
+    fail(error);
+    return data?.[0] || { submitted: 0, changes_requested: 0, published: 0, declined: 0 };
+  },
+
   // ---------- Invites ----------
   async createInvite(programId, { role = "member", title = "", note = "", maxUses = 1, days = 14 } = {}) {
     const sb = await client();
@@ -368,6 +413,37 @@ export const community = {
     return data.signedUrl;
   },
 };
+
+let publishedCache = null;
+
+/**
+ * Studies an atlas admin has published from Add a study, for any visitor. One small request
+ * to the database's public function, without loading the sign-in library; it sends the same
+ * two headers that library sends for a visitor. Resolves to [] when program workspaces are
+ * off, and rejects when the database cannot be reached (callers show nothing extra then).
+ */
+export function publishedStudies({ timeout = 8000 } = {}) {
+  if (!community.enabled) return Promise.resolve([]);
+  if (!publishedCache) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), timeout);
+    publishedCache = fetch(config.url.replace(/\/+$/, "") + "/rest/v1/rpc/published_studies", {
+      headers: { apikey: config.anonKey, Authorization: "Bearer " + config.anonKey, Accept: "application/json" },
+      signal: ctrl.signal,
+    })
+      .then((res) => {
+        // 404: the study-submissions migration has not been run, so nothing is published yet.
+        if (res.status === 404) return [];
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return res.json();
+      })
+      .then((rows) => (Array.isArray(rows) ? rows : []))
+      .finally(() => clearTimeout(timer));
+    // A failed read is not kept, so the next page that asks tries again.
+    publishedCache.catch(() => { publishedCache = null; });
+  }
+  return publishedCache;
+}
 
 export function graphItem(row) {
   const href = row.doi ? `https://doi.org/${row.doi}` : row.url || `${SITE_ROOT}?view=programs&program=${row.program_id}&item=${row.id}`;

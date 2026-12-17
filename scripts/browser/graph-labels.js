@@ -28,6 +28,8 @@ async function measure(page, label) {
   const results = [];
   for (const vp of [{ width: 1280, height: 800 }, { width: 1024, height: 660 }, { width: 390, height: 844 }]) {
     const page = await browser.newPage({ viewport: vp });
+    // The live program database is never contacted from a check.
+    await page.route(/supabase\.co/, (r) => r.abort());
     await page.goto(SITE + "trials/rodale-fst/");
     await page.waitForSelector("#kg-root .kg-node");
     await page.locator("#kg-root").scrollIntoViewIfNeeded();

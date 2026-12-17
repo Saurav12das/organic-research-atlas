@@ -1,5 +1,5 @@
 // Shared presentation: how a finding, an estimate and a citation are shown everywhere.
-import { html, raw, safeUrl, signed, icon } from "./util.js";
+import { html, raw, esc, safeUrl, signed, icon } from "./util.js";
 import { mark } from "./search.js";
 
 export const TRANSITION_LABELS = {
@@ -141,11 +141,16 @@ export function findingBlock(e, { showTrial = true, query = null, base = "", idP
   const src = e.source;
   const dir = direction(e);
   const measureTerm = e.unit === "HR" ? "hr" : /geometric mean ratio/i.test(e.measure || "") ? "ratio" : null;
-  return html`<article class="finding ${dir ? "dir-" + dir : "dir-none"}" id="${idPrefix}finding-${e.id}" data-finding="${e.id}">
+  // A community submission (lib/submissions.js) may name a study the atlas does not hold yet.
+  const study = !showTrial ? ""
+    : e.project ? html`<a class="finding-trial" href="${base}?trial=${e.project.id}" data-trial="${e.project.id}">${e.project.name}</a>`
+    : html`<span class="finding-trial">${e.study_name}${e.place ? ` · ${e.place}` : ""}</span>`;
+  return html`<article class="finding ${dir ? "dir-" + dir : "dir-none"}${e.community ? " is-community" : ""}" id="${idPrefix}finding-${e.id}" ${raw(e.community ? `data-submission="${esc(e.submissionId)}"` : `data-finding="${esc(e.id)}"`)}>
     <div class="finding-meta">
       <span class="domain">${domainIcon(e.outcome_domain)}${e.outcome_domain}</span>
       ${e.year ? html`<span class="num">${e.year}</span>` : ""}
-      ${showTrial ? html`<a class="finding-trial" href="${base}?trial=${e.project.id}" data-trial="${e.project.id}">${e.project.name}</a>` : ""}
+      ${study}
+      ${e.community ? html`<span class="badge badge-community">Community submission</span>` : ""}
     </div>
     <div class="finding-main">
       <h4>${mark(e.outcome, query)}</h4>
@@ -170,8 +175,9 @@ export function findingBlock(e, { showTrial = true, query = null, base = "", idP
       <div class="finding-foot">
         ${sourceLink(src, "Read the source")}
         ${src?.doi ? html`<span class="doi">doi:${src.doi}</span>` : ""}
-        <span class="cite-links"><button type="button" class="link-btn" data-cite="${e.id}">Copy citation</button>
-        <button type="button" class="link-btn" data-cite-bib="${e.id}">BibTeX</button></span>
+        ${e.community ? html`<span class="credit-line">Sent by ${e.credit || "a contributor"}${e.creditAffiliation ? `, ${e.creditAffiliation}` : ""}; published ${e.publishedOn} after an atlas admin checked it. ${e.licenseLabel}.</span>`
+          : html`<span class="cite-links"><button type="button" class="link-btn" data-cite="${e.id}">Copy citation</button>
+        <button type="button" class="link-btn" data-cite-bib="${e.id}">BibTeX</button></span>`}
       </div>
     </div>
   </article>`;

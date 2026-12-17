@@ -7,6 +7,8 @@ const ok = (c, m) => { console.log((c ? "  ok - " : "  FAIL - ") + m); if (!c) f
 (async () => {
   const browser = await chromium.launch();
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: "reduce" });
+  // The live program database is never contacted from a check.
+  await ctx.route(/supabase\.co/, (r) => r.abort());
   const page = await ctx.newPage();
   page.on("pageerror", (e) => { fails++; console.log("pageerror", e.message); });
   const state = (id) => page.evaluate((id) => {

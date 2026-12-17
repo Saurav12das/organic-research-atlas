@@ -1,10 +1,12 @@
-// Admin: for atlas admins. First the site accounts that wait for approval, then the program
-// requests that only an admin decides: a program's first lead, and programs proposed from
-// outside the atlas. The database checks every decision; this page only asks for them.
-// ?view=admin[&accounts=pending|approved|rejected|all]
-import { $, html, raw, setHTML, plural, toast, icon, safeUrl } from "../lib/util.js";
+// Admin: for atlas admins. First the site accounts that wait for approval, then the studies
+// sent in through Add a study, then the program requests that only an admin decides: a
+// program's first lead, and programs proposed from outside the atlas. The database checks
+// every decision; this page only asks for them.
+// ?view=admin[&accounts=pending|approved|rejected|all][&studies=submitted|changes_requested|published|declined|all]
+import { $, html, raw, setHTML, plural, toast, icon, safeUrl, copyText } from "../lib/util.js";
 import { hero, siteFoot, callout } from "../lib/present.js";
 import { community } from "../lib/community.js";
+import { atlasRecord, LICENSE_LABELS } from "../lib/submissions.js";
 
 const FILTERS = [
   ["pending", "Waiting"],
@@ -17,13 +19,35 @@ const STATUS_BADGE = {
   approved: ["badge-strong", "Approved"],
   rejected: ["badge-rose", "Not approved"],
 };
+const STUDY_FILTERS = [
+  ["submitted", "Waiting"],
+  ["changes_requested", "Changes requested"],
+  ["published", "Published"],
+  ["declined", "Not published"],
+  ["all", "All"],
+];
+const STUDY_BADGE = {
+  submitted: ["badge-warn", "Waiting for review"],
+  changes_requested: ["badge-rose", "Changes requested"],
+  published: ["badge-strong", "Published"],
+  declined: ["badge", "Not published"],
+};
 const MEMBERSHIP_LABEL = { requested: "asked to join", active: "member", declined: "declined", left: "left" };
 
 const day = (value) => (value ? new Date(value).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }) : "");
 
 export function mount({ atlas, route, root }) {
   const el = $("#admin-root", root);
-  const state = { filter: "pending", user: null, profile: null, accounts: [], everyone: new Map(), queue: [], counts: null, error: "", missing: false };
+  const state = {
+    filter: "pending", user: null, profile: null, accounts: [], everyone: new Map(), queue: [], counts: null, error: "", missing: false,
+    studyFilter: "submitted", studies: [], studyCounts: null, studiesMissing: false,
+  };
+  // Findings the atlas already holds, by the DOI of their paper, to set beside a study sent in.
+  const byDoi = new Map();
+  for (const e of atlas.evidence) {
+    const doi = (e.source?.doi || "").toLowerCase();
+    if (doi) byDoi.set(doi, [...(byDoi.get(doi) || []), e]);
+  }
 
   async function refresh() {
     state.error = "";
@@ -49,6 +73,21 @@ export function mount({ atlas, route, root }) {
       state.error = error.message;
       state.queue = await community.adminQueue().catch(() => []);
     }
+    try {
+      const [studies, studyCounts] = await Promise.all([
+        community.adminSubmissions(state.studyFilter === "all" ? null : state.studyFilter),
+        community.submissionCounts(),
+      ]);
+      state.studies = studies;
+      state.studyCounts = studyCounts;
+      state.studiesMissing = false;
+    } catch (error) {
+      // The study-submission migration has not been run on this database yet.
+      state.studies = [];
+      state.studyCounts = null;
+      state.studiesMissing = /admin_submissions|submission_counts|submission_status|function .* does not exist|schema cache/i.test(error.message);
+      if (!state.studiesMissing) state.error = state.error || error.message;
+    }
   }
 
   function head() {
@@ -56,10 +95,11 @@ export function mount({ atlas, route, root }) {
     return hero({
       kind: "programs",
       kicker: "Atlas admin",
-      title: "Accounts and requests",
-      lead: "Approve the people who create accounts, then the first lead of each program and any program proposed from outside the atlas. Program leads approve their own teams. Everything public on the atlas stays open to read whatever you decide here.",
+      title: "Accounts, studies and requests",
+      lead: "Approve the people who create accounts, check the studies they send in, then the first lead of each program and any program proposed from outside the atlas. Program leads approve their own teams. Everything public on the atlas stays open to read whatever you decide here.",
       stats: c ? [
         { value: c.pending_accounts, label: "accounts waiting", tone: "clover" },
+        ...(state.studyCounts ? [{ value: state.studyCounts.submitted, label: "studies to review", tone: "sun" }] : []),
         { value: c.lead_requests, label: "lead requests", tone: "cool" },
         { value: c.proposed_programs, label: "proposed programs", tone: "field" },
       ] : [],
@@ -117,6 +157,80 @@ export function mount({ atlas, route, root }) {
         <div class="block-tools"><div class="seg" role="group" aria-label="Show accounts">${FILTERS.map(([key, label]) => html`<button type="button" data-filter="${key}" aria-pressed="${String(state.filter === key)}">${label}${c ? html` <span class="n">${count(key)}</span>` : ""}</button>`)}</div></div></div>
       ${state.accounts.length ? html`<ul class="queue account-list">${state.accounts.map(accountCard)}</ul>`
         : html`<div class="empty panel"><strong>${state.filter === "pending" ? "No accounts are waiting." : "No accounts here."}</strong>${state.filter === "pending" ? "New sign-ups appear here." : ""}</div>`}
+    </section>`;
+  }
+
+  function studyCard(s) {
+    const [badge, label] = STUDY_BADGE[s.status] || ["badge", s.status];
+    const project = s.atlas_project_id ? atlas.projects.get(s.atlas_project_id) : null;
+    const approved = s.account_status === "approved";
+    const [accountBadge, accountLabel] = STATUS_BADGE[s.account_status] || ["", s.account_status];
+    const why = `study-why-${s.id}`;
+    const noteId = `study-note-${s.id}`;
+    const estimate = s.estimate != null
+      ? `${s.estimate}${s.unit ? " " + s.unit : ""}${s.measure ? ` (${s.measure})` : ""}${s.ci95_low != null ? `, 95% CI ${s.ci95_low} to ${s.ci95_high}` : ""}` : "";
+    const protocol = [s.sampling_depth ? `depth ${s.sampling_depth}` : "", s.esm_standardized === true ? "equivalent soil mass" : s.esm_standardized === false ? "fixed depth" : "",
+      s.transition_status, s.nutrient_source ? `nutrients: ${s.nutrient_source}` : ""].filter(Boolean).join(" · ");
+    const known = s.doi ? byDoi.get(s.doi.toLowerCase()) : null;
+    const fact = (term, value) => (value ? html`<div><dt>${term}</dt><dd>${value}</dd></div>` : "");
+    return html`<li class="panel account-card study-card" data-study="${s.id}">
+      <div class="account-main">
+        <div class="account-who">
+          <b>${s.study_name}</b>
+          <span class="badge ${badge}">${label}</span>
+          <span class="badge">${project ? `Atlas study: ${project.short}` : "New study"}</span>
+        </div>
+        <span class="muted">${[s.design, [s.city, s.country].filter(Boolean).join(", "), s.lat != null ? `${s.lat}, ${s.lng}` : ""].filter(Boolean).join(" · ") || "No place given"}</span>
+        <dl class="study-facts">
+          ${fact("Paper", html`${s.citation || ""}${s.year ? ` (${s.year})` : ""} ${s.doi ? html`<a class="ext" href="https://doi.org/${s.doi}" target="_blank" rel="noopener">doi:${s.doi}</a>` : ""}`)}
+          ${fact("Researchers", [(s.researchers || []).join("; "), s.institution, s.orcid ? `ORCID ${s.orcid}` : ""].filter(Boolean).join(" · "))}
+          ${fact("Outcome", `${s.outcome_domain}${s.outcome ? `: ${s.outcome}` : ""}`)}
+          ${fact("Compared", html`<b>${s.exposure}</b> with <b>${s.comparator}</b>`)}
+          ${fact("Finding", s.finding)}
+          ${fact("Estimate", estimate)}
+          ${fact("Caveat", s.limitation)}
+          ${fact("Protocol", protocol)}
+          ${fact("Licence", `${LICENSE_LABELS[s.license] || s.license}; ${s.training_consent ? "may" : "may not"} be used to train AI models`)}
+        </dl>
+        ${known ? html`<p class="note-line">The atlas already holds ${plural(known.length, "finding")} from this paper: ${known.map((e) => e.outcome).join("; ")}.</p>` : ""}
+        <span class="account-facts">
+          <span><span>Sent by <b>${s.submitter_name || s.email}</b>${s.submitter_affiliation ? `, ${s.submitter_affiliation}` : ""}</span></span>
+          <span>${icon("mail")}${s.email}</span>
+          <span>${day(s.created_at)}${s.updated_at && s.updated_at.slice(0, 16) !== s.created_at.slice(0, 16) ? `, edited ${day(s.updated_at)}` : ""}</span>
+          <span class="badge ${accountBadge}">Site account: ${String(accountLabel).toLowerCase()}</span>
+        </span>
+        ${s.collaboration_note ? html`<p class="account-note"><span class="sr-only">Their note: </span>“${s.collaboration_note}”</p>` : ""}
+        ${s.reviewed_at ? html`<span class="note-line">${label} ${s.reviewed_by_name ? `by ${s.reviewed_by_name} ` : ""}on ${day(s.reviewed_at)}${s.review_note ? ` · “${s.review_note}”` : ""}</span>` : ""}
+      </div>
+      <div class="account-actions">
+        <label><span class="label">Note to the sender <span class="muted">(needed to ask for changes)</span></span>
+          <textarea class="field" id="${noteId}" rows="2" maxlength="1000">${s.status === "submitted" ? "" : s.review_note || ""}</textarea></label>
+        <span class="btn-row">
+          ${s.status !== "published" ? html`<button type="button" class="btn btn-sm btn-primary" data-review-study="${s.id}" data-status="published" ${approved ? "" : raw(`disabled aria-describedby="${why}"`)}>Publish</button>` : ""}
+          ${s.status === "submitted" ? html`<button type="button" class="btn btn-sm" data-review-study="${s.id}" data-status="changes_requested">Ask for changes</button>` : ""}
+          ${s.status === "submitted" || s.status === "changes_requested" ? html`<button type="button" class="btn btn-sm" data-review-study="${s.id}" data-status="declined">Decline</button>` : ""}
+          ${s.status === "published" ? html`<a class="btn btn-sm" href="?view=evidence&submission=${s.id}" data-nav="evidence">See it on the atlas</a>
+            <button type="button" class="btn btn-sm btn-ghost" data-review-study="${s.id}" data-status="submitted" data-unpublish>Unpublish</button>` : ""}
+          ${s.status === "declined" || s.status === "changes_requested" ? html`<button type="button" class="btn btn-sm btn-ghost" data-review-study="${s.id}" data-status="submitted">Move back to waiting</button>` : ""}
+          ${s.status === "declined" ? html`<button type="button" class="btn btn-sm btn-ghost" data-delete-study="${s.id}">Delete</button>` : ""}
+          <button type="button" class="btn btn-sm btn-ghost" data-copy-study="${s.id}">Copy as atlas JSON</button>
+        </span>
+        ${approved || s.status === "published" ? "" : html`<span class="note-line" id="${why}">Approve ${s.submitter_name || "the sender"}'s site account above before publishing.</span>`}
+      </div>
+    </li>`;
+  }
+
+  function studiesSection() {
+    const c = state.studyCounts;
+    const count = (key) => (!c ? "" : key === "all" ? c.submitted + c.changes_requested + c.published + c.declined : c[key]);
+    return html`<section class="block" aria-labelledby="studies-title"><div class="block-head"><div>
+        <h2 id="studies-title">Study submissions</h2>
+        <p>Studies sent in through <a href="?view=contribute" data-nav="contribute">Add a study</a>. Check each against the paper. Publishing shows it on the atlas as a community submission, credited to the sender; it stays out of the curated dataset and its downloads until it is added to content/ (Copy as atlas JSON). A study is published only once the sender's site account is approved.</p></div>
+        ${state.studiesMissing ? "" : html`<div class="block-tools"><div class="seg" role="group" aria-label="Show studies">${STUDY_FILTERS.map(([key, text]) => html`<button type="button" data-study-filter="${key}" aria-pressed="${String(state.studyFilter === key)}">${text}${c ? html` <span class="n">${count(key)}</span>` : ""}</button>`)}</div></div>`}</div>
+      ${state.studiesMissing ? callout({ tone: "sun", glyph: "alert", title: "Study submissions are not set up on the database yet",
+          body: ["Run supabase/migrations/20261219000000_study_submissions.sql in the Supabase SQL editor (see supabase/README.md). Until then, Add a study cannot send anything."] })
+        : state.studies.length ? html`<ul class="queue account-list">${state.studies.map(studyCard)}</ul>`
+        : html`<div class="empty panel"><strong>${state.studyFilter === "submitted" ? "No studies are waiting." : "No studies here."}</strong>${state.studyFilter === "submitted" ? "Studies sent in through Add a study appear here." : ""}</div>`}
     </section>`;
   }
 
@@ -189,6 +303,7 @@ export function mount({ atlas, route, root }) {
           body: ["Run supabase/migrations/20261218000000_account_approval.sql in the Supabase SQL editor (see supabase/README.md). Until then, accounts are not reviewed and only program requests are shown."] })
         : state.error ? callout({ tone: "rose", glyph: "alert", title: "Something went wrong", body: state.error }) : ""}
       ${state.missing ? "" : accountsSection()}
+      ${studiesSection()}
       ${leadRequests()}
       ${proposedPrograms()}
     </div>${siteFoot(atlas)}`);
@@ -212,6 +327,43 @@ export function mount({ atlas, route, root }) {
       route.sync({ accounts: state.filter === "pending" ? null : state.filter });
       await render();
       $(`[data-filter="${state.filter}"]`, el)?.focus();
+      return;
+    }
+    const studyFilter = t.closest("[data-study-filter]");
+    if (studyFilter) {
+      state.studyFilter = studyFilter.dataset.studyFilter;
+      route.sync({ studies: state.studyFilter === "submitted" ? null : state.studyFilter });
+      await render();
+      $(`[data-study-filter="${state.studyFilter}"]`, el)?.focus();
+      return;
+    }
+    const reviewStudy = t.closest("[data-review-study]");
+    if (reviewStudy) {
+      const id = reviewStudy.dataset.reviewStudy;
+      const status = reviewStudy.dataset.status;
+      const noteField = $(`#study-note-${id}`, el);
+      const note = noteField?.value.trim() || "";
+      if (status === "changes_requested" && !note) { toast("Write what should change in the note first"); noteField?.focus(); return; }
+      if (status === "declined" && !confirmInline(reviewStudy, "Decline? Click again")) return;
+      if ("unpublish" in reviewStudy.dataset && !confirmInline(reviewStudy, "Unpublish? Click again")) return;
+      reviewStudy.disabled = true;
+      try {
+        await community.reviewSubmission(id, status, note);
+        toast({ published: "Published on the atlas", changes_requested: "Sent back with your note", declined: "Declined", submitted: "Moved back to waiting" }[status]);
+        await render();
+      } catch (error) { reviewStudy.disabled = false; toast(error.message); }
+      return;
+    }
+    const deleteStudy = t.closest("[data-delete-study]");
+    if (deleteStudy) {
+      if (!confirmInline(deleteStudy, "Delete for good? Click again")) return;
+      try { await community.withdrawStudy(deleteStudy.dataset.deleteStudy); toast("Deleted"); await render(); } catch (error) { toast(error.message); }
+      return;
+    }
+    const copyStudy = t.closest("[data-copy-study]");
+    if (copyStudy) {
+      const study = state.studies.find((s) => s.id === copyStudy.dataset.copyStudy);
+      if (study) copyText(JSON.stringify(atlasRecord(study, atlas.schemaVersion), null, 2)).then((ok) => toast(ok ? "Atlas record copied" : "Could not copy"));
       return;
     }
     const review = t.closest("[data-review]");
@@ -250,6 +402,8 @@ export function mount({ atlas, route, root }) {
     show(params) {
       const filter = params.get("accounts");
       state.filter = FILTERS.some(([key]) => key === filter) ? filter : "pending";
+      const studies = params.get("studies");
+      state.studyFilter = STUDY_FILTERS.some(([key]) => key === studies) ? studies : "submitted";
       render();
     },
   };

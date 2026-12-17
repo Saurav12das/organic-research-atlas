@@ -9,6 +9,8 @@ const ok = (c, m) => { console.log((c ? "  ok - " : "  FAIL - ") + m); if (!c) f
   const browser = await chromium.launch();
   for (const vp of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
     const page = await browser.newPage({ viewport: vp });
+    // The live program database is never contacted from a check.
+    await page.route(/supabase\.co/, (r) => r.abort());
     const errors = [];
     page.on("pageerror", (e) => errors.push(String(e)));
     await page.goto(SITE + "trials/rodale-fst/", { waitUntil: "networkidle" });

@@ -118,12 +118,14 @@ export function mount({ atlas, route, root }) {
 
   function adminLink(counts) {
     if (!state.profile?.is_admin) return "";
-    const waiting = counts ? counts.pending_accounts + counts.lead_requests + counts.proposed_programs : null;
+    // studies: how many sent studies wait for review (absent until that migration is run).
+    const studies = counts?.studies ?? null;
+    const waiting = counts ? counts.pending_accounts + counts.lead_requests + counts.proposed_programs + (studies || 0) : null;
     return html`<section class="panel admin-link">
       <div><b>Atlas admin</b>
         <span class="muted">${counts
-          ? `${plural(counts.pending_accounts, "new account")}, ${plural(counts.lead_requests, "lead request")} and ${plural(counts.proposed_programs, "proposed program")} waiting.`
-          : "New accounts, lead requests and proposed programs."}</span></div>
+          ? `${plural(counts.pending_accounts, "new account")}, ${plural(counts.lead_requests, "lead request")}, ${plural(counts.proposed_programs, "proposed program")}${studies != null ? ` and ${plural(studies, "study", "studies")} to review` : ""} waiting.`
+          : "New accounts, lead requests, proposed programs and studies sent in."}</span></div>
       <a class="btn ${waiting ? "btn-primary" : ""}" href="?view=admin" data-nav="admin">Open the admin dashboard${waiting ? html` <span class="n">${waiting}</span>` : ""}</a>
     </section>`;
   }
@@ -289,6 +291,7 @@ export function mount({ atlas, route, root }) {
     let invite = null;
     if (token) { try { invite = await community.peekInvite(token); } catch { invite = null; } }
     const counts = state.profile?.is_admin ? await community.adminCounts().catch(() => null) : null;
+    if (counts) counts.studies = await community.submissionCounts().then((c) => c.submitted).catch(() => null);
     const mine = state.memberships.filter((m) => m.status !== "left" && m.status !== "declined");
     const listed = (state.programs || []).filter((p) => p.status === "listed" || p.created_by === state.user?.id);
 

@@ -12,6 +12,18 @@ The current version is recorded in `content/metadata.json` and copied into
 
 ### Site
 
+- **Add a study sends to the atlas, not to GitHub.** With a site account
+  (sign in or create one on the page; the draft is kept), a study goes
+  straight to the program database. An atlas admin checks it on the
+  dashboard and publishes it, asks for changes with a note, or declines it;
+  the sender follows each study under *Your studies* and can edit or withdraw
+  it while it waits. Published studies appear on Evidence (with a link of
+  their own) and in the study's map panel as community submissions, credited
+  to the sender, and stay out of the curated counts, charts and downloads.
+  The database enforces who may do what
+  (`supabase/migrations/20261219000000_study_submissions.sql`, 61 checks in
+  CI). The outcome area is now a required choice, and the worked example
+  cannot be sent.
 - **Program workspaces** (`?view=programs`). The people who run a study can
   sign in and share papers, findings, datasets, methods and news with their
   team or, after a program lead approves, with everyone. A program's first

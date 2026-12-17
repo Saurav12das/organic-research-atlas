@@ -21,8 +21,8 @@ your own browser; nothing needs a command line.
    [`setup.sql`](setup.sql) and press *Run*. If the editor warns about a destructive operation,
    confirm: that is the `drop policy if exists` lines that make the file safe to run twice. It
    should end with *Success. No rows returned*.
-   It creates the tables, the rules for who may do what, a private bucket for files, and one
-   program for each of the 24 studies in the atlas. It is safe to run again: after a schema
+   It creates the tables, the rules for who may do what, a private bucket for files, the table
+   that *Add a study* sends to, and one program for each of the 24 studies in the atlas. It is safe to run again: after a schema
    change, paste the new `setup.sql` and run it; shared items and teams are kept.
 
 3. **Make yourself an atlas admin.** Admins approve new site accounts, approve the first lead of
@@ -61,7 +61,7 @@ your own browser; nothing needs a command line.
 
    Why this matters: a new project's Site URL is `http://localhost:3000`. The site asks Supabase
    to send people back to `…/organic-research-atlas/?view=programs` (with `&invite=…` when they
-   came from an invite link); when that address is not on the Redirect URLs list, Supabase
+   came from an invite link, or `?view=contribute` when they signed up on *Add a study*); when that address is not on the Redirect URLs list, Supabase
    silently uses the Site URL instead, which is how confirmation links ended up on
    `localhost:3000`. With both settings above, links return to the Programs page, which reports
    whether the link worked (an expired or used link says so and can be retried).
@@ -85,6 +85,10 @@ your own browser; nothing needs a command line.
    - **Program lead requests** lists people asking to be the first lead of a program. *Approve as
      lead* stays disabled until that person's site account is approved. Your own request is
      marked; approving it is allowed for an admin and recorded with your name as the decider.
+   - **Study submissions** lists studies sent in through *Add a study*, waiting by default, with
+     the paper, the finding, the sender, their email and whether their site account is approved.
+     *Publish*, *Ask for changes* (needs a note), *Decline*; published ones can be unpublished.
+     See *Study submissions* below.
    - **Proposed programs** lists programs people asked to add; *List it* publishes one.
 
    To test the lead review the way a colleague will meet it, use a second address that is not
@@ -114,6 +118,9 @@ your own browser; nothing needs a command line.
 | Share with everyone | | | | after a lead approves | at once | at once |
 | Approve members, make invite links, publish or decline items | | | | | ✓ | ✓ |
 | Approve site accounts and a program's first lead, list proposed programs | | | | | | ✓ |
+| Send a study through *Add a study*; edit or withdraw it while it waits | | ✓ (published once approved) | ✓ | ✓ | ✓ | ✓ |
+| Read published studies (community submissions) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Publish, send back, decline, unpublish or delete sent studies | | | | | | ✓ |
 
 - A member's public item waits as *submitted* until a lead publishes it. If a member edits a
   public item after it is published, it goes back to *submitted*.
@@ -129,8 +136,8 @@ your own browser; nothing needs a command line.
   public item can be read by anyone, so the form warns before upload.
 
 All of this is enforced by the database (`migrations/`), not by the page, and is tested case by
-case in `tests/policies_test.sql` (58 checks) and `tests/account_approval_test.sql` (48 checks),
-both run in CI on every push.
+case in `tests/policies_test.sql` (58 checks), `tests/account_approval_test.sql` (48 checks)
+and `tests/study_submissions_test.sql` (61 checks), all run in CI on every push.
 
 ## Account approval
 
@@ -164,6 +171,52 @@ To see the outcome after running it:
 
 ```sql
 select account_status, count(*) from public.profiles group by 1;
+```
+
+## Study submissions (Add a study)
+
+*Add a study* sends a study straight to the database (`public.study_submissions`, migration
+`20261219000000_study_submissions.sql`); it no longer opens a GitHub issue. Anyone with a site
+account can send one, including an account that is still waiting for approval, so a new
+contributor does not wait twice.
+
+| Status | Who sets it | What happens |
+|---|---|---|
+| `submitted` | the sender (sending, or saving an edit) | Waits on the admin dashboard. The sender can edit or withdraw it. |
+| `changes_requested` | an admin, with a note | The sender sees the note under *Your studies*, edits, and it goes back to `submitted`. |
+| `published` | an admin, once the sender's site account is approved | Shown on the atlas to everyone, credited to the sender. The sender can no longer change or withdraw it. |
+| `declined` | an admin | Not shown. The sender sees it as *Not published* and can delete it; an admin can move it back to waiting. |
+
+What the database enforces, whatever the page does:
+
+- Visitors cannot read the table at all. They get published studies only through
+  `public.published_studies()`, which returns the study, the finding, its licence and the
+  sender's chosen name and affiliation, never the sender's id, email, the admins' notes or the
+  sender's note to the admins.
+- A sender reads and changes only their own studies, only while they wait, and cannot set the
+  status, the review fields, the credit line or move a study to someone else. Each account may
+  have 10 studies waiting at once. A rejected account cannot send or edit.
+- Only an admin changes the status (`public.review_submission`), and a study is published only
+  if the sender's account is approved. Who reviewed it and when is recorded.
+- Every study needs a DOI or a citation, a named study, a researcher, an outcome area, both sides
+  of the comparison and a one- or two-sentence finding, and carries CC BY 4.0 or CC0.
+
+Where published studies appear: under *Community submissions* on Evidence (each has a link,
+`?view=evidence&submission=<id>`) and, for a study the atlas already holds, in its panel on the
+map. They are marked as community submissions and kept out of the curated dataset: the atlas's
+counts, charts, gap table, downloads and knowledge graph leave them out. To fold one into the
+curated data, use *Copy as atlas JSON* on its card and add it under `content/` after checking
+it against the paper.
+
+**On a project set up before this was added**, run
+`migrations/20261219000000_study_submissions.sql` (or the whole `setup.sql`) in the SQL Editor.
+It needs the account-approval migration first; running `setup.sql` applies both in order. Until it
+is run, *Add a study* and the dashboard say that sending is not set up yet, and the public pages
+simply show no community submissions. To check afterwards:
+
+```sql
+select status, count(*) from public.study_submissions group by 1;
+select count(*) from public.published_studies();
 ```
 
 ## Built to be merged later
@@ -220,10 +273,11 @@ psql -d atlas_test -f supabase/tests/local_stub.sql
 for f in supabase/migrations/*.sql; do psql -d atlas_test -f "$f"; done
 psql -d atlas_test -f supabase/tests/policies_test.sql
 psql -d atlas_test -f supabase/tests/account_approval_test.sql
+psql -d atlas_test -f supabase/tests/study_submissions_test.sql
 ```
 
-The last two end with `All policy checks passed.` and `All account approval checks passed.` and
-leave nothing behind (they roll back). The backfill test needs a database that has only the
+The last three end with `All policy checks passed.`, `All account approval checks passed.` and
+`All study submission checks passed.` and leave nothing behind (they roll back). The backfill test needs a database that has only the
 first migration, because it runs the approval migration itself:
 
 ```bash
@@ -244,3 +298,4 @@ psql -d atlas_backfill -f supabase/tests/account_backfill_test.sql
 | `tests/policies_test.sql` | Who may do what, checked case by case. |
 | `tests/account_approval_test.sql` | Waiting, approved and rejected accounts, and the admin tools. |
 | `tests/account_backfill_test.sql` | How accounts made before account approval are sorted. |
+| `tests/study_submissions_test.sql` | Sending, reviewing and publishing studies from *Add a study*. |
