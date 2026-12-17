@@ -13,6 +13,8 @@ const VIEWS = {
   connections: { title: "Connections", load: () => import("./views/connections.js") },
   trials: { title: "Trials", load: () => import("./views/trials.js") },
   network: { title: "People", load: () => import("./views/people.js") },
+  programs: { title: "Programs", load: () => import("./views/programs.js") },
+  graph: { title: "Knowledge graph", load: () => import("./views/graph.js") },
   data: { title: "Data", load: () => import("./views/data.js") },
   contribute: { title: "Add a study", load: () => import("./views/contribute.js") },
   about: { title: "About and contact", load: () => import("./views/about.js") },
@@ -288,6 +290,25 @@ function bindSearch() {
   });
 }
 
+// ---------- Program sign-in, in the top bar ----------
+// Shown only when js/config.js names a Supabase project. Whether someone is signed in is
+// read from the saved session, so the sign-in library is not loaded on every page.
+function bindAccount() {
+  const link = $("#account-link");
+  const sb = (globalThis.ATLAS_CONFIG || {}).supabase || {};
+  if (!link || !sb.url || !sb.anonKey) return;
+  const label = $("#account-label");
+  const show = (signedIn) => {
+    label.textContent = signedIn ? "Your programs" : "Sign in";
+    link.classList.toggle("is-in", signedIn);
+  };
+  let saved = false;
+  try { saved = Object.keys(localStorage).some((k) => /^sb-.+-auth-token$/.test(k)); } catch { /* private mode */ }
+  show(saved);
+  link.hidden = false;
+  addEventListener("atlas:user", (e) => show(Boolean(e.detail)));
+}
+
 // ---------- Boot ----------
 async function boot() {
   try {
@@ -300,6 +321,7 @@ async function boot() {
   bindTerms();
   bindSeries(document.body, (id) => atlas.series.find((s) => s.id === id));
   bindSearch();
+  bindAccount();
   startAnalytics();
   addEventListener("popstate", apply);
   await apply();

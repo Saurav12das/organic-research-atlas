@@ -10,11 +10,14 @@ import sys
 from tempfile import TemporaryDirectory
 from urllib.parse import urlparse
 
+import build_graph
+import build_supabase_seed
 import build_trial_pages
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTENT = ROOT / "content"
 DATA = ROOT / "data"
+SEED = ROOT / "supabase" / "seed.sql"
 
 DOI_RE = re.compile(r"^10\.\d{4,9}/\S+$")
 ORCID_RE = re.compile(r"^\d{4}-\d{4}-\d{4}-\d{3}[\dX]$")
@@ -791,6 +794,12 @@ def main():
     catalog = load_content()
     atlas_text = json.dumps(catalog, indent=2, ensure_ascii=False) + "\n"
     trial_pages = build_trial_pages.build_trial_pages(catalog, ROOT)
+    # Generated text files outside data/: the program seed and the knowledge-graph exports.
+    generated = {
+        SEED: build_supabase_seed.build_seed(catalog),
+        SEED.parent / "setup.sql": build_supabase_seed.build_setup(catalog, SEED.parent / "migrations"),
+    }
+    generated.update({ROOT / rel: text for rel, text in build_graph.build_graph_files(catalog).items()})
 
     with TemporaryDirectory(dir=DATA) as folder:
         tmp = Path(folder)
@@ -817,6 +826,12 @@ def main():
                 page_path = ROOT / rel
                 if not page_path.exists() or page_path.read_text(encoding="utf-8") != html_text:
                     mismatches.append(rel)
+            for path, text in generated.items():
+                if not path.exists() or path.read_text(encoding="utf-8") != text:
+                    mismatches.append(str(path.relative_to(ROOT)))
+            graph_dir = DATA / "graph"
+            stale = sorted(set(graph_dir.glob("*.json")) - set(generated)) if graph_dir.exists() else []
+            mismatches.extend(str(path.relative_to(ROOT)) for path in stale)
             if mismatches:
                 print(
                     f"Out-of-date exports detected ({', '.join(mismatches)}). "
@@ -838,6 +853,13 @@ def main():
             page_path = ROOT / rel
             page_path.parent.mkdir(parents=True, exist_ok=True)
             page_path.write_text(html_text, encoding="utf-8")
+        graph_dir = DATA / "graph"
+        if graph_dir.exists():
+            for path in set(graph_dir.glob("*.json")) - set(generated):
+                path.unlink()
+        for path, text in generated.items():
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text, encoding="utf-8")
         print(
             f"Built data exports: {len(catalog['projects'])} projects, {len(catalog['researchers'])} researchers, "
             f"{len(catalog['evidence'])} findings, {len(catalog['series'])} result series, "

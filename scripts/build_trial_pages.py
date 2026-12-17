@@ -162,7 +162,27 @@ def series_table(series):
     )
 
 
-def build_trial_html(project, catalog):
+GRAPH_TYPE_NAMES = {
+    "finding": ("finding", "findings"), "paper": ("paper", "papers"), "person": ("person", "people"),
+    "topic": ("topic", "topics"), "crop": ("crop", "crops"), "system": ("management system", "management systems"),
+    "measure": ("result by system", "results by system"), "domain": ("outcome", "outcomes"),
+    "practice": ("practice", "practices"), "study": ("study", "studies"),
+}
+
+
+def graph_summary(graph):
+    """"187 nodes and 536 links: 71 papers, 26 people, …" for the page text."""
+    if not graph:
+        return ""
+    counts = graph["counts"]
+    parts = [
+        f"{n} {GRAPH_TYPE_NAMES.get(t, (t, t + 's'))[0 if n == 1 else 1]}"
+        for t, n in sorted(counts.items(), key=lambda x: -x[1])
+    ]
+    return f"{sum(counts.values())} nodes and {len(graph['edges'])} links: " + ", ".join(parts) + "."
+
+
+def build_trial_html(project, catalog, graph=None):
     pid = project["id"]
     profile = project.get("profile") or {}
     stewardship = project.get("stewardship") or {}
@@ -548,6 +568,9 @@ def build_trial_html(project, catalog):
     nav_items = [("design", "Design", None)]
     if milestones:
         nav_items.append(("milestones", "Milestones", None))
+    if graph:
+        nav_items.append(("graph", "Knowledge graph", None))
+        nav_items.append(("shared", "From the team", None))
     if series_list:
         nav_items.append(("results", "Results by system", len(series_list)))
     if ev_list:
@@ -556,8 +579,11 @@ def build_trial_html(project, catalog):
         nav_items.append(("publications", "Publications", len(pub_list)))
     nav_items.append(("people", "People", len(team) + len(bridges)))
     nav_items.append(("stewardship", "Data and stewardship", None))
+    # "From the team" lists items shared through program sign-in; the page script shows it
+    # only when sign-in is switched on (js/config.js), so it stays hidden on a plain copy.
     subnav_html = "".join(
-        f'<a href="#{anchor}">{label}' + (f' <span class="n">{count}</span>' if count is not None else "") + "</a>"
+        f'<a href="#{anchor}"' + (" hidden" if anchor == "shared" else "") + f'>{label}'
+        + (f' <span class="n">{count}</span>' if count is not None else "") + "</a>"
         for anchor, label, count in nav_items
     )
 
@@ -575,6 +601,22 @@ def build_trial_html(project, catalog):
         f'<p class="prose">{escape(profile[key])}</p>' + (design_source_html if key == "experimental_design" else "")
         for key in ("experimental_design", "established_context") if profile.get(key)
     ) or f'<p class="prose">{escape(project["focus"])}</p>'
+    graph_section = (
+        '<section class="block" id="graph"><div class="block-head"><div><h2>Knowledge graph</h2>'
+        f'<p>How this trial\'s systems, findings, papers, people, crops and topics connect. {escape(graph_summary(graph))} '
+        'Every link names the source it rests on. Items the trial team shares after signing in join the graph as they are published.</p></div>'
+        f'<div class="block-tools"><a class="btn" href="../../data/graph/{escape(pid)}.json" download>Graph as JSON</a>'
+        '<a class="btn" href="../../data/knowledge-graph.jsonl" download>All studies, one sentence per link (JSONL)</a></div></div>'
+        f'<div id="kg-root" data-graph="../../data/graph/{escape(pid)}.json" data-program="{escape(pid)}"><p class="note-line">The interactive graph needs JavaScript. '
+        f'The same graph is available as <a href="../../data/graph/{escape(pid)}.json">JSON</a>.</p></div>'
+        '</section>'
+        f'<section class="block" id="shared" hidden data-program="{escape(pid)}"><div class="block-head"><div><h2>From the trial team</h2>'
+        '<p>Papers, findings, datasets and news shared by the people who run this trial, after a program lead approved them. '
+        'Each carries its author\'s name and licence, and joins the knowledge graph above.</p></div>'
+        f'<div class="block-tools"><a class="btn btn-primary" href="../../?view=programs&amp;program={escape(pid)}&amp;tab=share">Share something</a>'
+        f'<a class="btn" href="../../?view=programs&amp;program={escape(pid)}">Team workspace</a></div></div>'
+        '<div class="items" id="shared-items"></div></section>'
+    ) if graph else ""
     milestones_section = (
         f'<section class="block" id="milestones"><div class="block-head"><div><h2>Milestones</h2></div></div>'
         f'<ol class="milestones">{milestones_html}</ol></section>'
@@ -683,7 +725,7 @@ def build_trial_html(project, catalog):
     # About sits in the top bar and the footer; the phone tab bar keeps six tabs and shows it as an icon up top.
     topnav_html = "".join(
         f'<a href="{href}"{current if key == "trials" else ""}>{label}</a>'
-        for key, label, href in nav_links + [("about", "About", "../../?view=about")]
+        for key, label, href in nav_links[:5] + [("programs", "Programs", "../../?view=programs")] + nav_links[5:] + [("about", "About", "../../?view=about")]
     )
     tabbar_html = "".join(
         f'<a href="{href}"{current if key == "trials" else ""}>'
@@ -754,6 +796,8 @@ def build_trial_html(project, catalog):
 
         {milestones_section}
 
+        {graph_section}
+
         {results_section}
 
         {findings_section}
@@ -815,6 +859,7 @@ def build_trial_html(project, catalog):
 
   <script id="trial-data" type="application/json">{safe_json_script(client_payload)}</script>
   <script src="../../vendor/leaflet/leaflet.js"></script>
+  <script src="../../js/config.js"></script>
   <script type="module" src="../../js/trial-page.js"></script>
 </body>
 </html>
@@ -826,10 +871,16 @@ def build_trial_pages(catalog, output_root):
 
     Returns a dict mapping relative path (e.g. 'trials/rodale-fst/index.html') to HTML text.
     """
+    import build_graph  # imported here: build_graph uses this module's direction()
+
+    graphs = {
+        rel.split("/")[-1][:-5]: json.loads(text)
+        for rel, text in build_graph.build_graph_files(catalog).items() if rel.startswith("data/graph/")
+    }
     rendered = {}
     for project in catalog["projects"]:
         if not project.get("profile"):
             continue
         rel = f"trials/{project['id']}/index.html"
-        rendered[rel] = build_trial_html(project, catalog)
+        rendered[rel] = build_trial_html(project, catalog, graphs.get(project["id"]))
     return rendered

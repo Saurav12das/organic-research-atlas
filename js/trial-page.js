@@ -1,13 +1,16 @@
 // Script for the generated trial pages (trials/<id>/). The page is complete without it;
 // this adds the site map, charts of the results by system, archive filtering,
 // citation copying and deep links to papers.
-import { $, $$, fold, plural, copyText, toast, debounce, html, setHTML, bindTips } from "./lib/util.js";
+import { $, $$, fold, plural, copyText, toast, debounce, html, raw, setHTML, bindTips } from "./lib/util.js";
 import { parseQuery, matches } from "./lib/search.js";
 import { citePublication, bibtexPublication, citeFinding, bibtexFinding, findingBlock, term, scaleOf } from "./lib/present.js";
 import { shapeSeries, seriesFigure, seriesCoverage, bindSeries } from "./lib/series.js";
 import { seqStep } from "./lib/charts.js";
 import { bindTerms } from "./lib/popup.js";
 import { startAnalytics, trackView } from "./lib/analytics.js";
+import { createGraphView } from "./lib/graph.js";
+import { community, graphItem } from "./lib/community.js";
+import { itemCard } from "./lib/items.js";
 
 const data = JSON.parse($("#trial-data").textContent);
 const project = { ...data.project, team: (data.team || []).map((name) => ({ person: { name } })) };
@@ -121,7 +124,7 @@ function initSeries() {
 // ---------- Publication archive ----------
 function initArchive() {
   const list = $("#pub-list");
-  if (!list) return;
+  if (!list) return null;
   const items = $$(".pub", list).map((el) => {
     const pub = pubs.get(el.dataset.pub) || {};
     return {
@@ -278,10 +281,113 @@ function initArchive() {
   const target = params.get("pub") || (location.hash.startsWith("#pub-") ? location.hash.slice(5) : "");
   if (target && pubs.has(target)) state.all = true;
   apply();
-  if (target && pubs.has(target)) {
-    const el = document.getElementById("pub-" + target);
+  const flash = (id) => {
+    const el = document.getElementById("pub-" + id);
+    if (!el) return;
+    el.classList.remove("is-flash");
     requestAnimationFrame(() => { el.scrollIntoView({ block: "center" }); el.classList.add("is-flash"); });
+  };
+  if (target && pubs.has(target)) flash(target);
+
+  // Used by the knowledge graph to point into the archive.
+  return {
+    reveal(id) { reset(); state.all = true; apply(); flash(id); },
+    byTopic(topic) {
+      reset();
+      if ([...$("#pub-topic").options].some((o) => o.value === topic)) { state.topic = topic; $("#pub-topic").value = topic; }
+      apply();
+      $("#pub-filters").scrollIntoView({ behavior: "smooth", block: "start" });
+    },
+    byAuthor(name) { reset(); state.author = name; apply(); $("#pub-filters").scrollIntoView({ behavior: "smooth", block: "start" }); },
+  };
+}
+
+// ---------- Knowledge graph ----------
+async function initGraph(archive) {
+  const root = $("#kg-root");
+  if (!root) return null;
+  let graphData;
+  try {
+    const res = await fetch(root.dataset.graph, { cache: "no-cache" });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    graphData = await res.json();
+  } catch {
+    return null; // the static note in the page stays
   }
+  const button = (label, attrs, primary = true) => html`<button type="button" class="btn btn-sm${primary ? " btn-primary" : ""}" ${raw(attrs)}>${label}</button>`;
+  const link = (label, href, primary = true) => html`<a class="btn btn-sm${primary ? " btn-primary" : ""}" href="${href}">${label}</a>`;
+  const program = root.dataset.program;
+  const share = (n) => (community.enabled && program && n.type !== "item" && !n.external
+    ? html`<a class="btn btn-sm" href="../../?view=programs&program=${program}&tab=share&link=${encodeURIComponent(n.id)}">Share something about this</a>`
+    : "");
+  const view = createGraphView(root, {
+    data: graphData,
+    base: "../../",
+    actionsFor: (n) => html`${actionFor(n)}${share(n)}`,
+  });
+  function actionFor(n) {
+    const key = n.id.slice(n.id.indexOf(":") + 1);
+    switch (n.type) {
+      case "finding": return link("Go to the finding", "#finding-" + key);
+      case "measure": return link("Go to the values", "#series-" + key);
+      case "paper": return archive ? button("Show in the archive", `data-kg-pub="${key}"`) : "";
+      case "system": return link("Read the design", "#design");
+      case "topic": return archive ? button("Papers on this topic", `data-kg-topic="${n.label}"`) : "";
+      case "domain": return link("Findings on this outcome in every study", "../../?view=evidence&outcome=" + encodeURIComponent(n.label));
+      case "person": return n.indexed
+        ? link("Profile", "../../?view=network&person=" + key)
+        : (archive ? button("Their papers here", `data-kg-author="${n.label}"`) : "");
+      case "study": return n.external ? link("Open the study", "../../" + (n.url || "")) : "";
+      case "item": return n.url ? link("Open", n.url) : "";
+      default: return "";
+    }
+  }
+  root.addEventListener("click", (e) => {
+    const pub = e.target.closest("[data-kg-pub]");
+    if (pub) { archive.reveal(pub.dataset.kgPub); return; }
+    const topic = e.target.closest("[data-kg-topic]");
+    if (topic) { archive.byTopic(topic.dataset.kgTopic); return; }
+    const author = e.target.closest("[data-kg-author]");
+    if (author) archive.byAuthor(author.dataset.kgAuthor.split(",")[0]);
+  });
+  return view;
+}
+
+// ---------- Shared by the trial team (program sign-in) ----------
+async function initShared(graphReady) {
+  const section = $("#shared");
+  if (!section || !community.enabled) return;
+  section.hidden = false;
+  $('.subnav a[href="#shared"]')?.removeAttribute("hidden");
+  const list = $("#shared-items", section);
+  setHTML(list, html`<p class="note-line">Loading what the team has shared…</p>`);
+  let rows;
+  try {
+    rows = await community.publishedItems(section.dataset.program);
+  } catch (error) {
+    setHTML(list, html`<p class="note-line">Shared items could not be loaded (${error.message}).</p>`);
+    return;
+  }
+  if (!rows.length) {
+    setHTML(list, html`<div class="empty panel"><strong>Nothing shared yet.</strong>The trial's team can sign in and share papers, findings, datasets and field news. A program lead approves what appears here.</div>`);
+    return;
+  }
+  setHTML(list, html`${rows.map((r) => itemCard(r, { graphFor: (node) => "#graph-node=" + encodeURIComponent(node) }))}`);
+  const graph = await graphReady;
+  if (graph) graph.addItems(rows.map(graphItem));
+  list.addEventListener("click", async (e) => {
+    const chip = e.target.closest('a[href^="#graph-node="]');
+    if (chip && graph) {
+      e.preventDefault();
+      graph.select(decodeURIComponent(chip.getAttribute("href").slice("#graph-node=".length)));
+      $("#graph").scrollIntoView({ block: "start" });
+      return;
+    }
+    const file = e.target.closest("[data-file]");
+    if (file) {
+      try { window.open(await community.fileUrl(file.dataset.file), "_blank", "noopener"); } catch (error) { toast(error.message); }
+    }
+  });
 }
 
 // ---------- Citations ----------
@@ -317,7 +423,9 @@ function initSubnav() {
 initFindings();
 initSeries();
 initMap();
-initArchive();
+const archive = initArchive();
+const graph = initGraph(archive);
+initShared(graph);
 initSubnav();
 bindTerms();
 bindSeries(document.body, (id) => series.find((s) => s.id === id));

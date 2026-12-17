@@ -1,0 +1,1 @@
+supabase-js 2.120.1 (dist/umd/supabase.js from the npm package @supabase/supabase-js), MIT licence. Loaded only when sign-in is switched on in js/config.js.

@@ -309,6 +309,7 @@ export function mount({ atlas, route, root }) {
           ${p.page_url ? html`<a class="btn btn-primary" href="${p.page_url}">Full trial page ${icon("arrow")}</a>` : ""}
           <a class="btn" href="?view=trials&compare=${p.id}" id="detail-compare">Compare with others</a>
           ${p.findings.length ? html`<a class="btn" href="?view=connections&pick=study:${p.id}" data-nav="connections">Trace its findings</a>` : ""}
+          ${p.findings.length || p.pubs.length ? html`<a class="btn" href="?view=graph&study=${p.id}" data-nav="graph">Knowledge graph</a>` : ""}
           ${base !== "satellite" && isField ? html`<button type="button" class="btn" id="detail-sat">See the site from above</button>` : ""}
         </div>
 
