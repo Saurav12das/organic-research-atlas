@@ -52,6 +52,15 @@ jobs:
           for f in supabase/migrations/*.sql; do psql -q -v ON_ERROR_STOP=1 -d atlas_test -f "$f"; done
           psql -v ON_ERROR_STOP=1 -d atlas_test -f supabase/tests/policies_test.sql 2>&1 | tee policies.log
           grep -q "All policy checks passed." policies.log
+          psql -v ON_ERROR_STOP=1 -d atlas_test -f supabase/tests/account_approval_test.sql 2>&1 | tee accounts.log
+          grep -q "All account approval checks passed." accounts.log
+      - name: Accounts made before account approval are approved or left waiting as documented
+        run: |
+          createdb atlas_backfill
+          psql -q -v ON_ERROR_STOP=1 -d atlas_backfill -f supabase/tests/local_stub.sql
+          psql -q -v ON_ERROR_STOP=1 -d atlas_backfill -f supabase/migrations/20261217000000_program_workspaces.sql
+          psql -v ON_ERROR_STOP=1 -d atlas_backfill -f supabase/tests/account_backfill_test.sql 2>&1 | tee backfill.log
+          grep -q "All account backfill checks passed." backfill.log
       - name: The one-paste setup.sql (schema and the atlas's programs) applies cleanly, twice
         run: |
           createdb atlas_setup

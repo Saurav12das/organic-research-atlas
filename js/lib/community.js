@@ -73,6 +73,10 @@ function fail(error) {
   // Turn database refusals into plain sentences where we can.
   if (/row-level security/i.test(message)) throw new Error("You do not have permission to do that.");
   if (/duplicate key/i.test(message)) throw new Error("That is already recorded.");
+  // The browser could not reach Supabase at all (offline, blocked by a network, or an outage).
+  if (/Failed to fetch|NetworkError|Load failed|network request failed/i.test(message)) {
+    throw new Error("Could not reach the programs database. Check your connection and try again; the rest of the atlas works without it.");
+  }
   throw new Error(message);
 }
 
@@ -99,6 +103,12 @@ export const community = {
   },
 
   // ---------- Signing in ----------
+  /** Where sign-in and confirmation emails bring people back to: this site's Programs page, with
+   *  the invite they were accepting. Supabase sends people only to addresses on its Redirect URLs
+   *  list (Authentication, URL Configuration); any other address falls back to the Site URL. */
+  returnUrl({ invite } = {}) {
+    return SITE_ROOT + "?view=programs" + (invite ? "&invite=" + encodeURIComponent(invite) : "");
+  },
   async signInWithLink(email, redirect) {
     const sb = await client();
     fail((await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: redirect || SITE_ROOT + "?view=programs", shouldCreateUser: true } })).error);
@@ -108,11 +118,11 @@ export const community = {
     fail((await sb.auth.signInWithPassword({ email, password })).error);
   },
   /** Returns true when the account is ready, false when the email must be confirmed first. */
-  async signUp({ email, password, displayName, affiliation }, redirect) {
+  async signUp({ email, password, displayName, affiliation, accessNote }, redirect) {
     const sb = await client();
     const { data, error } = await sb.auth.signUp({
       email, password,
-      options: { emailRedirectTo: redirect || SITE_ROOT + "?view=programs", data: { display_name: displayName, affiliation } },
+      options: { emailRedirectTo: redirect || SITE_ROOT + "?view=programs", data: { display_name: displayName, affiliation, access_note: accessNote || undefined } },
     });
     fail(error);
     return Boolean(data.session);
@@ -148,9 +158,9 @@ export const community = {
   async saveProfile(fields) {
     const user = await this.user();
     const sb = await client();
-    const allowed = ["display_name", "affiliation", "job_title", "orcid", "website", "bio", "training_consent_default"];
+    const allowed = ["display_name", "affiliation", "job_title", "orcid", "website", "bio", "training_consent_default", "access_note"];
     const patch = Object.fromEntries(Object.entries(fields).filter(([k]) => allowed.includes(k)).map(([k, v]) => [k, v === "" ? null : v]));
-    if (patch.display_name == null) patch.display_name = "";
+    if ("display_name" in patch && patch.display_name == null) patch.display_name = "";
     fail((await sb.from("profiles").update(patch).eq("id", user.id)).error);
     profileCache = null;
   },
@@ -224,6 +234,33 @@ export const community = {
     const { data, error } = await sb.rpc("admin_queue");
     fail(error);
     return data;
+  },
+
+  // ---------- Site accounts (atlas admins) ----------
+  /** Accounts with status "pending", "approved" or "rejected"; null for all. */
+  async adminAccounts(status = "pending") {
+    const sb = await client();
+    const { data, error } = await sb.rpc("admin_accounts", { p_status: status });
+    fail(error);
+    return data;
+  },
+  async adminCounts() {
+    const sb = await client();
+    const { data, error } = await sb.rpc("admin_counts");
+    fail(error);
+    return data?.[0] || { pending_accounts: 0, lead_requests: 0, proposed_programs: 0 };
+  },
+  async reviewAccount(userId, status, note = "") {
+    const sb = await client();
+    fail((await sb.rpc("review_account", { p_user: userId, p_status: status, p_note: note || null })).error);
+  },
+  /** Account status of the given people, as far as the signed-in person may see it. */
+  async accountStates(userIds) {
+    if (!userIds.length) return new Map();
+    const sb = await client();
+    const { data, error } = await sb.rpc("account_states", { p_users: userIds });
+    fail(error);
+    return new Map(data.map((r) => [r.user_id, r.account_status]));
   },
 
   // ---------- Invites ----------

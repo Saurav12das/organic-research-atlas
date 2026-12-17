@@ -27,6 +27,8 @@ export function mount({ atlas, route, root }) {
     maxBounds: [[-85, -540], [85, 540]], maxBoundsViscosity: 0.6,
   }).setView([28, -18], 2.5);
   map.attributionControl.setPrefix('<a href="https://leafletjs.com/">Leaflet</a>');
+  // Outlines and grid lines are drawn as SVG decoration (none of it is interactive): screen readers skip it.
+  map.on("layeradd", () => { for (const svg of map.getContainer().querySelectorAll("svg.leaflet-zoom-animated")) svg.setAttribute("aria-hidden", "true"); });
   L.control.zoom({ position: "topright" }).addTo(map);
 
   // Image tiles show in satellite mode and, on the plain map, from DETAIL_ZOOM up. At a half zoom
@@ -302,7 +304,7 @@ export function mount({ atlas, route, root }) {
           <span class="badge"><i class="dot ${cat.cls}"></i>${p.design}</span>
           <span class="kicker">${p.country}</span>
         </div>
-        <h2>${p.name}</h2>
+        <h1>${p.name}</h1>
         <p class="detail-where">${p.place} · <strong>${p.span.long}</strong></p>
         <p class="detail-focus">${p.focus}</p>
         <div class="detail-actions">
@@ -333,7 +335,7 @@ export function mount({ atlas, route, root }) {
           <h3>Design</h3>
           <dl class="facts">
             ${fact("Study type", p.design)}
-            ${fact("Location", `${p.place} (${p.location_type.toLowerCase()})`)}
+            ${fact("Location", html`${p.place} (${p.location_type.toLowerCase()})${p.location_note ? html`<br><small class="muted">${p.location_note}</small>` : ""}`)}
             ${isField ? fact("Crops", p.crops) : ""}
             ${fact(isField ? "Practices" : "Methods", p.practices)}
             ${fact(isField ? "Organic fertility" : "Exposure", p.nutrient_source)}

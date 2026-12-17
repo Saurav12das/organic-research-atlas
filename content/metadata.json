@@ -28,6 +28,7 @@
       "Meta-analysis": "cohort"
     },
     "location_types": [
+      "Trial field",
       "Trial town",
       "One of two trial towns",
       "Trial region",

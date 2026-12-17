@@ -133,9 +133,9 @@ function bars(s, asDiff) {
   </div>`;
 }
 
-// The line plot is 190px tall (see .sr-lines). Dots are 10px wide with a 2px ring, so two
+// The line plot is 220px tall (see .sr-lines). Dots are 10px wide with a 2px ring, so two
 // dots closer than DOT_CLEAR vertically are set DOT_STEP apart horizontally.
-const PLOT_HEIGHT = 190;
+const PLOT_HEIGHT = 220;
 const DOT_CLEAR = 9;
 const DOT_STEP = 9;
 
@@ -198,8 +198,9 @@ function lines(s, asDiff) {
 }
 
 function table(s) {
-  return html`<div class="table-scroll"><table class="plain sr-data">
-    <thead><tr><th scope="col">System</th>${s.periods.map((p) => html`<th scope="col" class="r">${p.text}${p.label ? html`<small>${p.label}</small>` : ""}</th>`)}
+  // A focusable, named scroller: a table wider than a phone card can be scrolled from the keyboard.
+  return html`<div class="table-scroll" tabindex="0" role="region" aria-label="${s.measure}, as a table"><table class="plain sr-data">
+    <thead><tr><th scope="col">System</th>${s.periods.map((p) => html`<th scope="col" class="r"><span class="nowrap">${p.text}</span>${p.label ? html`<small>${p.label}</small>` : ""}</th>`)}
       ${s.kind === "value" ? html`<th scope="col" class="r">Difference from ${s.referenceLabel.toLowerCase()}</th>` : ""}</tr></thead>
     <tbody>${s.systems.map((sys) => html`<tr>
       <th scope="row">${sys.label}</th>
@@ -207,7 +208,7 @@ function table(s) {
         const v = s.value(sys.key, p.key);
         return html`<td class="r num">${v == null ? (sys.isReference ? "reference" : "") : s.kind === "relative" ? diffText(v) : formatValue(v, s.unit)}</td>`;
       })}
-      ${s.kind === "value" ? html`<td class="r num">${sys.isReference ? "reference" : s.periods.map((p) => { const d = s.diff(sys.key, p.key); return d == null ? "n/a" : diffText(d); }).join(" · ")}</td>` : ""}
+      ${s.kind === "value" ? html`<td class="r num">${sys.isReference ? "reference" : s.periods.map((p, i) => { const d = s.diff(sys.key, p.key); return html`${i ? " · " : ""}<span class="nowrap">${d == null ? "n/a" : diffText(d)}</span>`; })}</td>` : ""}
     </tr>`)}</tbody>
   </table></div>`;
 }

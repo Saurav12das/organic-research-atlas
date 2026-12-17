@@ -13,7 +13,7 @@
   <link rel="preload" href="assets/fonts/libre-franklin-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/besley-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="css/atlas.css">
+  <link rel="stylesheet" href="css/atlas.css?v=f470fb33c1">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -38,7 +38,7 @@
       <a href="?view=about" data-nav="about">About</a>
     </nav>
     <div class="topbar-tools">
-      <button type="button" class="search-trigger" id="search-open" aria-haspopup="dialog">
+      <button type="button" class="search-trigger" id="search-open" aria-haspopup="dialog" aria-label="Search trials, findings, people">
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="m10.6 10.6 3.2 3.2"/></svg>
         <span>Search trials, findings, people</span>
         <kbd>/</kbd>
@@ -115,6 +115,7 @@
     <section id="view-contribute" class="view" hidden aria-label="Add a study"><div id="contribute-root"></div></section>
     <section id="view-programs" class="view" hidden aria-label="Programs"><div id="programs-root"></div></section>
     <section id="view-graph" class="view" hidden aria-label="Knowledge graph"><div id="graph-root"></div></section>
+    <section id="view-admin" class="view" hidden aria-label="Admin"><div id="admin-root"></div></section>
     <section id="view-about" class="view" hidden aria-label="About and contact"><div id="about-root"></div></section>
   </main>
 
@@ -143,8 +144,41 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <noscript><p style="padding:24px">The atlas needs JavaScript to draw the map and charts. The underlying data is available as <a href="data/atlas.json">JSON</a>, <a href="data/atlas.sqlite">SQLite</a> and <a href="data/researchers.csv">CSV</a>.</p></noscript>
 
+  <!-- versioned modules: written by scripts/build_data.py -->
+  <script type="importmap">
+{
+  "imports": {
+    "./js/app.js": "./js/app.js?v=b8ba854684",
+    "./js/lib/analytics.js": "./js/lib/analytics.js?v=39b9526820",
+    "./js/lib/charts.js": "./js/lib/charts.js?v=25c99b9115",
+    "./js/lib/community.js": "./js/lib/community.js?v=56b7de3611",
+    "./js/lib/flow.js": "./js/lib/flow.js?v=273385088a",
+    "./js/lib/graph.js": "./js/lib/graph.js?v=942ee55614",
+    "./js/lib/items.js": "./js/lib/items.js?v=0d277a3269",
+    "./js/lib/popup.js": "./js/lib/popup.js?v=e07f396337",
+    "./js/lib/present.js": "./js/lib/present.js?v=828d29f28a",
+    "./js/lib/search.js": "./js/lib/search.js?v=a181c69e43",
+    "./js/lib/series.js": "./js/lib/series.js?v=cada1e9059",
+    "./js/lib/store.js": "./js/lib/store.js?v=70a16fbe54",
+    "./js/lib/util.js": "./js/lib/util.js?v=7bf8754f6f",
+    "./js/trial-page.js": "./js/trial-page.js?v=2b6d1ab71a",
+    "./js/views/about.js": "./js/views/about.js?v=004d4acb8d",
+    "./js/views/admin.js": "./js/views/admin.js?v=a96c65a6f0",
+    "./js/views/connections.js": "./js/views/connections.js?v=28a7d40f5c",
+    "./js/views/contribute.js": "./js/views/contribute.js?v=ac32a98a73",
+    "./js/views/data.js": "./js/views/data.js?v=5b1e71dd2d",
+    "./js/views/evidence.js": "./js/views/evidence.js?v=4afd4d36b7",
+    "./js/views/graph.js": "./js/views/graph.js?v=b4d6918308",
+    "./js/views/map.js": "./js/views/map.js?v=40773c595f",
+    "./js/views/people.js": "./js/views/people.js?v=97ddfb73b7",
+    "./js/views/programs.js": "./js/views/programs.js?v=b67afbad9b",
+    "./js/views/trials.js": "./js/views/trials.js?v=a10c17f4d5"
+  }
+}
+  </script>
+  <!-- /versioned modules -->
   <script src="vendor/leaflet/leaflet.js"></script>
-  <script src="js/config.js"></script>
-  <script type="module" src="js/app.js"></script>
+  <script src="js/config.js?v=9d553c3f20"></script>
+  <script type="module" src="js/app.js?v=b8ba854684"></script>
 </body>
 </html>

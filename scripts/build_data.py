@@ -10,6 +10,7 @@ import sys
 from tempfile import TemporaryDirectory
 from urllib.parse import urlparse
 
+import build_assets
 import build_graph
 import build_supabase_seed
 import build_trial_pages
@@ -38,7 +39,7 @@ CREATE TABLE projects(
     lat REAL NOT NULL CHECK(lat BETWEEN -90 AND 90), lng REAL NOT NULL CHECK(lng BETWEEN -180 AND 180),
     region TEXT, location_type TEXT NOT NULL, focus TEXT NOT NULL,
     soil TEXT, soil_group TEXT, climate TEXT, climate_zone TEXT,
-    nutrient_source TEXT, control_arm TEXT);
+    nutrient_source TEXT, control_arm TEXT, location_note TEXT);
 CREATE TABLE project_sources(project_id TEXT REFERENCES projects, source_id TEXT REFERENCES sources,
     PRIMARY KEY(project_id, source_id));
 CREATE TABLE project_tags(project_id TEXT REFERENCES projects, kind TEXT NOT NULL, tag TEXT NOT NULL,
@@ -378,6 +379,9 @@ def load_content(content_dir=CONTENT):
             raise ValueError(f"Unknown study design for {pid}: {raw['design']!r}")
         if raw["location_type"] not in loc_types:
             raise ValueError(f"Unknown location_type for {pid}: {raw['location_type']!r}")
+        note = raw.get("location_note")
+        if note is not None and (not isinstance(note, str) or not note.strip() or len(note) > 300):
+            raise ValueError(f"location_note for {pid} must be a short sentence (300 characters at most)")
         if raw.get("climate_zone") is not None and raw["climate_zone"] not in climate_zones:
             raise ValueError(f"Unknown climate_zone for {pid}: {raw['climate_zone']!r}")
         if raw.get("soil_group") is not None and raw["soil_group"] not in soil_groups:
@@ -429,6 +433,7 @@ def load_content(content_dir=CONTENT):
             "lat": raw["lat"],
             "lng": raw["lng"],
             "location_type": raw["location_type"],
+            "location_note": raw.get("location_note"),
             "focus": raw["focus"],
             "topics": raw["topics"],
             "practices": raw.get("practices", []),
@@ -793,7 +798,11 @@ def main():
 
     catalog = load_content()
     atlas_text = json.dumps(catalog, indent=2, ensure_ascii=False) + "\n"
-    trial_pages = build_trial_pages.build_trial_pages(catalog, ROOT)
+    # Pages load their scripts and styles under versioned URLs (see build_assets.py).
+    trial_pages = {rel: build_assets.version_page(text, ROOT, "../../")
+                   for rel, text in build_trial_pages.build_trial_pages(catalog, ROOT).items()}
+    index_path = ROOT / "index.html"
+    index_text = build_assets.version_page(index_path.read_text(encoding="utf-8"), ROOT, "")
     # Generated text files outside data/: the program seed and the knowledge-graph exports.
     generated = {
         SEED: build_supabase_seed.build_seed(catalog),
@@ -829,6 +838,11 @@ def main():
             for path, text in generated.items():
                 if not path.exists() or path.read_text(encoding="utf-8") != text:
                     mismatches.append(str(path.relative_to(ROOT)))
+            if index_path.read_text(encoding="utf-8") != index_text:
+                mismatches.append("index.html (script and style versions)")
+            files_json = DATA / "files.json"
+            if not files_json.exists() or files_json.read_text(encoding="utf-8") != build_assets.file_sizes(ROOT):
+                mismatches.append("data/files.json (download sizes)")
             graph_dir = DATA / "graph"
             stale = sorted(set(graph_dir.glob("*.json")) - set(generated)) if graph_dir.exists() else []
             mismatches.extend(str(path.relative_to(ROOT)) for path in stale)
@@ -860,6 +874,10 @@ def main():
         for path, text in generated.items():
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(text, encoding="utf-8")
+        if index_path.read_text(encoding="utf-8") != index_text:
+            index_path.write_text(index_text, encoding="utf-8")
+        # Last, once every download is written.
+        (DATA / "files.json").write_text(build_assets.file_sizes(ROOT), encoding="utf-8")
         print(
             f"Built data exports: {len(catalog['projects'])} projects, {len(catalog['researchers'])} researchers, "
             f"{len(catalog['evidence'])} findings, {len(catalog['series'])} result series, "

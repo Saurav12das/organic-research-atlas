@@ -33,6 +33,8 @@ function initMap() {
   const at = [project.lat, project.lng];
   const map = L.map(el, { zoomControl: false, attributionControl: true, minZoom: 2, maxZoom: 17, scrollWheelZoom: false }).setView(at, 5);
   map.attributionControl.setPrefix(false);
+  // Outlines and grid lines are drawn as SVG decoration (none of it is interactive): screen readers skip it.
+  map.on("layeradd", () => { for (const svg of map.getContainer().querySelectorAll("svg.leaflet-zoom-animated")) svg.setAttribute("aria-hidden", "true"); });
   L.control.zoom({ position: "topright" }).addTo(map);
   const land = map.createPane("land");
   land.style.zIndex = 150;
@@ -69,7 +71,7 @@ function initMap() {
     if (!button) return;
     sat = button.dataset.base === "satellite";
     for (const b of $$("button", toggle)) b.setAttribute("aria-pressed", String(b === button));
-    map.setView(at, sat ? 14 : 5);
+    map.setView(at, sat ? 16 : 5); // 16: the plot block (roughly 300 m across on imagery) fills the inset
     refresh();
   });
 }

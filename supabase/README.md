@@ -25,20 +25,24 @@ your own browser; nothing needs a command line.
    program for each of the 24 studies in the atlas. It is safe to run again: after a schema
    change, paste the new `setup.sql` and run it; shared items and teams are kept.
 
-3. **Make yourself an atlas admin.** Admins approve the first lead of each program and list
-   new programs. In the SQL Editor, run (with your own address):
+3. **Make yourself an atlas admin.** Admins approve new site accounts, approve the first lead of
+   each program and list new programs. In the SQL Editor, run (with the address you sign in with):
 
    ```sql
-   insert into private.admin_emails (email) values ('you@your-institute.org');
+   insert into private.admin_emails (email) values ('you@your-institute.org')
+   on conflict do nothing;
    ```
 
-   Do this *before* you create your account on the site. If you already have one:
+   Do this *before* you create your account on the site: an address on that list is made an
+   approved admin the moment its account is created. If you already have an account, also run:
 
    ```sql
-   update public.profiles set is_admin = true
+   update public.profiles set is_admin = true, account_status = 'approved'
    where id = (select id from auth.users where email = 'you@your-institute.org');
    ```
 
+   It should report `UPDATE 1`. Check with
+   `select display_name, is_admin, account_status from public.profiles where is_admin;`.
    Admin addresses live only in the database, never in this repository.
 
 4. **How people sign in.** *Authentication → Sign In / Providers → Email*: keep Email on, and
@@ -46,11 +50,21 @@ your own browser; nothing needs a command line.
    your Supabase organisation (and a few messages an hour), so confirmation mails would not
    reach invited postdocs. With it off, people create an account with their work email and a
    password and are signed in at once. See *Email* below for switching email on properly.
+   If "Confirm email" is on, a new account cannot sign in until its confirmation link is opened,
+   and the built-in mailer will not deliver that link to colleagues outside your Supabase team.
+   Turning it off does not let anyone in unchecked: every new account waits for an admin.
 
 5. **Where sign-in may return to.** *Authentication → URL Configuration*:
    - Site URL: `https://saurav12das.github.io/organic-research-atlas/`
    - Redirect URLs: `https://saurav12das.github.io/organic-research-atlas/**` and, for testing
      on your own computer, `http://localhost:3000/**`
+
+   Why this matters: a new project's Site URL is `http://localhost:3000`. The site asks Supabase
+   to send people back to `…/organic-research-atlas/?view=programs` (with `&invite=…` when they
+   came from an invite link); when that address is not on the Redirect URLs list, Supabase
+   silently uses the Site URL instead, which is how confirmation links ended up on
+   `localhost:3000`. With both settings above, links return to the Programs page, which reports
+   whether the link worked (an expired or used link says so and can be retried).
 
 6. **Connect the site.** *Project Settings → API Keys* (older projects: *Project Settings → API*)
    shows the **Project URL** and the **anon / publishable key**. Put both in `js/config.js`:
@@ -62,27 +76,50 @@ your own browser; nothing needs a command line.
    Both are public by design: the database's row-level security decides who sees what. **Never**
    put the `service_role` / secret key in the site or the repository.
 
-7. **Try it.** Open the site, go to *Programs*, create your account, find your program and
-   press *I lead this program*; as an admin, approve yourself in *Waiting for an admin* at the
-   top of the same page. Then, in your program's *Team* tab, make an invite link for a colleague.
+7. **Try it.** Open the site, go to *Programs* and sign in (or create your account). As an
+   admin you see *Open the admin dashboard* (also at `?view=admin`). There:
+   - **Site accounts** lists new accounts, waiting by default, with their email, whether it is
+     confirmed, sign-up and last sign-in dates, the note they left and any program requests.
+     *Approve* or *Reject* each (an optional note is kept with the decision; *Reject* asks you to
+     press twice). Your own account and other admins' accounts have no buttons.
+   - **Program lead requests** lists people asking to be the first lead of a program. *Approve as
+     lead* stays disabled until that person's site account is approved. Your own request is
+     marked; approving it is allowed for an admin and recorded with your name as the decider.
+   - **Proposed programs** lists programs people asked to add; *List it* publishes one.
+
+   To test the lead review the way a colleague will meet it, use a second address that is not
+   on the admin list (a colleague's, or a second address of your own):
+   1. In a private window, create an account with it, leave a note, and press *I lead this
+      program* (or *Ask to join*) on a program. The page says the account is waiting.
+   2. As the admin, open the dashboard: the account is under *Site accounts* and its request
+      under *Program lead requests*, with *Approve as lead* disabled. Approve the account, then
+      the request.
+   3. Back in the private window, reload *Programs*: the account is approved and the person leads
+      the program. In its *Team* tab, make an invite link and open it in a third window to see
+      how an invited member joins (they also wait for account approval before they gain access).
+
+   Approving or rejecting a real person's account is a real decision: use test addresses you
+   control for trials, and delete the test accounts afterwards (*Authentication → Users*).
 
 ## Who may do what
 
-| | Visitor | Signed in | Member | Program lead (PI) | Atlas admin |
-|---|:-:|:-:|:-:|:-:|:-:|
-| See programs, public items and listed team members | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Ask to join a program, or to lead one with no lead yet | | ✓ | | | |
-| Propose a program that is not in the atlas | | ✓ | | | |
-| See the team's items and files | | | ✓ | ✓ | ✓ |
-| Share with the team (published at once) | | | ✓ | ✓ | ✓ |
-| Share with everyone | | | after a lead approves | at once | at once |
-| Approve members, make invite links, publish or decline items | | | | ✓ | ✓ |
-| Approve a program's first lead, list proposed programs | | | | | ✓ |
+| | Visitor | Signed in, waiting | Signed in, approved | Member | Program lead (PI) | Atlas admin |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|
+| See programs, public items and listed team members | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Edit own profile, leave a note for the admins | | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Ask to join a program, or to lead one with no lead yet | | ✓ (waits) | ✓ | | | |
+| Propose a program that is not in the atlas | | | ✓ | | | |
+| See the team's items and files | | | | ✓ | ✓ | ✓ |
+| Share with the team (published at once) | | | | ✓ | ✓ | ✓ |
+| Share with everyone | | | | after a lead approves | at once | at once |
+| Approve members, make invite links, publish or decline items | | | | | ✓ | ✓ |
+| Approve site accounts and a program's first lead, list proposed programs | | | | | | ✓ |
 
 - A member's public item waits as *submitted* until a lead publishes it. If a member edits a
   public item after it is published, it goes back to *submitted*.
-- Nobody approves themselves: the first lead of a program is approved by an atlas admin, and
-  later members by a lead.
+- Nobody but an admin approves themselves: the first lead of a program is approved by an atlas
+  admin, and later members by a lead. Membership counts only once the person's site account is
+  approved (see *Account approval*).
 - Invite links carry a long random token (244 random bits) that the database keeps only as a
   SHA-256 hash; they expire (14 days unless the lead picks 7 or 30), can be limited to a number
   of uses, and can be revoked.
@@ -92,7 +129,42 @@ your own browser; nothing needs a command line.
   public item can be read by anyone, so the form warns before upload.
 
 All of this is enforced by the database (`migrations/`), not by the page, and is tested case by
-case in `tests/policies_test.sql` (58 checks, run in CI on every push).
+case in `tests/policies_test.sql` (58 checks) and `tests/account_approval_test.sql` (48 checks),
+both run in CI on every push.
+
+## Account approval
+
+Every new site account starts **waiting**. Until an atlas admin approves it, the database treats
+the person as a visitor who can also edit their own profile and ask to join programs: they read
+everything public, but their memberships, even active ones from an invite link, give no access,
+and they cannot share, propose programs, or edit or delete anything they wrote. The page explains
+this and lets them leave a note for the admins (`access_note`, up to 600 characters).
+
+- **Approve**: the account works normally. Who decided, when, and the note are recorded.
+- **Reject**: the person stays signed in as a visitor. Public content they published earlier stays
+  public under its licence and credit, but they no longer appear in public team lists or counts,
+  cannot edit or delete it, and cannot ask to join or redeem invites (they can still leave a
+  program). Rejection can be undone by moving the account back to waiting or approving it.
+- Public content is never hidden by an account decision: visitors see exactly what they saw before.
+
+**Accounts made before this was introduced** (migration `20261218000000_account_approval.sql`)
+are sorted once, when the migration runs:
+
+| Existing account | Becomes | Recorded reason |
+|---|---|---|
+| An admin (`is_admin`, or its email on `private.admin_emails`) | approved | atlas admin |
+| Anyone with at least one *active* membership | approved | already an active program member |
+| Everyone else (signed up only, requested only, or left) | waiting | — |
+
+Requests already waiting are kept and wait for the account review. Running the migration again
+changes nothing: it only fills accounts that have no status yet. This is tested in
+`tests/account_backfill_test.sql` (11 checks).
+
+To see the outcome after running it:
+
+```sql
+select account_status, count(*) from public.profiles group by 1;
+```
 
 ## Built to be merged later
 
@@ -125,9 +197,10 @@ To send sign-in links and password resets to anyone, give Supabase your own SMTP
 mail server works). Then turn "Confirm email" back on and set `email: true` in `js/config.js`,
 which adds *Email me a link* and *Forgot password* to the sign-in form.
 
-Until then, accounts are not tied to a verified address. That is why an admin approves each
-program's first lead and a lead approves each member: check that the person is who they say
-before approving, for example by replying to their institutional address.
+Until then, accounts are not tied to a verified address. That is why an admin approves each new
+account and each program's first lead, and a lead approves each member: check that the person is
+who they say before approving, for example by replying to their institutional address. The
+dashboard shows whether an address is confirmed.
 
 ## Limits of the free plan
 
@@ -144,11 +217,21 @@ On any machine with PostgreSQL 15 or later:
 ```bash
 createdb atlas_test
 psql -d atlas_test -f supabase/tests/local_stub.sql
-psql -d atlas_test -f supabase/migrations/20261217000000_program_workspaces.sql
+for f in supabase/migrations/*.sql; do psql -d atlas_test -f "$f"; done
 psql -d atlas_test -f supabase/tests/policies_test.sql
+psql -d atlas_test -f supabase/tests/account_approval_test.sql
 ```
 
-The last command ends with `All policy checks passed.` and leaves nothing behind (it rolls back).
+The last two end with `All policy checks passed.` and `All account approval checks passed.` and
+leave nothing behind (they roll back). The backfill test needs a database that has only the
+first migration, because it runs the approval migration itself:
+
+```bash
+createdb atlas_backfill
+psql -d atlas_backfill -f supabase/tests/local_stub.sql
+psql -d atlas_backfill -f supabase/migrations/20261217000000_program_workspaces.sql
+psql -d atlas_backfill -f supabase/tests/account_backfill_test.sql
+```
 
 ## Files
 
@@ -159,3 +242,5 @@ The last command ends with `All policy checks passed.` and leaves nothing behind
 | `setup.sql` | Migrations and seed in one file, to paste into the SQL Editor. Generated. |
 | `tests/local_stub.sql` | The few Supabase pieces the schema uses, for a plain Postgres. |
 | `tests/policies_test.sql` | Who may do what, checked case by case. |
+| `tests/account_approval_test.sql` | Waiting, approved and rejected accounts, and the admin tools. |
+| `tests/account_backfill_test.sql` | How accounts made before account approval are sorted. |

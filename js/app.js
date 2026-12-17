@@ -14,6 +14,7 @@ const VIEWS = {
   trials: { title: "Trials", load: () => import("./views/trials.js") },
   network: { title: "People", load: () => import("./views/people.js") },
   programs: { title: "Programs", load: () => import("./views/programs.js") },
+  admin: { title: "Admin", load: () => import("./views/admin.js") },
   graph: { title: "Knowledge graph", load: () => import("./views/graph.js") },
   data: { title: "Data", load: () => import("./views/data.js") },
   contribute: { title: "Add a study", load: () => import("./views/contribute.js") },
@@ -26,6 +27,20 @@ const mounted = new Map();
 let current = null;
 
 // ---------- Routing ----------
+// Back from a sign-in or confirmation email, Supabase puts the session (or why it failed) in the
+// address. Only the Programs view reads it, so a link that lands anywhere else on the site, such
+// as the bare Site URL, is sent there with it intact.
+function routeAuthReturn() {
+  const hash = new URLSearchParams(location.hash.replace(/^#/, ""));
+  const query = new URLSearchParams(location.search);
+  const fromEmail = hash.has("access_token") || hash.has("error_description") || query.has("error_description");
+  if (!fromEmail || query.get("view") === "programs" || query.get("view") === "admin") return;
+  const keep = new URLSearchParams();
+  keep.set("view", "programs");
+  for (const key of ["error", "error_code", "error_description"]) if (query.has(key)) keep.set(key, query.get(key));
+  history.replaceState(null, "", location.pathname + "?" + keep + location.hash);
+}
+
 function readLocation() {
   const params = new URLSearchParams(location.search);
   const hash = new URLSearchParams(location.hash.replace(/^#/, ""));
@@ -323,6 +338,7 @@ async function boot() {
   bindSearch();
   bindAccount();
   startAnalytics();
+  routeAuthReturn();
   addEventListener("popstate", apply);
   await apply();
 }

@@ -18,8 +18,12 @@ create table if not exists auth.users (
   id uuid primary key default gen_random_uuid(),
   email varchar(255),
   raw_user_meta_data jsonb,
+  email_confirmed_at timestamptz,
+  last_sign_in_at timestamptz,
   created_at timestamptz default now()
 );
+alter table auth.users add column if not exists email_confirmed_at timestamptz;
+alter table auth.users add column if not exists last_sign_in_at timestamptz;
 
 -- Same definition as Supabase: the signed-in user's id from the request's JWT claims.
 create or replace function auth.uid() returns uuid language sql stable as $$

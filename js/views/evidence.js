@@ -28,7 +28,8 @@ const GROUPS = { domain: "Group by outcome", study: "Group by study", year: "New
 
 export function mount({ atlas, route, root }) {
   const el = $("#evidence-root", root);
-  const state = { q: "", domain: "", quant: false, group: "domain", axis: "practices", attr: null, mode: "value" };
+  // finding: the one a link opened (?finding=id), kept marked until the reader filters again.
+  const state = { q: "", domain: "", quant: false, group: "domain", axis: "practices", attr: null, mode: "value", finding: "" };
   const byId = new Map(atlas.evidence.map((e) => [e.id, e]));
   const total = atlas.evidence.length;
   const withEstimate = atlas.evidence.filter(hasNumber).length;
@@ -197,6 +198,7 @@ export function mount({ atlas, route, root }) {
     renderCharts(items);
     renderSeries(query);
     renderFindings(items, query);
+    markFinding();
     renderArchive(query);
     renderMatrix(query);
   }
@@ -391,9 +393,10 @@ export function mount({ atlas, route, root }) {
     q: state.q, outcome: state.domain, quant: state.quant ? 1 : "",
     group: state.group !== "domain" ? state.group : "",
     by: state.attr ? state.attr.axis : "", is: state.attr ? state.attr.value : "",
-    series: state.mode === "diff" ? "diff" : "",
+    series: state.mode === "diff" ? "diff" : "", finding: state.finding,
   });
-  const update = () => { render(); sync(); };
+  // Filtering again is a new reading: the finding a link opened is no longer singled out.
+  const update = () => { state.finding = ""; render(); sync(); };
 
   $("#ev-q").addEventListener("input", debounce(() => { state.q = $("#ev-q").value.trim(); update(); }, 140));
   $("#ev-quant").addEventListener("change", (e) => { state.quant = e.target.checked; update(); });
@@ -445,13 +448,32 @@ export function mount({ atlas, route, root }) {
       <span>${e.exposure} compared with ${e.comparator}</span><br><span>${e.project.name}, ${e.year} · select to read</span>`;
   });
 
-  function flash(id) {
-    const target = document.getElementById("finding-" + id);
-    if (!target) return;
-    target.scrollIntoView({ behavior: "smooth", block: "center" });
-    target.classList.remove("is-flash");
-    void target.offsetWidth;
-    target.classList.add("is-flash");
+  // The finding a link opened: marked until the reader moves on (not only a flash, which reduced
+  // motion turns off), brought into view at once rather than by a long smooth scroll that a touch
+  // of the trackpad cancels, checked again once fonts and charts have settled, and focused so a
+  // keyboard or screen reader continues from it.
+  function markFinding() {
+    for (const el of $$(".finding.is-selected", $("#ev-findings"))) { el.classList.remove("is-selected"); el.removeAttribute("aria-current"); }
+    const target = state.finding && document.getElementById("finding-" + state.finding);
+    if (!target) return null;
+    target.classList.add("is-selected");
+    target.setAttribute("aria-current", "true");
+    target.tabIndex = -1;
+    return target;
+  }
+
+  function goToFinding(id) {
+    const target = markFinding();
+    if (!target || state.finding !== id) return;
+    const inView = () => {
+      const box = target.getBoundingClientRect();
+      return box.top >= 0 && box.top < innerHeight * 0.6;
+    };
+    target.scrollIntoView({ block: "start" });
+    target.focus({ preventScroll: true });
+    const settle = () => { if (state.finding === id && target.isConnected && !inView()) target.scrollIntoView({ block: "start" }); };
+    document.fonts?.ready.then(() => requestAnimationFrame(settle));
+    setTimeout(settle, 600);
   }
 
   return {
@@ -467,9 +489,15 @@ export function mount({ atlas, route, root }) {
       $("#ev-quant").checked = state.quant;
       $("#ev-group").value = state.group;
       $("#ev-axis").value = state.axis;
+      state.finding = byId.has(params.get("finding")) ? params.get("finding") : "";
+      // A finding the link's filters would hide is shown by clearing them.
+      if (state.finding && !pass(byId.get(state.finding), parseQuery(state.q))) {
+        state.q = ""; state.domain = ""; state.quant = false; state.attr = null;
+        $("#ev-q").value = ""; $("#ev-quant").checked = false;
+        sync();
+      }
       render();
-      const finding = params.get("finding");
-      if (finding && byId.has(finding)) requestAnimationFrame(() => flash(finding));
+      if (state.finding) requestAnimationFrame(() => goToFinding(state.finding));
     },
   };
 }

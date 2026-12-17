@@ -14,10 +14,19 @@ def safe_json_script(obj):
     return json.dumps(obj, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 
 
-def format_coords(lat, lng):
+def coord_digits(project):
+    """Decimal places that match what the point stands for.
+
+    Two places (about 1 km) for a town or region; three (about 100 m) for a
+    point read off the trial's own field, which is as close as a map click
+    on a plot block deserves without a survey."""
+    return 3 if project.get("location_type") == "Trial field" else 2
+
+
+def format_coords(lat, lng, digits=2):
     ns = "N" if lat >= 0 else "S"
     ew = "E" if lng >= 0 else "W"
-    return f"{abs(lat):.2f}° {ns}, {abs(lng):.2f}° {ew}"
+    return f"{abs(lat):.{digits}f}° {ns}, {abs(lng):.{digits}f}° {ew}"
 
 
 def signed(n):
@@ -323,7 +332,8 @@ def build_trial_html(project, catalog, graph=None):
     # At a glance
     facts = [
         ("Established", f"{project['start_year']}" if project.get("start_year") else project["period"]),
-        ("Location", escape(place_str) + '<br><span class="muted">' + format_coords(project["lat"], project["lng"]) + ", approximate</span>"),
+        ("Location", escape(place_str) + '<br><span class="muted">' + format_coords(project["lat"], project["lng"], coord_digits(project)) + ", approximate</span>"
+            + (f'<br><small class="muted loc-note">{escape(project["location_note"])}</small>' if project.get("location_note") else "")),
         ("Site", escape(profile["site_area"]) if profile.get("site_area") else None),
         ("Plots", escape(", ".join(x for x in (profile.get("plot_count"), profile.get("replications")) if x)) or None),
         ("Climate", escape(project.get("climate") or project.get("climate_zone") or "") or None),
@@ -760,7 +770,7 @@ def build_trial_html(project, catalog, graph=None):
     <a class="brand" href="../../" aria-label="Organic Research Atlas, home">{brand_svg}<span>Organic Research Atlas</span></a>
     <nav class="nav" aria-label="Sections">{topnav_html}</nav>
     <div class="topbar-tools">
-      <button type="button" class="search-trigger" id="archive-search-open">{search_svg}<span>Search this trial's papers</span><kbd>/</kbd></button>
+      <button type="button" class="search-trigger" id="archive-search-open" aria-label="Search this trial's papers">{search_svg}<span>Search this trial's papers</span><kbd>/</kbd></button>
       <a class="topbar-icon only-narrow" href="../../?view=about" aria-label="About and contact" title="About and contact"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="5.7"/><path d="M8 7.3v3.5M8 5.2v.1"/></svg></a>
       <a class="btn btn-sun" href="../../?view=contribute" id="contribute-link" aria-label="Add a study">Add<span class="hide-narrow">a study</span></a>
     </div>

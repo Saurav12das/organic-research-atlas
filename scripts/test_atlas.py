@@ -467,8 +467,9 @@ class AtlasBuildTests(unittest.TestCase):
         views = re.findall(r'^\s{2}(\w+): \{ title: "[^"]*", load: \(\) => import\("\./views/(\w+)\.js"\) \},', router, re.M)
         self.assertGreaterEqual(len(views), 7)
         shell = (root / "index.html").read_text(encoding="utf-8")
-        # Opened from a study (its panel on the map, its trial page, its program), not from the menu.
-        from_a_study = {"graph"}
+        # Opened from another view, not from the menu: a study's graph (its panel on the map, its
+        # trial page, its program) and the admin dashboard (the Programs page, for admins).
+        from_a_study = {"graph", "admin"}
         # In the top bar only: the phone tab bar keeps six tabs.
         top_bar_only = {"programs"}
         view_sources = "".join(f.read_text(encoding="utf-8") for f in (root / "js" / "views").glob("*.js"))
@@ -498,6 +499,11 @@ class AtlasBuildTests(unittest.TestCase):
         for text in ("saurav.das@rodaleinstitute.org", "Director, Farming Systems Trial", "Rodale Institute",
                      "Kutztown, Pennsylvania", "connection, communication and networking"):
             self.assertIn(text, about)
+        # The platform credit sits apart from the trial role and claims authorship, not ownership.
+        self.assertIn("Organic Research Atlas created and developed by Saurav Das.", about)
+        self.assertIn("Creator and developer, Organic Research Atlas", about)
+        for claim in ("owned by", "owner of", "©", "All rights reserved"):
+            self.assertNotIn(claim, about)
         person = next(r for r in self.catalog["researchers"] if r["id"] == "saurav-das")
         self.assertIn(f'orcid: "{person["orcid"]}"', about)
         # Reachable from every page: the footer of each view and the generated trial pages.
@@ -521,6 +527,122 @@ class AtlasBuildTests(unittest.TestCase):
         # No rounded rectangles drawn in markup either.
         for path in [root / "index.html", root / "assets" / "favicon.svg"] + sorted(root.glob("trials/*/index.html")):
             self.assertIsNone(re.search(r'<rect[^>]*\srx="', path.read_text(encoding="utf-8")), path.name)
+
+    def test_series_cards_contain_their_tables(self):
+        """An open "Show as a table" must stay inside its card at every width.
+
+        The foot of a card is a grid; without a zero minimum its single column grew to the
+        table's widest unbreakable line and ran under the neighbouring card (seen with two
+        cards side by side at 861-960px and from 1100px). Browser check: scripts/browser/series-layout.js."""
+        import re
+        styles = (build_data.ROOT / "css" / "atlas.css").read_text(encoding="utf-8")
+        self.assertIn(".sr-foot { display: grid; grid-template-columns: minmax(0, 1fr);", styles)
+        self.assertIn(".sr > *, .sr-foot > * { min-width: 0; max-width: 100%; }", styles)
+        self.assertIn("container-type: inline-size;", styles[styles.index(".sr {"):styles.index(".sr-trial")])
+        self.assertRegex(styles, r"\.series-grid \{[^}]*minmax\(min\(100%, 360px\), 1fr\)")
+        # The phone rule that holds long tables at 600px must not reach the small series tables.
+        self.assertIn(".plain.sr-data { min-width: 0;", styles)
+        self.assertIn(".sr-data thead th, .sr-data tbody th { white-space: normal; }", styles)
+        script = (build_data.ROOT / "js" / "lib" / "series.js").read_text(encoding="utf-8")
+        # A table that is still wider than a phone card scrolls, and the scroller takes keyboard focus.
+        self.assertIn('class="table-scroll" tabindex="0" role="region" aria-label="${s.measure}, as a table"', script)
+        # Year ranges such as 1981–89 are not split at the dash.
+        self.assertIn('<span class="nowrap">${p.text}</span>', script)
+        # The dot spacing assumes the plot height set in the stylesheet.
+        height = re.search(r"const PLOT_HEIGHT = (\d+);", script).group(1)
+        self.assertIn(f"grid-template-rows: {height}px auto", styles)
+
+    def test_fst_location_is_the_plot_block_and_stays_approximate(self):
+        """The FST point sits on the trial's plot block west of the Rodale campus.
+
+        Reference: a map click on the striped 72-plot block beside Siegfriedale
+        Road (40.551369, -75.729764), checked against Esri World Imagery. The
+        old point (40.5, -75.8) was the edge of Kutztown borough, 8.2 km away."""
+        import math
+        import build_trial_pages
+        fst = next(p for p in self.catalog["projects"] if p["id"] == "rodale-fst")
+        ref = (40.551369, -75.729764)
+        dy = (fst["lat"] - ref[0]) * 111_320
+        dx = (fst["lng"] - ref[1]) * 111_320 * math.cos(math.radians(ref[0]))
+        self.assertLess(math.hypot(dx, dy), 50, "the stored point must stay on the plot block")
+        self.assertEqual(fst["location_type"], "Trial field")
+        self.assertIn("not a surveyed", fst["location_note"])
+        # Stored to four places (about 10 m); shown to three (about 100 m).
+        self.assertEqual(fst["lat"], round(fst["lat"], 4))
+        self.assertEqual(fst["lng"], round(fst["lng"], 4))
+        html = build_trial_pages.build_trial_pages(self.catalog, build_data.ROOT)["trials/rodale-fst/index.html"]
+        self.assertIn("40.551° N, 75.730° W, approximate", html)
+        self.assertIn('"latitude":40.5514,"longitude":-75.7298', html.replace(" ", ""))
+        # Towns and regions keep two places.
+        self.assertEqual(build_trial_pages.format_coords(40.5, -75.8), "40.50° N, 75.80° W")
+        # The satellite inset opens close enough to show the plots.
+        script = (build_data.ROOT / "js" / "trial-page.js").read_text(encoding="utf-8")
+        self.assertIn("map.setView(at, sat ? 16 : 5)", script)
+
+
+class DeploymentAndLinkTests(unittest.TestCase):
+    """What a visitor gets after a deploy, and where links land."""
+
+    def test_every_module_is_fetched_under_its_current_hash(self):
+        """A changed script always arrives under a new address, so a cached old copy is never run
+        with a new page (GitHub Pages lets browsers reuse files for ten minutes)."""
+        import hashlib
+        import re
+        import build_assets
+        root = build_data.ROOT
+        modules = build_assets.modules(root)
+        self.assertIn("js/app.js", modules)
+        self.assertIn("js/views/admin.js", modules)
+        for page, prefix in [("index.html", ""), ("trials/rodale-fst/index.html", "../../")]:
+            html = (root / page).read_text(encoding="utf-8")
+            block = html[html.index(build_assets.MAP_START):html.index(build_assets.MAP_END)]
+            imports = json.loads(block[block.index("{"):block.rindex("}") + 1])["imports"]
+            base = prefix or "./"
+            self.assertEqual(sorted(imports), sorted(base + m for m in modules), page)
+            for rel in modules:
+                digest = hashlib.sha256((root / rel).read_bytes()).hexdigest()[:10]
+                self.assertEqual(imports[base + rel], f"{base}{rel}?v={digest}", rel)
+            for rel in ("css/atlas.css", "js/config.js"):
+                digest = hashlib.sha256((root / rel).read_bytes()).hexdigest()[:10]
+                self.assertIn(f'"{prefix}{rel}?v={digest}"', html, f"{page}: {rel}")
+            # The map comes before the first module script, or it would not apply to it.
+            self.assertLess(html.index('type="importmap"'), html.index('type="module"'), page)
+            self.assertIsNone(re.search(r'(?:src|href)="(?:\./|\.\./\.\./)?(?:js|css)/[^"?]+\.(?:js|css)"', html), page)
+
+    def test_download_sizes_are_the_files_as_saved(self):
+        """The Data page states each file's size on disk (decimal kB, as the Finder shows), not
+        the smaller compressed transfer."""
+        root = build_data.ROOT
+        sizes = json.loads((root / "data" / "files.json").read_text(encoding="utf-8"))["files"]
+        self.assertIn("data/atlas.json", sizes)
+        for rel, size in sizes.items():
+            self.assertEqual(size, (root / rel).stat().st_size, rel)
+        view = (root / "js" / "views" / "data.js").read_text(encoding="utf-8")
+        self.assertIn('fetch("data/files.json"', view)
+        self.assertIn("compressed", view)
+
+    def test_finding_links_open_the_finding(self):
+        """?view=evidence&finding=<id> marks the finding, moves focus to it and keeps the mark
+        until the list is filtered again. Browser check: scripts/browser/finding-deeplink.js."""
+        root = build_data.ROOT
+        view = (root / "js" / "views" / "evidence.js").read_text(encoding="utf-8")
+        for text in ("function markFinding", 'setAttribute("aria-current", "true")', "scrollIntoView", "focus({ preventScroll: true })"):
+            self.assertIn(text, view)
+        styles = (root / "css" / "atlas.css").read_text(encoding="utf-8")
+        self.assertIn(".finding.is-selected {", styles)
+        self.assertIn(".finding { scroll-margin-top:", styles)
+
+    def test_sign_in_links_return_to_the_live_programs_page(self):
+        """Email links come back to the site that sent them (Supabase falls back to its Site URL,
+        localhost:3000 by default, when the address asked for is not on its Redirect URLs)."""
+        root = build_data.ROOT
+        community = (root / "js" / "lib" / "community.js").read_text(encoding="utf-8")
+        self.assertIn('const SITE_ROOT = new URL("../../", import.meta.url).href;', community)
+        self.assertIn('return SITE_ROOT + "?view=programs" + (invite ? "&invite=" + encodeURIComponent(invite) : "");', community)
+        self.assertNotIn("localhost", community)
+        guide = (root / "supabase" / "README.md").read_text(encoding="utf-8")
+        self.assertIn("Site URL: `https://saurav12das.github.io/organic-research-atlas/`", guide)
+        self.assertIn("Redirect URLs: `https://saurav12das.github.io/organic-research-atlas/**`", guide)
 
 
 class KnowledgeGraphTests(unittest.TestCase):

@@ -35,7 +35,11 @@ export function mount({ atlas, route, root }) {
 
   const atlasStudy = (p) => (p?.atlas_project_id ? atlas.projects.get(p.atlas_project_id) : null);
   const membership = (programId) => state.memberships.find((m) => m.program_id === programId);
-  const isMember = (programId) => membership(programId)?.status === "active";
+  // An atlas admin approves each site account before it acts as a member (the database enforces
+  // it too). A database without the account-approval migration has no status: as before.
+  const accountStatus = () => (state.profile?.is_admin ? "approved" : state.profile?.account_status || "approved");
+  const approved = () => accountStatus() === "approved";
+  const isMember = (programId) => membership(programId)?.status === "active" && approved();
   const isLead = (programId) => (isMember(programId) && membership(programId).role === "lead") || state.profile?.is_admin;
   const programName = (id) => state.programs?.find((p) => p.id === id)?.name || atlas.projects.get(id)?.name || id;
 
@@ -68,6 +72,60 @@ export function mount({ atlas, route, root }) {
     } catch { /* a program outside the atlas has no graph yet */ }
     state.graphNodes.set(programId, nodes);
     return nodes;
+  }
+
+  // Back from an email link: say plainly if it failed, or that the email is now confirmed.
+  const authReturn = readAuthReturn();
+  function authNotice() {
+    if (authReturn.error) {
+      const expired = /expired|invalid|otp/i.test(authReturn.code + " " + authReturn.error);
+      return callout({
+        tone: "rose", glyph: "alert", title: "That email link did not work",
+        body: [
+          expired ? "Links in our emails work once and expire after a while." : authReturn.error,
+          "If you have already confirmed your email, sign in below with your password. If not, contact the atlas team (About and contact) and we will confirm it for you.",
+        ],
+      });
+    }
+    if (authReturn.type === "signup" && state.user && !authReturn.shown) {
+      authReturn.shown = true;
+      return callout({ tone: "field", glyph: "check", title: "Your email is confirmed and you are signed in",
+        body: approved() ? "" : "An atlas admin approves new accounts before they join a team; see below." });
+    }
+    return "";
+  }
+
+  function accountNotice() {
+    if (!state.user) return "";
+    const status = accountStatus();
+    if (status === "rejected") {
+      const note = state.profile?.account_review_note;
+      return callout({ tone: "rose", glyph: "alert", title: "Your account was not approved",
+        body: [note ? html`The atlas admins noted: “${note}”` : "", html`You can still read everything public on the atlas. If you think this is a mistake, write to the atlas team (<a href="?view=about" data-nav="about">About and contact</a>).`].filter(Boolean) });
+    }
+    if (status !== "pending") return "";
+    return html`<section class="panel account-wait" aria-labelledby="account-wait-title">
+      <h2 id="account-wait-title">${icon("clock")}Your account is waiting for an atlas admin</h2>
+      <p>New accounts are checked by a person before they join a team. Meanwhile you can read everything public and ask to join a program: its lead sees the request and can let you in once your account is approved.</p>
+      <form class="form" id="access-note-form">
+        <label><span class="label">Tell the admins who you are</span>
+          <textarea class="field" name="access_note" rows="2" maxlength="600" placeholder="Your role, your program, and someone who can vouch for you">${state.profile?.access_note || ""}</textarea></label>
+        <div class="btn-row"><button type="submit" class="btn">Save the note</button></div>
+        <p class="form-status" aria-live="polite"></p>
+      </form>
+    </section>`;
+  }
+
+  function adminLink(counts) {
+    if (!state.profile?.is_admin) return "";
+    const waiting = counts ? counts.pending_accounts + counts.lead_requests + counts.proposed_programs : null;
+    return html`<section class="panel admin-link">
+      <div><b>Atlas admin</b>
+        <span class="muted">${counts
+          ? `${plural(counts.pending_accounts, "new account")}, ${plural(counts.lead_requests, "lead request")} and ${plural(counts.proposed_programs, "proposed program")} waiting.`
+          : "New accounts, lead requests and proposed programs."}</span></div>
+      <a class="btn ${waiting ? "btn-primary" : ""}" href="?view=admin" data-nav="admin">Open the admin dashboard${waiting ? html` <span class="n">${waiting}</span>` : ""}</a>
+    </section>`;
   }
 
   // ---------- Pieces ----------
@@ -118,7 +176,7 @@ export function mount({ atlas, route, root }) {
   }
 
   function signInCard() {
-    const redirect = location.href.split("#")[0];
+    const redirect = community.returnUrl({ invite: state.params.get("invite") });
     return html`<section class="panel auth" id="auth" aria-labelledby="auth-title">
       <h2 id="auth-title">Sign in or create an account</h2>
       <p class="muted">Use the email you use for work, so your program lead recognises you.</p>
@@ -132,6 +190,9 @@ export function mount({ atlas, route, root }) {
         <div class="auth-new" hidden>
           <label><span class="label">Your name, as it should appear on what you share</span><input class="field" name="display_name" autocomplete="name"></label>
           <label><span class="label">Affiliation</span><input class="field" name="affiliation" autocomplete="organization"></label>
+          <label><span class="label">Who you are, for the atlas admins <span class="muted">(optional)</span></span>
+            <textarea class="field" name="access_note" rows="2" maxlength="600" placeholder="Your role and program, so an admin can approve the account"></textarea></label>
+          <p class="note-line">An atlas admin approves each new account before it joins a team. Everything public stays open to read meanwhile.</p>
         </div>
         <div class="btn-row">
           <button type="submit" class="btn btn-primary" data-submit="signin">Sign in</button>
@@ -150,9 +211,11 @@ export function mount({ atlas, route, root }) {
     const p = state.profile;
     return html`<div class="account-bar">
       <span class="avatar" aria-hidden="true">${initials(p?.display_name || state.user.email)}</span>
-      <span><b>${p?.display_name || state.user.email}</b>${p?.affiliation ? html` · ${p.affiliation}` : ""}${p?.is_admin ? html` <span class="badge badge-strong">Atlas admin</span>` : ""}<br>
+      <span><b>${p?.display_name || state.user.email}</b>${p?.affiliation ? html` · ${p.affiliation}` : ""}${p?.is_admin ? html` <span class="badge badge-strong">Atlas admin</span>` : ""}${
+        accountStatus() === "pending" ? html` <span class="badge badge-warn">Account waiting for approval</span>` : accountStatus() === "rejected" ? html` <span class="badge badge-rose">Account not approved</span>` : ""}<br>
         <span class="muted">${state.user.email}</span></span>
       <span class="btn-row">
+        ${p?.is_admin ? html`<a class="btn btn-sm" href="?view=admin" data-nav="admin">Admin dashboard</a>` : ""}
         <button type="button" class="btn btn-sm" data-edit-profile>Your profile</button>
         <button type="button" class="btn btn-sm btn-ghost" data-sign-out>Sign out</button>
       </span>
@@ -197,6 +260,8 @@ export function mount({ atlas, route, root }) {
     const study = atlasStudy(p);
     let action;
     if (!state.user) action = html`<a class="btn btn-sm" href="#auth">Sign in to join</a>`;
+    else if (accountStatus() === "rejected") action = "";
+    else if (m?.status === "active" && !approved()) action = html`<span class="badge badge-warn">Joined; opens when your account is approved</span>`;
     else if (m?.status === "active") action = html`<a class="btn btn-sm btn-primary" href="?view=programs&program=${p.id}" data-program="${p.id}">Open workspace</a>`;
     else if (m?.status === "requested") action = html`<span class="badge badge-warn">${m.role === "lead" ? "Lead request sent" : "Request sent"}</span>`;
     else action = html`<span class="btn-row">
@@ -218,35 +283,23 @@ export function mount({ atlas, route, root }) {
     </li>`;
   }
 
-  function adminQueue(rows) {
-    if (!rows?.length) return "";
-    return html`<section class="block"><div class="block-head"><div><h2>Waiting for an admin</h2>
-      <p>The first lead of each program, and programs proposed from outside the atlas. Check the person against a public source before approving.</p></div></div>
-      <ul class="queue">${rows.map((r) => html`<li class="panel queue-row">
-        <div><b>${r.kind === "lead-request" ? `${r.display_name} wants to lead ${r.program_name}` : `New program: ${r.program_name}`}</b>
-          <span class="muted">${[r.affiliation, r.email].filter(Boolean).join(" · ")}</span>
-          ${r.message ? html`<p>“${r.message}”</p>` : ""}</div>
-        <span class="btn-row">${r.kind === "lead-request"
-          ? html`<button type="button" class="btn btn-sm btn-primary" data-decide="${r.program_id}" data-user="${r.user_id}" data-status="active">Approve</button>
-                 <button type="button" class="btn btn-sm" data-decide="${r.program_id}" data-user="${r.user_id}" data-status="declined">Decline</button>`
-          : html`<button type="button" class="btn btn-sm btn-primary" data-list-program="${r.program_id}">List it</button>`}</span>
-      </li>`)}</ul></section>`;
-  }
-
   // ---------- Overview ----------
   async function renderOverview() {
     const token = state.params.get("invite");
     let invite = null;
     if (token) { try { invite = await community.peekInvite(token); } catch { invite = null; } }
-    const queue = state.profile?.is_admin ? await community.adminQueue().catch(() => []) : [];
+    const counts = state.profile?.is_admin ? await community.adminCounts().catch(() => null) : null;
     const mine = state.memberships.filter((m) => m.status !== "left" && m.status !== "declined");
     const listed = (state.programs || []).filter((p) => p.status === "listed" || p.created_by === state.user?.id);
 
     setHTML(el, html`${introHero()}<div class="page">
       ${state.error ? callout({ tone: "rose", glyph: "alert", title: "Something went wrong", body: state.error }) : ""}
+      ${authNotice()}
       ${token ? inviteCard(token, invite) : ""}
       ${state.user ? accountBar() : ""}
       <div id="profile-slot"></div>
+      ${accountNotice()}
+      ${adminLink(counts)}
       ${state.user ? "" : html`${howItWorks()}${signInCard()}`}
       ${mine.length ? html`<section class="block"><div class="block-head"><div><h2>Your programs</h2></div></div>
         <ul class="program-list">${mine.map((m) => {
@@ -254,17 +307,18 @@ export function mount({ atlas, route, root }) {
           return html`<li class="program-row">
             <div><a class="program-name" href="?view=programs&program=${p.id}" data-program="${p.id}">${p.name}</a>
               <span class="muted">${ROLE_LABEL[m.role]}${m.title ? ` · ${m.title}` : ""}</span></div>
-            <span>${m.status === "active" ? html`<span class="badge badge-strong">Active</span>` : html`<span class="badge badge-warn">${m.role === "lead" ? "Waiting for an atlas admin" : "Waiting for the program lead"}</span>`}</span>
-            ${m.status === "active" ? html`<span class="btn-row"><a class="btn btn-sm btn-primary" href="?view=programs&program=${p.id}&tab=share" data-program="${p.id}" data-tab="share">Share something</a>
+            <span>${m.status === "active" && approved() ? html`<span class="badge badge-strong">Active</span>`
+              : m.status === "active" ? html`<span class="badge badge-warn">Starts when your account is approved</span>`
+              : html`<span class="badge badge-warn">${m.role === "lead" ? "Waiting for an atlas admin" : "Waiting for the program lead"}</span>`}</span>
+            ${m.status === "active" && approved() ? html`<span class="btn-row"><a class="btn btn-sm btn-primary" href="?view=programs&program=${p.id}&tab=share" data-program="${p.id}" data-tab="share">Share something</a>
               <a class="btn btn-sm" href="?view=programs&program=${p.id}" data-program="${p.id}">Workspace</a></span>` : ""}
           </li>`;
         })}</ul></section>` : ""}
-      ${adminQueue(queue)}
       <section class="block"><div class="block-head"><div><h2>All programs</h2>
         <p>Every study in the atlas is a program its team can claim. A program's first lead is approved by an atlas admin; after that the lead approves the team.</p></div>
         <div class="block-tools"><label class="search-field">${icon("search")}<span class="sr-only">Filter programs</span><input class="field" id="program-q" type="search" placeholder="Filter by name, institution, country"></label></div></div>
         <ul class="program-list" id="program-list">${listed.map(programRow)}</ul>
-        ${state.user ? html`<details class="propose"><summary>Your program is not in the atlas? Propose it</summary>
+        ${state.user && approved() ? html`<details class="propose"><summary>Your program is not in the atlas? Propose it</summary>
           <form class="form" id="propose-form">
             <div class="form-row cols-2">
               <label><span class="label">Program name</span><input class="field" name="name" required minlength="3" maxlength="200"></label>
@@ -316,9 +370,11 @@ export function mount({ atlas, route, root }) {
         </div>
       </div></div></header>
       <div class="page">
+        ${authNotice()}
         ${state.user ? accountBar() : signInCard()}
         <div id="profile-slot"></div>
-        ${state.user && !member && !state.profile?.is_admin ? joinPrompt(program) : ""}
+        ${accountNotice()}
+        ${state.user && !member && !state.profile?.is_admin && accountStatus() !== "rejected" ? joinPrompt(program) : ""}
         <nav class="subnav program-tabs" aria-label="Workspace">${tabs.map(([k, label]) => html`<a href="?view=programs&program=${programId}&tab=${k}" data-tab="${k}" ${k === tab ? raw('aria-current="page"') : ""}>${label}</a>`)}</nav>
         <div id="program-body"><p class="note-line">Loading…</p></div>
       </div>${siteFoot(atlas)}`);
@@ -332,7 +388,9 @@ export function mount({ atlas, route, root }) {
 
   function joinPrompt(program) {
     const m = membership(program.id);
-    if (m?.status === "requested") return callout({ tone: "sky", glyph: "clock", title: "Your request has been sent", body: m.role === "lead" ? "An atlas admin will check it and approve you as the program's lead." : "A program lead will approve it. You can then see the team's items and share your own." });
+    if (m?.status === "active") return callout({ tone: "sky", glyph: "clock", title: "You have joined; the workspace opens once your account is approved", body: "An atlas admin approves each new account. Nothing else is needed from you." });
+    const after = approved() ? "" : " Your account is still waiting for an atlas admin, so this can only happen once it is approved.";
+    if (m?.status === "requested") return callout({ tone: "sky", glyph: "clock", title: "Your request has been sent", body: (m.role === "lead" ? "An atlas admin will check it and approve you as the program's lead." : "A program lead will approve it. You can then see the team's items and share your own.") + after });
     return html`<section class="panel join-card"><h2>Join this program</h2>
       <p>Members see what the team shares and can share their own. A program lead approves each request; a lead's invite link skips the wait.</p>
       <form class="form" id="join-form" data-program="${program.id}">
@@ -574,15 +632,23 @@ export function mount({ atlas, route, root }) {
     } catch (error) { setHTML(body, callout({ tone: "rose", glyph: "alert", title: "Could not load the team", body: error.message })); return; }
     const requests = roster.filter((r) => r.status === "requested");
     const mine = membership(program.id);
+    // Whose site account is still waiting for an atlas admin: their requests cannot be approved yet.
+    const states = lead ? await community.accountStates(roster.map((r) => r.user_id)).catch(() => new Map()) : new Map();
+    const waiting = (r) => states.has(r.user_id) && states.get(r.user_id) !== "approved";
+    const accountBadge = (r) => !waiting(r) ? ""
+      : states.get(r.user_id) === "rejected" ? html`<span class="badge badge-rose">Site account not approved</span>`
+      : html`<span class="badge badge-warn">Site account waiting for an atlas admin</span>`;
     setHTML(body, html`
       ${lead && requests.length ? html`<section class="block"><div class="block-head"><div><h2>Asking to join <span class="n">${requests.length}</span></h2>
         <p>Check each person before approving. Their email is the one they signed in with.</p></div></div>
         <ul class="queue">${requests.map((r) => html`<li class="panel queue-row">
           <div><b>${r.display_name || r.email}</b> <span class="muted">${[r.title, r.affiliation, r.email].filter(Boolean).join(" · ")}</span>
             ${r.role === "lead" ? html`<span class="badge badge-warn">Asks to be a lead</span>` : ""}
-            ${r.message ? html`<p>“${r.message}”</p>` : ""}</div>
+            ${accountBadge(r)}
+            ${r.message ? html`<p>“${r.message}”</p>` : ""}
+            ${waiting(r) ? html`<span class="note-line" id="wait-${r.user_id}">You can approve this once an atlas admin has approved their site account.</span>` : ""}</div>
           <span class="btn-row">
-            <button type="button" class="btn btn-sm btn-primary" data-decide="${program.id}" data-user="${r.user_id}" data-status="active">Approve</button>
+            <button type="button" class="btn btn-sm btn-primary" data-decide="${program.id}" data-user="${r.user_id}" data-status="active" ${waiting(r) ? raw(`disabled aria-describedby="wait-${r.user_id}"`) : ""}>Approve</button>
             <button type="button" class="btn btn-sm" data-decide="${program.id}" data-user="${r.user_id}" data-status="declined">Decline</button></span>
         </li>`)}</ul></section>` : ""}
       <section class="block"><div class="block-head"><div><h2>The team</h2>
@@ -617,7 +683,7 @@ export function mount({ atlas, route, root }) {
         <div class="table-scroll"><table class="plain"><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th></th></tr></thead>
         <tbody>${roster.filter((r) => r.status !== "requested").map((r) => html`<tr>
           <td>${r.display_name}<small>${[r.title, r.affiliation].filter(Boolean).join(", ")}</small></td><td>${r.email}</td>
-          <td>${ROLE_LABEL[r.role]}</td><td>${r.status}</td>
+          <td>${ROLE_LABEL[r.role]}</td><td>${r.status}${accountBadge(r)}</td>
           <td>${r.user_id !== state.user.id && r.status === "active" ? html`<span class="btn-row">
             ${r.role === "member" ? html`<button type="button" class="link-btn" data-decide="${program.id}" data-user="${r.user_id}" data-role="lead">Make co-lead</button>`
               : html`<button type="button" class="link-btn" data-decide="${program.id}" data-user="${r.user_id}" data-role="member">Make member</button>`}
@@ -672,7 +738,7 @@ export function mount({ atlas, route, root }) {
       return;
     }
     const provider = t.closest("[data-provider]");
-    if (provider) { community.signInWithProvider(provider.dataset.provider, location.href).catch((error) => toast(error.message)); return; }
+    if (provider) { community.signInWithProvider(provider.dataset.provider, community.returnUrl({ invite: state.params.get("invite") })).catch((error) => toast(error.message)); return; }
     if (t.closest("[data-sign-out]")) { await community.signOut().catch(() => {}); toast("Signed out"); return; }
     if (t.closest("[data-edit-profile]")) { setHTML($("#profile-slot", el), profileForm()); $("#profile-form", el).scrollIntoView({ block: "nearest" }); return; }
     if (t.closest("[data-close-profile]")) { setHTML($("#profile-slot", el), ""); return; }
@@ -794,8 +860,8 @@ export function mount({ atlas, route, root }) {
           out.textContent = "Check your email for a sign-in link. It may take a minute; look in spam too.";
         } else if (mode === "signup") {
           if (val("password").length < 8) { out.textContent = "Use at least 8 characters for the password."; return; }
-          const ready = await community.signUp({ email, password: val("password"), displayName: val("display_name"), affiliation: val("affiliation") }, form.dataset.redirect);
-          out.textContent = ready ? "Account created." : "Account created. Check your email to confirm it, then sign in.";
+          const ready = await community.signUp({ email, password: val("password"), displayName: val("display_name"), affiliation: val("affiliation"), accessNote: val("access_note") }, form.dataset.redirect);
+          out.textContent = ready ? "Account created. An atlas admin approves it before you join a team." : "Account created. Check your email to confirm it, then sign in. An atlas admin approves new accounts before they join a team.";
         } else {
           await community.signInWithPassword(email, val("password"));
           out.textContent = "Signed in.";
@@ -811,6 +877,12 @@ export function mount({ atlas, route, root }) {
         });
         toast("Profile saved");
         await reload();
+        return;
+      }
+      if (form.id === "access-note-form") {
+        await community.saveProfile({ access_note: val("access_note") });
+        out.textContent = "Saved. The atlas admins see it next to your account.";
+        state.profile = await community.profile();
         return;
       }
       if (form.id === "join-form") {
@@ -873,7 +945,7 @@ export function mount({ atlas, route, root }) {
   async function render() {
     const mine = ++rendering;
     if (!community.enabled) { setHTML(el, notEnabled()); return; }
-    if (!state.programs) { setHTML(el, html`<div class="page"><p class="note-line">Loading programs…</p></div>`); await refresh(); }
+    if (!state.programs) { setHTML(el, html`${introHero()}<div class="page"><p class="note-line" role="status">Loading programs…</p></div>`); await refresh(); }
     if (mine !== rendering) return;
     const program = state.params.get("program");
     if (program) await renderProgram(program); else await renderOverview();
@@ -893,6 +965,21 @@ export function mount({ atlas, route, root }) {
       render();
     },
   };
+}
+
+/** What Supabase put in the address on the way back from an email link. A failure (an expired or
+ *  used link) is cleared from the address, so a reload does not show it again. */
+function readAuthReturn() {
+  const hash = new URLSearchParams(location.hash.replace(/^#/, ""));
+  const query = new URLSearchParams(location.search);
+  const error = hash.get("error_description") || query.get("error_description");
+  if (error) {
+    const code = hash.get("error_code") || query.get("error_code") || "";
+    for (const key of ["error", "error_code", "error_description"]) query.delete(key);
+    history.replaceState(null, "", location.pathname + (query.toString() ? "?" + query : ""));
+    return { error, code };
+  }
+  return { type: hash.get("type") || "" };
 }
 
 function initials(name) {

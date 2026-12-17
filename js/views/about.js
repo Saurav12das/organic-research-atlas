@@ -14,6 +14,13 @@ const CONTACT = {
   trialId: "rodale-fst",
 };
 
+// Authorship of the platform, kept apart from the trial role above. A credit, not a statement of
+// legal ownership: findings, trial records and papers stay credited to the sources they come from.
+const CREDIT = {
+  line: "Organic Research Atlas created and developed by Saurav Das.",
+  short: "Creator and developer, Organic Research Atlas",
+};
+
 // Every outcome domain sits in one of three strands. Crop yield counts as food: it is how much food a system grows.
 const STRANDS = [
   {
@@ -151,12 +158,18 @@ export function mount({ atlas, root }) {
             </div>
             <p class="join-note">Join the network opens a short GitHub form (choose “Submit my own network profile”). No GitHub account? Send a mail instead.</p>
           </section>
+
+          <section class="block about-credit" aria-labelledby="about-credit">
+            <h2 id="about-credit">Credits</h2>
+            <p><b>${CREDIT.line}</b> Every finding, trial record and paper in the atlas is credited to the source it comes from.</p>
+          </section>
         </div>
 
         <aside class="about-aside" aria-labelledby="about-contact">
           <div class="contact-card">
             <p class="kicker" id="about-contact">Contact</p>
             <h2>${CONTACT.name}</h2>
+            <p class="contact-credit">${CREDIT.short}</p>
             <p class="contact-role">${CONTACT.role}<br>${CONTACT.institution}<br>${CONTACT.place}</p>
             <dl class="facts">
               <dt>Email</dt><dd><a href="${mailto}">${CONTACT.email}</a></dd>

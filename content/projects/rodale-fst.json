@@ -7,9 +7,10 @@
   "city": "Kutztown, Pennsylvania",
   "region": "Pennsylvania",
   "country": "United States",
-  "lat": 40.5,
-  "lng": -75.8,
-  "location_type": "Trial town",
+  "lat": 40.5514,
+  "lng": -75.7298,
+  "location_type": "Trial field",
+  "location_note": "Point on the trial's plot block west of the Rodale Institute campus, beside Siegfriedale Road, read from satellite imagery. A representative point, not a surveyed centre or boundary.",
   "focus": "Side-by-side grain rotations compare conventional management with organic legume- and manure-based systems. Researchers track soil, water, yield and economic performance.",
   "topics": [
     "Organic agriculture",
@@ -27,7 +28,7 @@
     "Soybean",
     "Wheat"
   ],
-  "soil": "Comly shaly silt loam (USDA Alfisol)",
+  "soil": "Mainly Comly silt loam (USDA Alfisol), with some Berks shaly silt loam",
   "soil_group": "Alfisol",
   "climate": "Mild, moist temperate / humid continental (Southeastern Pennsylvania)",
   "climate_zone": "Humid continental",

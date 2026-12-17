@@ -1,0 +1,11 @@
+{
+  "note": "Size of each download in bytes, as saved. A server that compresses text may send fewer bytes.",
+  "files": {
+    "data/atlas.sqlite": 319488,
+    "data/atlas.json": 250966,
+    "data/series.csv": 35790,
+    "data/researchers.csv": 92409,
+    "data/publications.csv": 46254,
+    "data/knowledge-graph.jsonl": 517662
+  }
+}

@@ -53,6 +53,9 @@ insert into public.programs (id, name, status, atlas_project_id) values
 select pg_temp.ok((select count(*) = 5 from public.profiles), 'a profile is made for every new account');
 select pg_temp.ok((select is_admin from public.profiles where id = '00000000-0000-0000-0000-00000000000a'), 'an email on the admin list becomes an admin');
 select pg_temp.ok((select display_name = 'outsider' from public.profiles where id = '00000000-0000-0000-0000-00000000000d'), 'a missing name falls back to the email''s local part');
+-- An atlas admin approves these accounts, as they would on the site
+-- (account_approval_test.sql covers accounts that are waiting or were not approved).
+update public.profiles set account_status = 'approved' where not is_admin;
 
 -- Anyone
 select set_config('request.jwt.claims', '', true);

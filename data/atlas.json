@@ -766,6 +766,7 @@
       "lat": 54.98,
       "lng": -1.61,
       "location_type": "Research institution",
+      "location_note": null,
       "focus": "Meta-analyses of 343 peer-reviewed publications comparing the composition of organic and non-organic crops and crop-based foods.",
       "topics": [
         "Food composition",
@@ -797,6 +798,7 @@
       "lat": 39.0,
       "lng": -76.9,
       "location_type": "Trial town",
+      "location_note": null,
       "focus": "USDA researchers compare three organic rotations with conventional tillage and no-till grain systems, tracking fertility, crop production and economics.",
       "topics": [
         "Organic agriculture",
@@ -838,6 +840,7 @@
       "lat": 37.0,
       "lng": -122.0,
       "location_type": "Research institution",
+      "location_note": null,
       "focus": "CAL-CORE links replicated experiments with grower trials to test organic strawberry rotations and approaches to soil-borne disease management.",
       "topics": [
         "Organic agriculture",
@@ -878,6 +881,7 @@
       "lat": 35.4,
       "lng": -78.0,
       "location_type": "Trial town",
+      "location_note": null,
       "focus": "At Cherry Research Farm, organic cash crops are part of a replicated comparison spanning conventional grain production, crop–livestock systems and perennial land uses.",
       "topics": [
         "Organic agriculture",
@@ -919,6 +923,7 @@
       "lat": 42.7,
       "lng": -76.7,
       "location_type": "Trial town",
+      "location_note": null,
       "focus": "Four organic grain systems at Musgrave Research Farm vary tillage, nutrient inputs and weed management. This design lets researchers compare choices within organic farming.",
       "topics": [
         "Organic agriculture",
@@ -960,6 +965,7 @@
       "lat": 51.52,
       "lng": -0.13,
       "location_type": "Research institution",
+      "location_note": null,
       "focus": "A systematic review of 50 years of studies that compared the nutrient content of organically and conventionally produced crops and livestock products.",
       "topics": [
         "Food composition",
@@ -991,6 +997,7 @@
       "lat": 47.5,
       "lng": 7.6,
       "location_type": "Trial town",
+      "location_note": null,
       "focus": "A comparison of biodynamic, organic and conventional rotations tracks how soils change over decades.",
       "topics": [
         "Organic agriculture",
@@ -1035,6 +1042,7 @@
       "lat": 56.5,
       "lng": 9.57,
       "location_type": "Trial town",
+      "location_note": null,
       "focus": "Aarhus University's multi-site Danish trial tests how catch crops, grass-clover green manures, and animal slurry govern crop productivity and nitrate leaching across soil textures.",
       "topics": [
         "Organic agriculture",
@@ -1077,6 +1085,7 @@
       "lat": 49.64,
       "lng": -97.12,
       "location_type": "Trial town",
+      "location_note": null,
       "focus": "Canada's oldest organic–conventional comparison contrasts annual grain and forage–grain rotations alongside restored native prairie benchmarks in the Red River Valley.",
       "topics": [
         "Organic agriculture",
@@ -1120,6 +1129,7 @@
       "lat": 51.75,
       "lng": -1.26,
       "location_type": "Research institution",
+      "location_note": null,
       "focus": "A cohort of 623,080 middle-aged women in England and Scotland that linked how often they reported eating organic food with cancer incidence over the following 9.3 years.",
       "topics": [
         "Human health",
@@ -1151,6 +1161,7 @@
       "lat": 54.99,
       "lng": -1.73,
       "location_type": "Trial town",
+      "location_note": null,
       "focus": "Newcastle University's factorial field experiment separates crop rotation, organic vs. mineral fertility, and crop protection across four replicated arable blocks.",
       "topics": [
         "Organic agriculture",
@@ -1194,6 +1205,7 @@
       "lat": 41.3,
       "lng": -94.5,
       "location_type": "Trial town",
+      "location_note": null,
       "focus": "Iowa researchers compare grain rotations, tracking soil quality and yields through and beyond the transition to organic farming.",
       "topics": [
         "Organic agriculture",
@@ -1235,6 +1247,7 @@
       "lat": 48.9,
       "lng": 2.4,
       "location_type": "Research institution",
+      "location_note": null,
       "focus": "A French adult cohort linked reported organic food consumption with subsequent type 2 diabetes diagnoses.",
       "topics": [
         "Human health",
@@ -1267,6 +1280,7 @@
       "lat": 34.7,
       "lng": 33.0,
       "location_type": "Study city",
+      "location_note": null,
       "focus": "Schoolchildren in six schools crossed between organic meals and their usual conventional diet. The study measured urinary exposure biomarkers.",
       "topics": [
         "Human health",
@@ -1296,9 +1310,10 @@
       "city": "Kutztown, Pennsylvania",
       "region": "Pennsylvania",
       "country": "United States",
-      "lat": 40.5,
-      "lng": -75.8,
-      "location_type": "Trial town",
+      "lat": 40.5514,
+      "lng": -75.7298,
+      "location_type": "Trial field",
+      "location_note": "Point on the trial's plot block west of the Rodale Institute campus, beside Siegfriedale Road, read from satellite imagery. A representative point, not a surveyed centre or boundary.",
       "focus": "Side-by-side grain rotations compare conventional management with organic legume- and manure-based systems. Researchers track soil, water, yield and economic performance.",
       "topics": [
         "Organic agriculture",
@@ -1316,7 +1331,7 @@
         "Soybean",
         "Wheat"
       ],
-      "soil": "Comly shaly silt loam (USDA Alfisol)",
+      "soil": "Mainly Comly silt loam (USDA Alfisol), with some Berks shaly silt loam",
       "soil_group": "Alfisol",
       "climate": "Mild, moist temperate / humid continental (Southeastern Pennsylvania)",
       "climate_zone": "Humid continental",
@@ -1476,6 +1491,7 @@
       "lat": 38.5,
       "lng": -121.7,
       "location_type": "Trial town",
+      "location_note": null,
       "focus": "Long-running cropping systems allow researchers to measure soil carbon down to two metres under different combinations of compost and cover crops.",
       "topics": [
         "Organic agriculture",
@@ -1517,6 +1533,7 @@
       "lat": 37.43,
       "lng": -122.17,
       "location_type": "Research institution",
+      "location_note": null,
       "focus": "A systematic review of 17 studies in people and 223 studies of nutrient and contaminant levels in foods, asking whether organic foods are safer or healthier than conventional ones.",
       "topics": [
         "Human health",
@@ -1549,6 +1566,7 @@
       "lat": -15.5,
       "lng": -67.5,
       "location_type": "Trial region",
+      "location_note": null,
       "focus": "The Sara Ana experiment follows cacao and companion crops in shaded and full-sun systems under organic and conventional management.",
       "topics": [
         "Organic agriculture",
@@ -1588,6 +1606,7 @@
       "lat": 22.1,
       "lng": 75.6,
       "location_type": "Trial town",
+      "location_note": null,
       "focus": "Researchers compare cotton, soybean and wheat rotations across organic, biodynamic and conventional systems. Measurements began in 2007.",
       "topics": [
         "Organic agriculture",
@@ -1631,6 +1650,7 @@
       "lat": -0.3,
       "lng": 37.6,
       "location_type": "One of two trial towns",
+      "location_note": null,
       "focus": "At Chuka and Kandara (near Thika), the trial follows crop yields under organic and conventional management at two input levels.",
       "topics": [
         "Organic agriculture",
@@ -1672,6 +1692,7 @@
       "lat": 38.8,
       "lng": -76.7,
       "location_type": "Trial town",
+      "location_note": null,
       "focus": "The University of Maryland field team studied how winter cover crop mulches shape pest and predator communities in reduced-tillage squash.",
       "topics": [
         "Organic agriculture",
@@ -1710,6 +1731,7 @@
       "lat": 36.9,
       "lng": -121.8,
       "location_type": "Study region",
+      "location_note": null,
       "focus": "Researchers at Washington State University and partner institutions sampled soils and fruit on 13 pairs of California strawberry fields to compare farm management and food composition.",
       "topics": [
         "Organic agriculture",
@@ -1745,6 +1767,7 @@
       "lat": 43.3,
       "lng": -89.4,
       "location_type": "Trial town",
+      "location_note": null,
       "focus": "Grain, forage and pasture systems at Arlington make it possible to compare organic rotations with other approaches to farming in the Upper Midwest.",
       "topics": [
         "Organic agriculture",
@@ -1787,6 +1810,7 @@
       "lat": 50.79,
       "lng": 7.28,
       "location_type": "Trial town",
+      "location_note": null,
       "focus": "University of Bonn's 27-year field trial isolates composted farmyard manure and biodynamic compost preparations within a 6-course organic arable rotation.",
       "topics": [
         "Organic agriculture",

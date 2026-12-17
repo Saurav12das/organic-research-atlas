@@ -232,9 +232,157 @@ export function createGraphView(root, options) {
     nodeLayer.innerHTML = parts.join("");
     nodeEls = new Map($$(".kg-node", nodeLayer).map((el) => [el.dataset.id, el]));
     linkEls = $$("line", linkLayer);
+    if (state.selected && state.focus) layoutFocus(); else restoreLayout();
     paintState();
     draw();
   }
+
+  // ---------- Focus layout ----------
+  // Neighbours (and two steps) are laid out in rings around the selected node instead of by the
+  // simulation: the first ring is two columns of evenly spaced nodes whose labels read outward,
+  // sorted by type and name, so a node with thirty neighbours reads without zooming. Labels in
+  // the outer ring stay hidden until hovered, unless they are key nodes with room. Leaving the
+  // focus puts every node back where the whole-graph layout had it.
+  let saved = null; // node -> position in the whole-graph layout
+  const focusRank = (n) => TYPE_ORDER.indexOf(n.type) * 1e4 - Math.min(9999, n.links.length);
+  const short = (label, max = 34) => (String(label).length > max ? String(label).slice(0, max - 1) + "…" : String(label));
+  function layoutFocus() {
+    const c = state.selected;
+    if (!saved) saved = new Map([...nodes.values()].map((n) => [n, { x: n.x, y: n.y }]));
+    const ring1 = [...new Set(c.links.map((l) => (l.s === c ? l.t : l.s)))].filter((n) => shown.has(n) && n !== c)
+      .sort((a, b) => TYPE_ORDER.indexOf(a.type) - TYPE_ORDER.indexOf(b.type) || String(a.label).localeCompare(String(b.label), undefined, { numeric: true }));
+    const inRing1 = new Set(ring1);
+    // Two columns, or one on a narrow screen, where labels need the width.
+    const { w } = size();
+    const columns = w < 560 ? 1 : 2;
+    const half = columns === 2 ? Math.ceil(ring1.length / 2) : ring1.length;
+    const maxChars = Math.max(14, Math.min(40, Math.floor((columns === 2 ? w / 2 - 40 : w - 70) / 6.4)));
+    const gap = 22; // graph units between neighbouring labels in a column
+    const R1 = Math.max(70, (half * gap) / 2);
+    // A long column needs height: give each label at least 16px, growing the drawing if needed.
+    svg.style.height = "";
+    const needed = (half + 2) * 16 + 80;
+    if (needed > size().h) svg.style.height = `${Math.min(needed, 1600)}px`;
+    const where = new Map(); // node -> angle, for the outer ring
+    c.x = 0; c.y = 0;
+    ring1.forEach((n, i) => {
+      const right = i < half;
+      const k = right ? i : i - half;
+      const m = right ? half : ring1.length - half;
+      const y = -R1 + ((k + 0.5) * 2 * R1) / Math.max(1, m);
+      // Two columns curve round the centre; a single one is straight, to leave its labels room.
+      const x = columns === 2 ? R1 * (0.45 + 0.55 * Math.sqrt(Math.max(0, 1 - (y / R1) ** 2))) : 34;
+      n.x = right ? x : -x; n.y = y;
+      where.set(n, Math.atan2(n.y, n.x));
+      side.set(n, right ? "r" : "l");
+    });
+    // One column reads like a list: the selected node heads it, its label above, reading right.
+    if (columns === 1) { c.x = 0; c.y = -R1 - gap * 1.5; }
+    side.set(c, columns === 1 ? "t" : "c");
+    // The outer ring, in the order of the neighbour each node hangs from.
+    const ring2 = [...shown].filter((n) => n !== c && !inRing1.has(n)).map((n) => {
+      const parent = n.links.map((l) => (l.s === n ? l.t : l.s)).find((m) => inRing1.has(m));
+      return { n, a: parent ? where.get(parent) : 0 };
+    }).sort((a, b) => a.a - b.a || focusRank(a.n) - focusRank(b.n));
+    const R2 = columns === 2 ? R1 + 150 + Math.max(0, ring2.length - 60) * 1.5 : R1 + 40;
+    ring2.forEach(({ n }, i) => {
+      const a = ring2.length === 1 ? 0 : -Math.PI / 2 + (i / ring2.length) * Math.PI * 2;
+      n.x = Math.cos(a) * R2; n.y = Math.sin(a) * R2;
+      side.set(n, n.x >= 0 ? "r" : "l");
+    });
+    for (const n of shown) {
+      const el = nodeEls.get(n.id);
+      const text = el?.querySelector("text");
+      if (!text) continue;
+      const sd = side.get(n);
+      el.classList.toggle("kg-lab-r", sd === "r");
+      el.classList.toggle("kg-lab-l", sd === "l");
+      el.classList.toggle("kg-lab-t", sd === "t");
+      if (sd === "t") text.setAttribute("dx", String(-n.r));
+      el.classList.toggle("kg-ring2", !inRing1.has(n) && n !== c);
+      if (sd === "r" || sd === "l") {
+        text.setAttribute("dx", String(sd === "r" ? n.r + 5 : -(n.r + 5)));
+        text.setAttribute("dy", "0.35em");
+        text.textContent = short(n.label, maxChars);
+      }
+    }
+  }
+  const side = new Map();
+  function restoreLayout() {
+    side.clear();
+    svg.style.height = "";
+    if (!saved) return;
+    for (const [n, p] of saved) { n.x = p.x; n.y = p.y; n.vx = 0; n.vy = 0; }
+    saved = null;
+  }
+  const inFocusLayout = () => Boolean(state.selected && state.focus);
+
+  // Fit the rings from the labels' size on screen, which does not change with the zoom (their
+  // font is scaled against it), so long labels make the rings smaller rather than the text.
+  function fitFocus() {
+    const { w, h } = size();
+    const pad = 14;
+    const parts = [...shown].map((n) => {
+      const el = nodeEls.get(n.id);
+      const sd = side.get(n);
+      const t = el?.querySelector("text");
+      const labelled = t && !el.classList.contains("kg-ring2") && (sd === "r" || sd === "l" || sd === "c" || sd === "t");
+      return { n, sd: labelled ? sd : "", width: labelled ? t.getBoundingClientRect().width : 0 };
+    });
+    const extent = (k) => {
+      let left = Infinity, right = -Infinity;
+      for (const { n, sd, width } of parts) {
+        left = Math.min(left, (n.x - n.r) * k - (sd === "l" ? width + 5 * k : 0), sd === "c" ? n.x * k - width / 2 : Infinity);
+        right = Math.max(right, (n.x + n.r) * k + (sd === "r" ? width + 5 * k : 0), sd === "c" ? n.x * k + width / 2 : -Infinity,
+          sd === "t" ? (n.x - n.r) * k + width : -Infinity);
+      }
+      return { left, right };
+    };
+    let minY = Infinity, maxY = -Infinity;
+    for (const { n, sd } of parts) { minY = Math.min(minY, n.y - n.r - (sd === "t" || sd === "c" ? 16 : 0)); maxY = Math.max(maxY, n.y + n.r); }
+    // Room for the zoom buttons above and the hint line below, which sit over the drawing.
+    const top = 46, bottom = w < 560 ? 10 : 30;
+    let hi = clamp((h - top - bottom - 18) / Math.max(1, maxY - minY), 0.2, 2.5);
+    let lo = 0.2;
+    const fits = (k) => { const e = extent(k); return e.right - e.left <= w - 2 * pad; };
+    if (fits(hi)) lo = hi;
+    else for (let i = 0; i < 24; i++) { const mid = (lo + hi) / 2; if (fits(mid)) lo = mid; else hi = mid; }
+    const k = lo;
+    const e = extent(k);
+    transform = { k, x: w / 2 - (e.left + e.right) / 2, y: top + (h - top - bottom) / 2 - ((minY + maxY) / 2) * k };
+    fitted = true;
+    applyTransform();
+  }
+
+  // Labels that would still run into one another are hidden, the least important first: the
+  // selected node, then the one under the pointer, its neighbours and the key nodes keep theirs.
+  // A hidden label shows on hover, and every node is listed in the panel and the table view.
+  function declutter() {
+    const texts = [];
+    for (const [id, el] of nodeEls) {
+      el.classList.remove("kg-lab-off");
+      const t = el.querySelector("text");
+      if (!t || getComputedStyle(t).opacity === "0") continue;
+      const n = nodes.get(id);
+      const rank = n === state.selected ? 4e6 : n === state.hover ? 3e6
+        : el.classList.contains("is-near") ? 2e6 + n.links.length
+        : el.classList.contains("kg-labelled") ? 1e6 + n.links.length : n.links.length;
+      texts.push({ el, t, rank });
+    }
+    texts.sort((a, b) => b.rank - a.rank);
+    const placed = [];
+    const pad = 2;
+    const frame = svg.getBoundingClientRect();
+    for (const item of texts) {
+      const r = item.t.getBoundingClientRect();
+      if (!r.width) continue;
+      const outside = r.left < frame.left || r.right > frame.right || r.top < frame.top || r.bottom > frame.bottom;
+      const hit = placed.some((p) => r.left < p.right + pad && r.right > p.left - pad && r.top < p.bottom && r.bottom > p.top);
+      if ((hit || outside) && item.rank < 4e6) item.el.classList.add("kg-lab-off");
+      else placed.push(r);
+    }
+  }
+  const declutterSoon = debounce(declutter, 120);
   let nodeEls = new Map();
   let linkEls = [];
 
@@ -292,18 +440,28 @@ export function createGraphView(root, options) {
   }
 
   function run(heat = 0.6) {
+    if (inFocusLayout()) {
+      // Fixed rings: a dragged node follows the pointer; nothing else moves.
+      for (const n of shown) if (n.fx != null && n.id !== studyId) { n.x = n.fx; n.y = n.fy; }
+      draw();
+      if (!userMoved) fitFocus();
+      declutterSoon();
+      return;
+    }
     alpha = Math.max(alpha, heat);
     if (running) return;
     running = true;
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const step = () => {
       if (!root.isConnected) { running = false; return; }
+      // The focus rings took over while the simulation was still settling: leave them be.
+      if (inFocusLayout()) { running = false; return; }
       // With reduced motion, settle in one go and draw once.
       const ticks = reduce ? 300 : 2;
       for (let i = 0; i < ticks && alpha > 0.004; i++) tick();
       draw();
       if (alpha > 0.004 && !reduce) requestAnimationFrame(step);
-      else { running = false; if (!userMoved) fit(); }
+      else { running = false; if (!userMoved) fit(); declutter(); }
     };
     requestAnimationFrame(step);
   }
@@ -330,6 +488,7 @@ export function createGraphView(root, options) {
       el.classList.toggle("is-selected", n === state.selected);
     }
     shownLinks.forEach((l, i) => linkEls[i]?.classList.toggle("is-near", Boolean(focus && (l.s === focus || l.t === focus))));
+    if (!running) declutter();
   }
 
   // ---------- Zoom and pan ----------
@@ -365,6 +524,7 @@ export function createGraphView(root, options) {
     const f = k / transform.k;
     transform = { k, x: cx - (cx - transform.x) * f, y: cy - (cy - transform.y) * f };
     applyTransform();
+    declutterSoon();
   }
   function centreOn(n) {
     userMoved = true;
@@ -520,10 +680,10 @@ export function createGraphView(root, options) {
     }
     if (!n && state.focus) { state.focus = 0; rebuild(); run(0.3); }
     if (n && state.hidden.has(n.type) && !state.focus) { state.hidden.delete(n.type); renderLegend(); rebuild(); run(0.3); }
-    if (n && state.focus) { rebuild(); run(0.5); }
+    if (n && state.focus) { userMoved = false; rebuild(); run(0.5); }
     paintState();
     renderPanel();
-    if (n && centre) centreOn(n);
+    if (n && centre && !state.focus) centreOn(n);
     options.onSelect?.(n);
     if (state.mode === "table") renderTable();
   }
@@ -565,13 +725,13 @@ export function createGraphView(root, options) {
     if (go) { const n = nodes.get(go.dataset.kgGo); if (n) { if (state.mode === "table") setMode("graph"); select(n, { centre: true }); } return; }
     if (e.target.closest("[data-kg-clear]")) { select(null); return; }
     const f = e.target.closest("[data-focus]");
-    if (f && !f.disabled) { state.focus = Number(f.dataset.focus); select(state.selected); rebuild(); run(0.5); fitted = false; return; }
+    if (f && !f.disabled) { state.focus = Number(f.dataset.focus); userMoved = false; select(state.selected); rebuild(); run(0.5); fitted = false; return; }
     const m = e.target.closest("[data-mode]");
     if (m) { setMode(m.dataset.mode); return; }
     const z = e.target.closest("[data-zoom]");
     if (z) {
       const { w, h } = size();
-      if (z.dataset.zoom === "fit") { fit(); userMoved = false; } else zoomAt(z.dataset.zoom === "in" ? 1.3 : 1 / 1.3, w / 2, h / 2);
+      if (z.dataset.zoom === "fit") { if (inFocusLayout()) fitFocus(); else fit(); userMoved = false; declutterSoon(); } else zoomAt(z.dataset.zoom === "in" ? 1.3 : 1 / 1.3, w / 2, h / 2);
       return;
     }
     const lab = e.target.closest("[data-labels]");
@@ -604,7 +764,10 @@ export function createGraphView(root, options) {
     }
   }
 
-  const onResize = debounce(() => { if (!state.selected) fit(); }, 200);
+  const onResize = debounce(() => {
+    if (inFocusLayout()) { rebuild(); fitFocus(); } else if (!state.selected) fit();
+    declutter();
+  }, 200);
   addEventListener("resize", onResize);
 
   // ---------- Start ----------

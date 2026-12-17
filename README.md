@@ -71,7 +71,7 @@ Inclusion reflects public documentation, and `shared_projects` identifies a docu
 | Table or view | Row grain |
 |---|---|
 | `researchers` | One named person with a stable ID, optional verified `orcid` / `profile_url`, and opt-in `collaboration_signals` |
-| `projects` | One trial or study with design, category, coordinates, period, verbatim & normalized soil/climate context, `nutrient_source`, and `control_arm` |
+| `projects` | One trial or study with design, category, coordinates (with `location_type` and an optional `location_note` saying what the point stands for), period, verbatim & normalized soil/climate context, `nutrient_source`, and `control_arm` |
 | `contributions` | One person–project relationship with affiliation, role, and role source |
 | `sources` | One HTTPS source URL, title, and DOI when recorded |
 | `project_sources` | One project–source link |
@@ -197,7 +197,11 @@ GitHub Actions workflows automatically run:
 - `check-links.yml` (monthly HTTPS link-rot check via `scripts/check_links.py`)
 - `watch-literature.yml` (monthly OpenAlex candidate paper report via `scripts/watch_literature.py`)
 
-Serve locally with `python3 -m http.server 3000` (the site uses ES modules, so it needs a web server rather than `file://`). GitHub Pages serves `main` from the repository root using static HTML, CSS, and vanilla JavaScript with vendored Leaflet 1.9.4, bundled Natural Earth GeoJSON, and WOFF2 typography.
+Serve locally with `python3 -m http.server 3000` (the site uses ES modules, so it needs a web server rather than `file://`).
+
+**After editing anything in `js/`, `css/atlas.css` or `js/config.js`, run `python3 scripts/build_data.py`.** GitHub Pages lets browsers reuse a file for up to ten minutes without asking, so a visitor could get a new page with yesterday's scripts. The build stamps each stylesheet and script with a hash of its contents (`?v=…`, plus an import map in `index.html` and the trial pages that covers every module), so a changed file always arrives under a new address. `build_data.py --check`, which CI runs, fails if a stamp is out of date. The build also records the true size of each download in `data/files.json` for the Data page.
+
+Browser checks for layouts and interactions live in `scripts/browser/` (`node scripts/browser/<name>.js` with Playwright installed and the site served on port 3000). They are not part of CI. GitHub Pages serves `main` from the repository root using static HTML, CSS, and vanilla JavaScript with vendored Leaflet 1.9.4, bundled Natural Earth GeoJSON, and WOFF2 typography.
 
 ## Licence and citation
 

@@ -48,6 +48,7 @@ ORDER BY p.start_year, r.name;`,
   },
 ];
 
+// Decimal units, as the Finder and Windows Explorer's details show them (250,049 bytes is 250 kB).
 const formatBytes = (n) => (n >= 1e6 ? (n / 1e6).toFixed(1) + " MB" : Math.round(n / 1e3) + " kB");
 const longDate = (iso) => new Date(iso + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
@@ -148,11 +149,12 @@ export function mount({ atlas, root }) {
             <th scope="row"><code>${f.name}</code><small>${f.kind}</small></th>
             <td>${f.what}</td>
             <td class="r num nowrap">${f.rows}</td>
-            <td class="r num nowrap" data-size="${f.href}">…</td>
+            <td class="r num nowrap size-cell" data-size="${f.href}">…</td>
             <td class="r"><a class="btn btn-sm" href="${f.href}" download>Download</a></td>
           </tr>`)}</tbody>
         </table>
       </div>
+      <p class="note-line">Size is the file as saved on your computer. Text files travel compressed, so the download itself can be smaller; where this server says so, that is shown below the size.</p>
     </section>
 
     <section class="block" id="licence">
@@ -287,12 +289,31 @@ export function mount({ atlas, root }) {
     return item ? html`<b>${item.label}</b><span>${item.n} of ${item.total} (${Math.round((100 * item.n) / item.total)}%)</span>` : null;
   });
 
-  // File sizes come from the server so they never go stale.
-  for (const cell of el.querySelectorAll("[data-size]")) {
-    fetch(cell.dataset.size, { method: "HEAD" })
-      .then((r) => { const n = Number(r.headers.get("content-length")); cell.textContent = r.ok && n ? formatBytes(n) : ""; })
-      .catch(() => { cell.textContent = ""; });
-  }
+  // File sizes: the bytes of each file as saved, written by the build next to the files
+  // (data/files.json). A server that compresses text answers a HEAD request with the size it
+  // sends, not the size of the file (atlas.json: about 47 kB sent for 250 kB saved), so that is
+  // shown only as the transfer size, and only when the server says it compresses.
+  const cells = [...el.querySelectorAll("[data-size]")];
+  fetch("data/files.json", { cache: "no-cache" })
+    .then((r) => (r.ok ? r.json() : { files: {} }))
+    .catch(() => ({ files: {} }))
+    .then(({ files = {} }) => {
+      for (const cell of cells) {
+        const saved = files[cell.dataset.size];
+        if (saved) cell.textContent = formatBytes(saved);
+        fetch(cell.dataset.size, { method: "HEAD", cache: "no-cache" })
+          .then((r) => {
+            const sent = Number(r.headers.get("content-length"));
+            const encoding = r.headers.get("content-encoding");
+            if (!r.ok || !sent) { if (!saved) cell.textContent = ""; return; }
+            if (!saved && !encoding) { cell.textContent = formatBytes(sent); return; }
+            if (encoding && sent < (saved || Infinity)) {
+              setHTML(cell, html`${saved ? formatBytes(saved) : ""}<small title="Bytes sent over the network, ${encoding} compressed">${formatBytes(sent)} download, compressed</small>`);
+            }
+          })
+          .catch(() => { if (!saved) cell.textContent = ""; });
+      }
+    });
 
   return { show() {} };
 }
