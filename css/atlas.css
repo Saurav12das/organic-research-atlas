@@ -1644,6 +1644,7 @@ a.side-stat:hover { box-shadow: 0 0 0 2px var(--field), var(--shadow-card); }
 /* ---------- Programs: sign-in, teams and shared items ---------- */
 .hero--programs { --hero-bg: var(--clover-tint); --hero-accent: #9a1f68; --hero-rule: #f0c4dc; }
 .hero--programs .crumb a { color: var(--ink-2); }
+#programs-root .page > .callout { margin-bottom: 22px; }
 .topbar-account {
   display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 10px; border: 1px solid rgba(255, 255, 255, 0.32);
   border-radius: var(--radius); color: #fff; font-size: var(--fs-sm); font-weight: 600; text-decoration: none; white-space: nowrap;

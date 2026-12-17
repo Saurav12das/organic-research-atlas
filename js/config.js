@@ -14,6 +14,8 @@ window.ATLAS_CONFIG = {
   // read or change what. Never put the service_role key here. Setup: supabase/README.md.
   //   url: "https://<project-ref>.supabase.co"
   //   anonKey: the project's anon (or "publishable") key
+  //   email: true once the project sends email through your own SMTP (Supabase's built-in
+  //          mailer reaches only your Supabase team); turns on sign-in links and password resets
   //   providers: optional extra sign-in buttons that are switched on in Supabase, e.g. ["github", "google"]
-  supabase: { url: "", anonKey: "", providers: [] }
+  supabase: { url: "", anonKey: "", email: false, providers: [] }
 };

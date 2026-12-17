@@ -14,6 +14,10 @@ const TABS = [
 ];
 const ROLE_LABEL = { lead: "Program lead (PI)", member: "Member" };
 const DIRECTIONS = ["higher", "lower", "no clear difference", "mixed"];
+// Supabase's built-in mailer only reaches the project's own team. Sign-in links and password
+// resets are offered once js/config.js says the project sends email (custom SMTP).
+const SB_CONFIG = (globalThis.ATLAS_CONFIG || {}).supabase || {};
+const CAN_EMAIL = Boolean(SB_CONFIG.email);
 
 export function mount({ atlas, route, root }) {
   const el = $("#programs-root", root);
@@ -78,8 +82,11 @@ export function mount({ atlas, route, root }) {
         everyone are published once a program lead approves them, under an open licence, with the author's credit.`,
       stats: [
         { value: atlas.projectList.length, label: "programs from the atlas", tone: "field" },
-        { value: state.programs ? state.programs.reduce((n, p) => n + (p.stats?.leads ? 1 : 0), 0) : "–", label: "with a lead signed in", tone: "cool" },
-        { value: state.programs ? state.programs.reduce((n, p) => n + (p.stats?.public_items || 0), 0) : "–", label: "items shared publicly", tone: "clover" },
+        // Live counts only once the database is connected.
+        ...(state.programs?.length ? [
+          { value: state.programs.reduce((n, p) => n + (p.stats?.leads ? 1 : 0), 0), label: "with a lead signed in", tone: "cool" },
+          { value: state.programs.reduce((n, p) => n + (p.stats?.public_items || 0), 0), label: "items shared publicly", tone: "clover" },
+        ] : []),
       ],
     });
   }
@@ -103,7 +110,7 @@ export function mount({ atlas, route, root }) {
 
   function howItWorks() {
     return html`<ol class="steps-strip" aria-label="How it works">
-      <li><b>1</b><span><strong>Sign in</strong>With your email; no new password needed if you use a link.</span></li>
+      <li><b>1</b><span><strong>Sign in</strong>${CAN_EMAIL ? "With your email and a password, or a link we email you." : "With your work email and a password."}</span></li>
       <li><b>2</b><span><strong>Join your program</strong>The PI claims it; the team joins with the PI's invite link.</span></li>
       <li><b>3</b><span><strong>Share</strong>Papers, findings, data, methods and news, linked into the graph.</span></li>
       <li><b>4</b><span><strong>Review</strong>A program lead approves what goes public. Team items stay in the team.</span></li>
@@ -115,10 +122,10 @@ export function mount({ atlas, route, root }) {
     return html`<section class="panel auth" id="auth" aria-labelledby="auth-title">
       <h2 id="auth-title">Sign in or create an account</h2>
       <p class="muted">Use the email you use for work, so your program lead recognises you.</p>
-      <div class="seg auth-seg" role="group" aria-label="How to sign in">
+      ${CAN_EMAIL ? html`<div class="seg auth-seg" role="group" aria-label="How to sign in">
         <button type="button" data-auth-mode="password" aria-pressed="true">Email and password</button>
         <button type="button" data-auth-mode="link" aria-pressed="false">Email me a link</button>
-      </div>
+      </div>` : ""}
       <form class="form auth-form" id="auth-form" data-mode="password" data-redirect="${redirect}" novalidate>
         <label><span class="label">Email</span><input class="field" name="email" type="email" autocomplete="email" required></label>
         <label class="auth-pw"><span class="label">Password <span class="muted">(at least 8 characters)</span></span><input class="field" name="password" type="password" autocomplete="current-password" minlength="8"></label>
@@ -133,8 +140,8 @@ export function mount({ atlas, route, root }) {
         </div>
         <p class="form-status" aria-live="polite"></p>
       </form>
-      ${((globalThis.ATLAS_CONFIG || {}).supabase?.providers || []).length ? html`<div class="btn-row auth-providers">
-        ${(globalThis.ATLAS_CONFIG.supabase.providers).map((p) => html`<button type="button" class="btn" data-provider="${p}">Continue with ${p[0].toUpperCase() + p.slice(1)}</button>`)}
+      ${(SB_CONFIG.providers || []).length ? html`<div class="btn-row auth-providers">
+        ${SB_CONFIG.providers.map((p) => html`<button type="button" class="btn" data-provider="${p}">Continue with ${p[0].toUpperCase() + p.slice(1)}</button>`)}
       </div>` : ""}
     </section>`;
   }
@@ -659,6 +666,7 @@ export function mount({ atlas, route, root }) {
     if (t.closest("[data-auth-forgot]")) {
       const form = $("#auth-form", el);
       const out = $(".form-status", form);
+      if (!CAN_EMAIL) { out.textContent = "Ask the atlas team to reset it: see About and contact. Email resets are not switched on yet."; return; }
       if (!form.email.value.trim()) { out.textContent = "Type your email first."; return; }
       try { await community.resetPassword(form.email.value.trim()); out.textContent = "If that email has an account, a reset link is on its way."; } catch (error) { out.textContent = error.message; }
       return;

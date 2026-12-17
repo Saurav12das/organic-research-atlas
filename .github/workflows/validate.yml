@@ -25,3 +25,37 @@ jobs:
           for file in $(find js -name "*.js" | sort); do
             node --check "$file"
           done
+
+  database-policies:
+    # The program-workspace schema (supabase/) on a plain Postgres, with a stub of the parts of
+    # Supabase it relies on: who may read, share, review and invite is checked case by case.
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run the policy tests (the schema applied twice, as it must be safe to re-run)
+        run: |
+          createdb atlas_test
+          psql -q -v ON_ERROR_STOP=1 -d atlas_test -f supabase/tests/local_stub.sql
+          for f in supabase/migrations/*.sql; do psql -q -v ON_ERROR_STOP=1 -d atlas_test -f "$f"; done
+          for f in supabase/migrations/*.sql; do psql -q -v ON_ERROR_STOP=1 -d atlas_test -f "$f"; done
+          psql -v ON_ERROR_STOP=1 -d atlas_test -f supabase/tests/policies_test.sql 2>&1 | tee policies.log
+          grep -q "All policy checks passed." policies.log
+      - name: The one-paste setup.sql (schema and the atlas's programs) applies cleanly, twice
+        run: |
+          createdb atlas_setup
+          psql -q -v ON_ERROR_STOP=1 -d atlas_setup -f supabase/tests/local_stub.sql
+          psql -q -v ON_ERROR_STOP=1 -d atlas_setup -f supabase/setup.sql
+          psql -q -v ON_ERROR_STOP=1 -d atlas_setup -f supabase/setup.sql
+          test "$(psql -At -d atlas_setup -c "select count(*) from public.programs where status = 'listed'")" -gt 20

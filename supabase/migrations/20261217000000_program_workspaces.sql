@@ -530,6 +530,16 @@ create policy "links: author or lead deletes" on public.item_links for delete to
   using (exists (select 1 from public.shared_items i where i.id = item_id
                  and (i.author_id = (select auth.uid()) or private.can_review(i.program_id))));
 
+-- Table access for the API roles, granted here rather than left to the project's default
+-- privileges (a project can be set not to expose new tables), then narrowed per column.
+-- Row-level security above still decides which rows each person reaches.
+grant usage on schema public to anon, authenticated;
+grant select on public.profiles, public.programs, public.memberships, public.shared_items,
+  public.item_links, public.invites to anon, authenticated;
+grant insert, update, delete on public.programs, public.memberships, public.shared_items,
+  public.item_links, public.invites to authenticated;
+revoke insert, delete on public.profiles from anon, authenticated;
+
 -- Column-level limits on top of the policies.
 revoke update on public.profiles from anon, authenticated;
 grant update (display_name, affiliation, job_title, orcid, website, bio, training_consent_default)

@@ -4,17 +4,19 @@ A source-linked atlas of long-term organic farming trials and diet studies: wher
 
 ## What is on the site
 
-Six views share one top bar, one search (`/` or `Ctrl+K` / `⌘K`) and one visual language. Every view keeps its state in the URL, so any filter, comparison or selected study can be shared as a link.
+The views share one top bar, one search (`/` or `Ctrl+K` / `⌘K`) and one visual language. Every view keeps its state in the URL, so any filter, comparison or selected study can be shared as a link.
 
 - **Map** (`/`): an index of every study beside a world map. Filter by name, study type, region, topic or years running. Selecting a study swaps the index for its full record (findings, results by system, design, people and sources) without leaving the map. `?trial=<id>` links straight to a study.
 - **Evidence** (`?view=evidence`): every published comparison with its effect size where one is reported, its sampling protocol and its main caveat. Charts show the findings by outcome, when each was published, percent differences (coloured by direction, tagged by conversion phase, with a reported range drawn as a span) and ratios with their 95% intervals against a marked "no difference" line. Scales are kept apart and nothing is pooled. **Results by system** shows the numbers behind a result for each management system, as measured values or as the difference from the reference system (`?series=diff`). Selecting any chart mark opens the finding in place. A coverage table shows which outcomes have been measured under which practices, crops, climates and designs. Search understands agronomy shorthand (`AMF`, `SOC`, `tillage`, `drought`).
 - **Connections** (`?view=connections`): a flow diagram with one strand per finding, running from where it was measured, through the study, to the outcome and the result. The first column can be the region, country, climate, study type, practice, crop, researcher or decade (`?from=`); the study column can be hidden (`?studies=0`). Selecting a box keeps everything connected to it lit and narrows the table beneath (`?pick=<column>:<key>`); selecting a strand opens the finding.
 - **Trials** (`?view=trials`): how many studies were under way in each year, all studies on one time axis (filter by region with `?region=`), and up to four compared side by side, including their results by system. `?compare=a,b,c` and `?like=<id>` are shareable.
 - **People** (`?view=network`): a sortable, searchable directory of credited researchers with a filter by country (`?country=`), a chart of how each researcher is documented, and the cross-study links the data can actually document.
+- **Programs** (`?view=programs`): where the people who run a study share their work. A program's lead (PI) claims it, invites their team (postdocs, students, technicians) with a link, and everyone shares papers, findings, datasets, methods and news, each linked into the study's knowledge graph. Team items stay in the team; public ones appear on the trial page once a lead approves them, under an open licence, with the author's credit and an explicit opt-in for use in training open models. Off until a Supabase project is configured: see [`supabase/README.md`](supabase/README.md). `?program=<id>`, `&tab=shared|share|team`, `&invite=<token>`.
+- **Knowledge graph** (`?view=graph&study=<id>`): one study's systems, findings, results, papers, people, crops and topics as a network, with every link naming its source. Opened from a study's panel on the map, its trial page or its program; `&node=<id>` selects a node.
 - **Data** (`?view=data`): SQLite, JSON and CSV downloads, the licence, how complete the records are (by field and by study), what each table holds, example queries and how to cite in plain text or BibTeX.
 - **Add a study** (`?view=contribute`): paste a DOI to fill in the citation from Crossref and OpenAlex, describe the study and one finding, and open a pre-filled GitHub issue for review.
 - **About and contact** (`?view=about`): why the atlas exists and what it is for (connection, communication and networking), how its findings divide between food, environment and society (counted live from the data), how to join the network, and who to write to.
-- **Trial pages** (`/trials/<id>/`): a full profile for studies with a `profile` block in `content/projects/<id>.json` (currently the [Rodale Institute Farming Systems Trial](https://saurav12das.github.io/organic-research-atlas/trials/rodale-fst/)): design and treatments, milestones, results by system with the years each value covers, findings, a filterable publication archive with a topic-by-decade chart, people, datasets and stewardship. These pages are generated as complete HTML by `scripts/build_trial_pages.py`, so they are readable and indexable without JavaScript.
+- **Trial pages** (`/trials/<id>/`): a full profile for studies with a `profile` block in `content/projects/<id>.json` (currently the [Rodale Institute Farming Systems Trial](https://saurav12das.github.io/organic-research-atlas/trials/rodale-fst/)): design and treatments, milestones, an interactive knowledge graph, what the trial team has shared, results by system with the years each value covers, findings, a filterable publication archive with a topic-by-decade chart, people, datasets and stewardship. These pages are generated as complete HTML by `scripts/build_trial_pages.py`, so they are readable and indexable without JavaScript.
 
 ## How the front end is organised
 
@@ -22,18 +24,20 @@ There is no build step and no framework. The site is static HTML, one stylesheet
 
 | Path | Role |
 |---|---|
-| `index.html` | The shell: top bar, the seven view containers, search dialog |
+| `index.html` | The shell: top bar, the view containers, search dialog |
 | `css/atlas.css` | All styles, including design tokens, the phone layout and print rules |
 | `js/app.js` | Loads the data, routes between views, owns the global search |
-| `js/views/*.js` | One module per view (`map`, `evidence`, `connections`, `trials`, `people`, `data`, `contribute`, `about`), loaded on first use |
+| `js/views/*.js` | One module per view (`map`, `evidence`, `connections`, `trials`, `people`, `programs`, `graph`, `data`, `contribute`, `about`), loaded on first use |
 | `js/lib/store.js` | Loads `data/atlas.json` and derives the lookups the views share |
 | `js/lib/present.js`, `charts.js`, `search.js`, `util.js` | Shared rendering of findings, header bands, callouts and citations; chart builders; synonym search; small helpers |
 | `js/lib/series.js` | Results by system: shapes a series and draws it (bars for one period, lines for several), with its table view and readouts |
 | `js/lib/flow.js` | The layered flow diagram behind Connections: orders the boxes to limit crossings, draws one strand per item, and lights a path on hover, focus or selection |
 | `js/lib/popup.js` | The in-place dialog (a finding or a series opened from a chart) and the glossary popovers |
+| `js/lib/graph.js` | The knowledge-graph viewer used by the Graph view and the trial pages: force layout, type legend, search, focus by hops, a table mode and a details panel |
+| `js/lib/community.js`, `items.js` | Program workspaces: sign-in, teams, invites and shared items through Supabase (the library in `vendor/supabase/` loads only when needed), and how a shared item is shown |
 | `js/lib/analytics.js` | Optional, cookie-free visitor counting. Loads nothing unless switched on in `js/config.js` |
 | `js/trial-page.js` | Enhances the generated trial pages (site map, result charts, archive filters, citation copying) |
-| `js/config.js` | Repository name, optional external submission form URL, optional visitor counting |
+| `js/config.js` | Repository name, optional external submission form URL, optional visitor counting, optional Supabase project |
 
 ### Colour
 
@@ -202,6 +206,16 @@ Serve locally with `python3 -m http.server 3000` (the site uses ES modules, so i
 - **How to cite**: see [`CITATION.cff`](CITATION.cff) (GitHub shows a "Cite this repository" button from it) or the Data page, which gives plain text and BibTeX for the current version. For a single result, cite the original paper.
 
 The licence holder is recorded as "Organic Research Atlas contributors". To name people or an institution, edit `LICENSE`, `CITATION.cff` (add `given-names`, `family-names` and `orcid` under `authors`) and `.zenodo.json`.
+
+## Knowledge graph
+
+`scripts/build_graph.py` (run by `build_data.py`) turns the curated records into one graph per study, `data/graph/<id>.json`, and one file for all studies, `data/knowledge-graph.jsonl`, with a line per link: subject, relation, object, a plain-English sentence, the source it rests on and the licence. Node ids (`study:rodale-fst`, `system:rodale-fst/MNR`, `finding:…`, `paper:…`, `crop:maize`) are stable between releases because items shared in program workspaces link to them. Nothing in the graph is inferred: every edge comes from a field in `content/`.
+
+Items that program teams publish join the graphs in the browser. `scripts/export_community.py` writes them in the same JSON Lines shape (`--training-only` keeps the items whose authors opted in to training use), for merging into a larger dataset such as OpenAgData.
+
+## Program workspaces (optional)
+
+Sign-in, teams and sharing run on a free Supabase project: Postgres with row-level security, so the rules for who may see, share, approve and invite live in the database and are tested case by case (`supabase/tests/`, run in CI). Setting it up takes about ten minutes in the Supabase dashboard; [`supabase/README.md`](supabase/README.md) walks through it and explains the rules. The project URL and public key go in `js/config.js`.
 
 ## Releasing a version
 

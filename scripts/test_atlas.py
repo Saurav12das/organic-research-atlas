@@ -467,18 +467,29 @@ class AtlasBuildTests(unittest.TestCase):
         views = re.findall(r'^\s{2}(\w+): \{ title: "[^"]*", load: \(\) => import\("\./views/(\w+)\.js"\) \},', router, re.M)
         self.assertGreaterEqual(len(views), 7)
         shell = (root / "index.html").read_text(encoding="utf-8")
+        # Opened from a study (its panel on the map, its trial page, its program), not from the menu.
+        from_a_study = {"graph"}
+        # In the top bar only: the phone tab bar keeps six tabs.
+        top_bar_only = {"programs"}
+        view_sources = "".join(f.read_text(encoding="utf-8") for f in (root / "js" / "views").glob("*.js"))
         for name, module in views:
             self.assertIn(f'id="view-{name}"', shell)
-            self.assertIn(f'data-nav="{name}"', shell)
+            if name in from_a_study:
+                self.assertIn(f'data-nav="{name}"', view_sources, f"some view links to {name}")
+            else:
+                self.assertIn(f'data-nav="{name}"', shell)
             self.assertTrue((root / "js" / "views" / f"{module}.js").is_file())
         self.assertIn("connections", dict(views))
         # Generated trial pages carry the same navigation.
         for page in sorted(root.glob("trials/*/index.html")):
             markup = page.read_text(encoding="utf-8")
             for name, _ in views:
-                if name in ("atlas", "contribute"):
+                if name in ("atlas", "contribute") or name in from_a_study:
                     continue
-                self.assertGreaterEqual(markup.count(f'href="../../?view={name}"'), 2, f"{page.parent.name}: top bar and tab bar link to {name}")
+                expected = 1 if name in top_bar_only else 2
+                self.assertGreaterEqual(markup.count(f'href="../../?view={name}"'), expected, f"{page.parent.name}: links to {name}")
+            # The trial's own graph is on the page itself.
+            self.assertIn('id="kg-root"', markup)
 
     def test_about_page_names_its_contact_as_recorded(self):
         """The About page shows the contact the steward asked for, and its ORCID iD matches the researcher record."""
@@ -511,6 +522,88 @@ class AtlasBuildTests(unittest.TestCase):
         for path in [root / "index.html", root / "assets" / "favicon.svg"] + sorted(root.glob("trials/*/index.html")):
             self.assertIsNone(re.search(r'<rect[^>]*\srx="', path.read_text(encoding="utf-8")), path.name)
 
+
+class KnowledgeGraphTests(unittest.TestCase):
+    """The graph files the trial pages and Programs read, and the links community items make to them."""
+
+    @classmethod
+    def setUpClass(cls):
+        import build_graph
+        cls.catalog = build_data.load_content()
+        cls.files = build_graph.build_graph_files(cls.catalog)
+        cls.lines = cls.files["data/knowledge-graph.jsonl"].splitlines()
+
+    def test_every_study_has_a_graph_whose_edges_resolve(self):
+        studies = {p["id"] for p in self.catalog["projects"]}
+        graphs = {k.split("/")[-1][:-5]: json.loads(v) for k, v in self.files.items() if k.startswith("data/graph/")}
+        self.assertEqual(set(graphs), studies)
+        for sid, g in graphs.items():
+            ids = [n["id"] for n in g["nodes"]]
+            self.assertEqual(len(ids), len(set(ids)), f"{sid}: duplicate node ids")
+            self.assertIn(f"study:{sid}", ids)
+            for e in g["edges"]:
+                self.assertIn(e["source"], ids, f"{sid}: dangling {e['source']}")
+                self.assertIn(e["target"], ids, f"{sid}: dangling {e['target']}")
+                self.assertIn(e["type"], g["relations"])
+                if e.get("cite"):
+                    self.assertIn(e["cite"], g["cites"])
+
+    def test_node_ids_match_the_pattern_the_database_accepts(self):
+        """public.item_links.node_id is checked by a regular expression; every node must pass it."""
+        import re
+        migration = next((build_data.ROOT / "supabase" / "migrations").glob("*.sql")).read_text(encoding="utf-8")
+        pattern = re.search(r"node_id ~ '([^']+)'", migration)
+        self.assertIsNotNone(pattern, "node_id check found in the migration")
+        rx = re.compile(pattern.group(1))
+        for name, text in self.files.items():
+            if name.startswith("data/graph/"):
+                for n in json.loads(text)["nodes"]:
+                    self.assertRegex(n["id"], rx)
+                    self.assertLessEqual(len(n["id"]), 200)
+
+    def test_fst_graph_keeps_its_systems_in_design_order(self):
+        g = json.loads(self.files["data/graph/rodale-fst.json"])
+        systems = sorted((n for n in g["nodes"] if n["type"] == "system" and "order" in n), key=lambda n: n["order"])
+        self.assertGreaterEqual(len(systems), 3)
+        self.assertTrue(all(n["id"].startswith("system:rodale-fst/") for n in systems))
+
+    def test_jsonl_lines_are_sentences_with_sources_and_licence(self):
+        self.assertGreater(len(self.lines), 500)
+        for raw_line in self.lines:
+            line = json.loads(raw_line)
+            self.assertTrue(line["text"].endswith("."))
+            self.assertEqual(line["license"], "CC-BY-4.0")
+            self.assertIn("id", line["subject"])
+
+    def test_community_export_writes_one_line_per_link(self):
+        import export_community
+        row = {
+            "id": "f8189e3c-5c52-489c-9a25-7649934baa19", "program_id": "rodale-fst", "program_name": "FST",
+            "atlas_project_id": "rodale-fst", "kind": "paper", "title": "Soil carbon after 40 years", "summary": "s",
+            "doi": "10.1000/x1", "url": None, "year": 2026, "authors": ["Postdoc, S."], "venue": "J",
+            "finding": None, "author_name": "Sam Postdoc", "author_affiliation": "Rodale Institute",
+            "license": "CC-BY-4.0", "training_consent": True, "origin": "organic-research-atlas",
+            "published_at": "2026-12-17T00:00:00Z",
+            "links": [{"node": "system:rodale-fst/MNR", "relation": "about", "label": "Organic Manure (MNR)"},
+                      {"node": "finding:rodale-fst-e1", "relation": "supports", "label": "SOC"}],
+        }
+        out = list(export_community.item_lines(row, "https://example.org"))
+        self.assertEqual(len(out), 2)
+        self.assertEqual(out[0]["subject"]["id"], "item:" + row["id"])
+        self.assertEqual(out[0]["cite"], {"url": "https://doi.org/10.1000/x1", "doi": "10.1000/x1"})
+        self.assertEqual(out[1]["text"], "Soil carbon after 40 years (paper shared by Sam Postdoc, Rodale Institute) supports SOC.")
+        # With no links, the item hangs off its study.
+        bare = dict(row, links=[])
+        self.assertEqual([l["object"]["id"] for l in export_community.item_lines(bare, "https://example.org")], ["study:rodale-fst"])
+
+    def test_setup_sql_is_the_migrations_plus_the_seed(self):
+        root = build_data.ROOT
+        setup = (root / "supabase" / "setup.sql").read_text(encoding="utf-8")
+        for migration in sorted((root / "supabase" / "migrations").glob("*.sql")):
+            self.assertIn(migration.read_text(encoding="utf-8").strip()[:2000], setup)
+        self.assertIn((root / "supabase" / "seed.sql").read_text(encoding="utf-8").strip()[:2000], setup)
+        self.assertNotIn("@", "".join(l for l in setup.splitlines() if "admin_emails" in l and "insert" in l),
+                         "no admin email is committed")
 
 if __name__ == "__main__":
     unittest.main()

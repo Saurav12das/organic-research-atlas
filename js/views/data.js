@@ -81,6 +81,7 @@ export function mount({ atlas, root }) {
     { href: "data/series.csv", name: "series.csv", kind: "CSV", what: "Results by system: one row per value, with its system, period, unit, reference system and source.", rows: plural(points, "row") },
     { href: "data/researchers.csv", name: "researchers.csv", kind: "CSV", what: "One row per researcher credit, with the study's design, site and findings alongside.", rows: plural(atlas.contributions.length, "row") },
     { href: "data/publications.csv", name: "publications.csv", kind: "CSV", what: "Archived papers for studies with a publication archive, with how each record was verified.", rows: plural(atlas.publications.length, "row") },
+    { href: "data/knowledge-graph.jsonl", name: "knowledge-graph.jsonl", kind: "JSON Lines", what: html`Every study's knowledge graph, one link per line: subject, relation, object, a plain-English sentence and its source. For search, retrieval and training open models. Each study's graph is also in <code>data/graph/</code>; <a href="?view=graph" data-nav="graph">explore one</a>.`, rows: "one line per link" },
   ];
   const tables = [
     ["projects", atlas.projectList.length, "One study: design, site, period, soil, climate, the organic system and what it is compared with."],
