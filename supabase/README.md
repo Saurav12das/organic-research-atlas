@@ -22,8 +22,11 @@ your own browser; nothing needs a command line.
    confirm: that is the `drop policy if exists` lines that make the file safe to run twice. It
    should end with *Success. No rows returned*.
    It creates the tables, the rules for who may do what, a private bucket for files, the table
-   that *Add a study* sends to, and one program for each of the 24 studies in the atlas. It is safe to run again: after a schema
-   change, paste the new `setup.sql` and run it; shared items and teams are kept.
+   that *Add a study* sends to, and one program for each of the 24 studies in the atlas. It is safe to run again on a
+   new project. On a project people already use, follow
+   [`live-upgrade/README.md`](live-upgrade/README.md) instead: it takes a backup first, and
+   it does not re-run the program seed (which resets the name, design, category and start
+   year of the 24 seeded programs to the atlas's values, undoing a lead's edits).
 
 3. **Make yourself an atlas admin.** Admins approve new site accounts, approve the first lead of
    each program and list new programs. In the SQL Editor, run (with the address you sign in with):
@@ -165,7 +168,9 @@ are sorted once, when the migration runs:
 
 Requests already waiting are kept and wait for the account review. Running the migration again
 changes nothing: it only fills accounts that have no status yet. This is tested in
-`tests/account_backfill_test.sql` (11 checks).
+`tests/account_backfill_test.sql` (11 checks). On a live project,
+[`live-upgrade/1b-accounts-preview.sql`](live-upgrade/1b-accounts-preview.sql) lists each account
+and what it will become, before anything changes.
 
 To see the outcome after running it:
 
@@ -208,10 +213,10 @@ counts, charts, gap table, downloads and knowledge graph leave them out. To fold
 curated data, use *Copy as atlas JSON* on its card and add it under `content/` after checking
 it against the paper.
 
-**On a project set up before this was added**, run
-`migrations/20261219000000_study_submissions.sql` (or the whole `setup.sql`) in the SQL Editor.
-It needs the account-approval migration first; running `setup.sql` applies both in order. Until it
-is run, *Add a study* and the dashboard say that sending is not set up yet, and the public pages
+**On a project set up before this was added**, follow
+[`live-upgrade/README.md`](live-upgrade/README.md): it applies account approval and this
+migration together, in one transaction, after a preflight and a backup. Until the
+upgrade is run, *Add a study* and the dashboard say that sending is not set up yet, and the public pages
 simply show no community submissions. To check afterwards:
 
 ```sql
@@ -299,3 +304,4 @@ psql -d atlas_backfill -f supabase/tests/account_backfill_test.sql
 | `tests/account_approval_test.sql` | Waiting, approved and rejected accounts, and the admin tools. |
 | `tests/account_backfill_test.sql` | How accounts made before account approval are sorted. |
 | `tests/study_submissions_test.sql` | Sending, reviewing and publishing studies from *Add a study*. |
+| `live-upgrade/` | Upgrading a project people already use: preflight, backup, apply, verify, rollback. Its README is the runbook. |

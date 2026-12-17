@@ -801,5 +801,126 @@ class StudySubmissionTests(unittest.TestCase):
         self.assertIn("20261219000000_study_submissions.sql", guide)
 
 
+class LiveUpgradeTests(unittest.TestCase):
+    """supabase/live-upgrade/: the steps that bring the live project from the first migration to
+    account approval and study submissions. They are rehearsed against Postgres by hand (see its
+    README); these tests keep the files consistent with the migrations and with each other."""
+
+    @classmethod
+    def setUpClass(cls):
+        import build_supabase_seed
+        root = build_data.ROOT
+        cls.seed_module = build_supabase_seed
+        cls.migrations = root / "supabase" / "migrations"
+        cls.dir = root / "supabase" / "live-upgrade"
+        cls.files = {p.name: p.read_text(encoding="utf-8") for p in sorted(cls.dir.iterdir())}
+
+    def test_the_folder_holds_the_runbook_and_its_steps(self):
+        self.assertEqual(set(self.files), {"README.md", "1a-preflight.sql", "1b-accounts-preview.sql", "3-admin.sql",
+                                           "4-apply.sql", "5-verify.sql", "rollback.sql"})
+        runbook = self.files["README.md"]
+        for name in self.files:
+            if name != "README.md":
+                self.assertIn(name, runbook)
+
+    def test_generated_files_are_current(self):
+        for name, text in self.seed_module.build_live_upgrade(self.migrations).items():
+            self.assertEqual(self.files[name], text, f"{name}: run python3 scripts/build_data.py")
+
+    def test_apply_holds_the_migrations_verbatim_in_order_and_not_the_seed(self):
+        import hashlib
+        apply = self.files["4-apply.sql"]
+        at = 0
+        for name in ("20261217000000_program_workspaces.sql", "20261218000000_account_approval.sql",
+                     "20261219000000_study_submissions.sql"):
+            text = (self.migrations / name).read_text(encoding="utf-8")
+            self.assertIn(f"--   {hashlib.sha256(text.encode('utf-8')).hexdigest()}  {name}", apply)
+            found = apply.find(text, at)
+            self.assertGreater(found, at, f"{name} appears whole, after the one before it")
+            at = found + len(text)
+        self.assertNotIn("insert into public.programs", apply, "the seed would overwrite edits leads made to programs")
+
+    def test_apply_is_one_transaction_that_checks_before_and_after(self):
+        apply = self.files["4-apply.sql"]
+        lines = apply.splitlines()
+        self.assertEqual(lines.count("begin;"), 1)
+        self.assertEqual(lines.count("commit;"), 1)
+        self.assertEqual(lines[-1], "commit;")
+        self.assertNotIn("rollback;", lines)
+        first = apply.index("-- ======== 20261217000000")
+        self.assertLess(apply.index("set local lock_timeout"), first)
+        self.assertLess(apply.index("No atlas admin yet. Run 3-admin.sql first"), first)
+        checks = apply[apply.index("-- ======== Checks before committing"):]
+        for check in ("account_status is null", "is_admin and account_status = 'approved'",
+                      "public.study_submissions", "on_auth_user_created"):
+            self.assertIn(check, checks)
+
+    def test_rerunning_the_first_migration_needs_no_owner_rights_on_auth_users(self):
+        first = (self.migrations / "20261217000000_program_workspaces.sql").read_text(encoding="utf-8")
+        drops = [line for line in first.splitlines() if "drop trigger if exists on_auth_user_created" in line]
+        self.assertEqual(len(drops), 1)
+        self.assertTrue(drops[0].startswith("    "), "only inside the block that runs when the trigger is missing")
+        # A re-run ends with the same grants as a first run: revoke after the trigger functions.
+        revoke = "revoke all on all functions in schema private from public;"
+        self.assertEqual(first.count(revoke), 2)
+        self.assertGreater(first.rindex(revoke), first.rindex("create or replace function private."))
+
+    def test_rollback_refuses_to_discard_by_default(self):
+        rollback = self.files["rollback.sql"]
+        self.assertIn("select set_config('atlas.rollback_discards', 'off', true);", rollback)
+        self.assertLess(rollback.index("Rolling back would discard"), rollback.index("drop table if exists public.study_submissions"))
+        self.assertEqual(rollback.splitlines().count("begin;"), 1)
+        self.assertEqual(rollback.splitlines()[-1], "commit;")
+
+    def test_checks_are_read_only(self):
+        import re
+        for name in ("1a-preflight.sql", "1b-accounts-preview.sql", "5-verify.sql"):
+            code = "\n".join(line.split("--")[0] for line in self.files[name].splitlines())
+            code = re.sub(r"'[^']*'", "''", code)  # string literals hold words like 'insert'
+            statements = [s.strip() for s in code.split(";") if s.strip()]
+            for statement in statements:
+                self.assertRegex(statement, r"^(select|with)\b|^set timezone = ''$", name)
+            self.assertIsNone(re.search(r"\b(insert|update|delete|drop|alter|create|grant|revoke|truncate)\b", code, re.I), name)
+
+    def test_preflight_and_verify_fingerprint_the_same_way(self):
+        def block(text):
+            start = text.index("fingerprints as (")
+            return text[start:text.index(") f),", start)]
+        self.assertEqual(block(self.files["1a-preflight.sql"]), block(self.files["5-verify.sql"]))
+        for name in ("1a-preflight.sql", "5-verify.sql"):
+            self.assertIn("\nset timezone = 'UTC';\nwith\n", self.files[name], "dates are part of the fingerprint")
+
+    def test_verify_compares_with_the_preflight_rows_it_names(self):
+        import re
+        def rows(text):
+            body = text[text.index("rows(n, check_name, value, expect, status) as ("):]
+            parsed = {}
+            for chunk in re.split(r"\bunion all\b", body):
+                n, name = re.search(r"select (\d+), '([^']+)'", chunk).groups()
+                parsed[int(n)] = (name, chunk)
+            return parsed
+        pre, ver = rows(self.files["1a-preflight.sql"]), rows(self.files["5-verify.sql"])
+        self.assertEqual(sorted(pre), list(range(1, 29)))
+        self.assertEqual(sorted(ver), list(range(1, 22)))
+        named = [(v, int(m.group(1))) for v, (_, chunk) in ver.items() for m in [re.search(r"row (\d+) of the preflight", chunk)] if m]
+        self.assertEqual([v for v, _ in named], [4, 16, 17, 18, 19])
+        for v, p in named:
+            if v == 4:
+                self.assertEqual(pre[p][0], "after the upgrade: approved / waiting")
+            else:
+                self.assertEqual(ver[v][0], pre[p][0])
+        self.assertIn("row 19 of 5-verify.sql", pre[24][1])
+
+    def test_no_real_address_or_secret_in_the_folder(self):
+        import re
+        allowed = {"you@your-institute.org"}
+        for name, text in self.files.items():
+            for address in re.findall(r"[\w.+-]+@[\w-]+\.[\w.-]+", text):
+                self.assertTrue(address in allowed or address.endswith(("@example.org", "@example.com")), f"{name}: {address}")
+            self.assertNotRegex(text, r"eyJ[\w-]{20,}\.", f"{name}: no API keys")
+            self.assertNotRegex(text, r"postgres(ql)?://[^\s'\"]*:[^\s'\"@<\[]+@", f"{name}: no password in a connection string")
+        self.assertIn("addr text := lower(trim('you@your-institute.org'));", self.files["3-admin.sql"])
+
+
 if __name__ == "__main__":
     unittest.main()

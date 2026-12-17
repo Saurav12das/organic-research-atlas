@@ -808,6 +808,8 @@ def main():
         SEED: build_supabase_seed.build_seed(catalog),
         SEED.parent / "setup.sql": build_supabase_seed.build_setup(catalog, SEED.parent / "migrations"),
     }
+    generated.update({SEED.parent / "live-upgrade" / name: text
+                      for name, text in build_supabase_seed.build_live_upgrade(SEED.parent / "migrations").items()})
     generated.update({ROOT / rel: text for rel, text in build_graph.build_graph_files(catalog).items()})
 
     with TemporaryDirectory(dir=DATA) as folder:

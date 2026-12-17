@@ -44,6 +44,22 @@ The current version is recorded in `content/metadata.json` and copied into
   `js/config.js`, so visitor counting, when switched on, now covers them too.
 - The map's study panel links to the study's knowledge graph; the Data page
   lists the graph download.
+- **Upgrading the live database** (`supabase/live-upgrade/`): a runbook and
+  the SQL for bringing a project set up with the first migration up to account
+  approval and study submissions. It runs a read-only preflight and an
+  account-by-account preview, then a `pg_dump` backup checked without a
+  server. One transaction applies both migrations, without re-running the
+  program seed, and refuses to start without an atlas admin. A read-only
+  verification follows, with a per-table content fingerprint that must match
+  the preflight. A rollback refuses to discard decisions or studies unless told
+  to. All of it was rehearsed on copies of both earlier versions of the first
+  migration.
+- **First migration, safe to re-run with Supabase's rights.** It replaces the
+  sign-up trigger on `auth.users` only when the trigger is missing or wrong,
+  because dropping a trigger needs owner rights that Supabase keeps for its
+  auth service. It also revokes the default execute grant on its trigger
+  functions after creating them, so a first run and a re-run end with
+  identical grants.
 
 ### Dataset
 
@@ -63,6 +79,10 @@ The current version is recorded in `content/metadata.json` and copied into
   table access, so it does not depend on a project's default privileges.
 - Unit tests for the graphs (every edge resolves, every node id passes the
   database's check, citations resolve) and for the community export.
+- Unit tests for `supabase/live-upgrade/`: the apply file holds the
+  migrations verbatim and in order without the seed, the checks only read,
+  the preflight and verification fingerprint alike, and no real address is
+  in the folder.
 
 ## 1.0.0 (2026-12-10)
 

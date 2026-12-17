@@ -416,9 +416,23 @@ begin
   return new;
 end $$;
 
-drop trigger if exists on_auth_user_created on auth.users;
-create trigger on_auth_user_created after insert on auth.users
-  for each row execute function private.handle_new_user();
+-- The trigger functions above are created after the revoke near the top, so a first run would
+-- leave them with the default execute grant to everyone (harmless: a trigger function cannot be
+-- called directly). Revoke again so a first run and a re-run end with the same grants.
+revoke all on all functions in schema private from public;
+
+-- auth.users belongs to Supabase's auth service. Creating a trigger on it needs only the trigger
+-- privilege, but dropping one needs owner rights, so the trigger is replaced only when it is
+-- missing or not this one (after insert, for each row: tgtype 5). A re-run then needs no more
+-- rights than the first run did.
+do $$ begin
+  if not exists (select 1 from pg_trigger where tgrelid = 'auth.users'::regclass and tgname = 'on_auth_user_created'
+                 and tgfoid = 'private.handle_new_user()'::regprocedure and tgtype = 5 and tgenabled <> 'D') then
+    drop trigger if exists on_auth_user_created on auth.users;
+    create trigger on_auth_user_created after insert on auth.users
+      for each row execute function private.handle_new_user();
+  end if;
+end $$;
 
 drop trigger if exists profiles_guard on public.profiles;
 create trigger profiles_guard before update on public.profiles
